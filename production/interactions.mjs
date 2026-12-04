@@ -117,11 +117,80 @@ if (itinerary) {
   if (nextHour>10 && nextHour<=16) itinerary.elements.startTime.value = String(nextHour).padStart(2,'0')+':00';
   let currentPlan;
   let brief;
-  function renderPlan(plan, message) {
-    const title = node('h2', plan.stops.length ? (plan.mode === 'ai' ? 'Your itinerary' : 'Suggested itinerary') : 'Try another time');
+  const planKey = 'asw-itineraries-v1';
+  const planLimit = 12;
+  const planFields = ['date', 'startTime', 'start', 'hours', 'interest', 'transport'];
+  const listRoot = document.querySelector('#saved-itineraries');
+
+  function readPlans() {
+    try {
+      const records = JSON.parse(localStorage.getItem(planKey) || '[]');
+      return Array.isArray(records) ? records.filter(item =>
+        typeof item?.id === 'string' && typeof item.name === 'string' &&
+        item.input && planFields.every(field => typeof item.input[field] === 'string') &&
+        Array.isArray(item.plan?.stops) && item.plan.stops.length > 0 && item.plan.stops.length <= 3 &&
+        item.plan.stops.every(stop => typeof stop?.id === 'string' && typeof stop.name === 'string')
+      ).slice(0, planLimit) : [];
+    } catch { return []; }
+  }
+
+  function savePlans(records) {
+    try {
+      localStorage.setItem(planKey, JSON.stringify(records));
+    } catch {
+      announce('This browser could not save the change.');
+      return false;
+    }
+    showSavedPlans();
+    return true;
+  }
+
+  function showSavedPlans() {
+    const records = readPlans();
+    if (!records.length) {
+      listRoot.replaceChildren(node('p', 'Make an itinerary to save it here.', 'muted'));
+      return;
+    }
+    const list = node('ul', '', 'saved-itinerary-list');
+    for (const record of records) {
+      const row = node('li');
+      row.append(node('strong', record.name), node('p', record.input.date + ' · ' + record.plan.stops.length +
+        (record.plan.stops.length === 1 ? ' stop' : ' stops'), 'muted'));
+      const actions = node('div', '', 'itinerary-actions');
+      const open = node('button', 'Open plan', 'text-link');
+      open.type = 'button';
+      open.setAttribute('aria-label', 'Open plan: ' + record.name);
+      open.addEventListener('click', () => {
+        currentPlan = undefined;
+        brief = undefined;
+        for (const field of planFields) itinerary.elements[field].value = record.input[field];
+        itinerary.elements.preference.value = '';
+        renderPlan(record.plan, '', record);
+        result.hidden = false;
+        result.focus();
+      });
+      const remove = node('button', 'Remove', 'text-link');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', 'Remove plan: ' + record.name);
+      remove.addEventListener('click', () => {
+        if (!savePlans(readPlans().filter(item => item.id !== record.id))) return;
+        announce('Saved itinerary removed.');
+        (listRoot.querySelector('button') || document.querySelector('#saved-itineraries-heading')).focus();
+      });
+      actions.append(open, remove);
+      row.append(actions);
+      list.append(row);
+    }
+    listRoot.replaceChildren(list);
+  }
+
+  function renderPlan(plan, message, record) {
+    const title = node('h2', record?.name || (plan.stops.length ? (plan.mode === 'ai' ? 'Your itinerary' : 'Suggested itinerary') : 'Try another time'));
     const notice = node('p', message || plan.note);
     result.replaceChildren(title, notice);
     if (!plan.stops.length) return;
+    if (record) result.append(node('p', 'Saved for ' + record.input.date +
+      '. Hours and access may have changed. Set a current visit date and make a new itinerary to refresh this route.', 'muted'));
     if (plan.origin) result.append(node('p', 'Start at ' + plan.origin + '.'));
     const list = node('ol', '', 'itinerary-stops');
     for (const stop of plan.stops) {
@@ -137,11 +206,13 @@ if (itinerary) {
         confirm.href = stop.source;
         actions.append(confirm);
       }
-      const swap = node('button', 'Swap this stop', 'text-link');
-      swap.type = 'button';
-      swap.setAttribute('aria-label', 'Swap ' + stop.name);
-      swap.addEventListener('click', () => createPlan(stop.id));
-      actions.append(swap);
+      if (!record) {
+        const swap = node('button', 'Swap this stop', 'text-link');
+        swap.type = 'button';
+        swap.setAttribute('aria-label', 'Swap ' + stop.name);
+        swap.addEventListener('click', () => createPlan(stop.id));
+        actions.append(swap);
+      }
       item.append(actions);
       list.append(item);
     }
@@ -150,6 +221,32 @@ if (itinerary) {
       const map = node('a', 'Open route in Google Maps', 'button secondary');
       map.href = plan.map;
       result.append(map);
+    }
+    if (!record) {
+      const form = node('form', '', 'save-itinerary');
+      const label = node('label', 'Name this itinerary');
+      const name = node('input');
+      name.maxLength = 80;
+      name.placeholder = 'Taos art day';
+      label.append(name);
+      const button = node('button', 'Save itinerary', 'button secondary');
+      button.type = 'submit';
+      form.append(label, button);
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const records = readPlans();
+        if (records.length >= planLimit) return announce('Remove a saved itinerary to make room for another.');
+        const request = JSON.parse(brief);
+        const input = Object.fromEntries(planFields.map(field => [field, request[field]]));
+        const title = name.value.trim() || 'Taos visit · ' + input.date;
+        const savedPlan = { id: crypto.randomUUID(), name: title, input, plan };
+        if (!savePlans([savedPlan, ...records])) return;
+        button.textContent = 'Itinerary saved';
+        button.disabled = true;
+        name.readOnly = true;
+        announce('Itinerary saved in this browser.');
+      });
+      result.append(form);
     }
   }
   async function createPlan(swapId) {
@@ -191,6 +288,7 @@ if (itinerary) {
     event.preventDefault();
     createPlan();
   });
+  showSavedPlans();
 }
 
 document.addEventListener('keydown', event => {
