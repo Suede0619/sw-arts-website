@@ -241,7 +241,10 @@ function planner() {
     <label>Main interest<select name="interest"><option value="mixed">Art and food</option><option value="art">Galleries and museums</option><option value="history">Art and local history</option></select></label>
     <label>Getting around<select name="transport"><option value="walk">Walking</option><option value="drive">Driving</option></select></label><label>Other preferences<input name="preference" maxlength="180" autocomplete="off"></label></div>
     <button class="button" type="submit">Make my itinerary</button></form><div id="plan-result" tabindex="-1" aria-live="polite" hidden></div></div>
-    <aside class="plan-summary"><h2>Save what catches your eye</h2><p>See the work and places you’ve saved on this device.</p>${link('/saved', 'Open saved selections', 'button secondary')}
+    <aside class="plan-summary"><section aria-labelledby="saved-itineraries-heading">
+    <h2 id="saved-itineraries-heading" tabindex="-1">Saved itineraries</h2><p>Plans stay in this browser.</p>
+    <div id="saved-itineraries"><p class="muted">Make an itinerary to save it here.</p></div></section>
+    <h2>Saved art and places</h2><p>Find work and places you’ve saved on this device.</p>${link('/saved', 'Open saved selections', 'button secondary')}
     ${link('/santa-fe', 'Browse Santa Fe', 'text-link')}</aside></div></section>`;
 }
 

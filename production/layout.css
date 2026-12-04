@@ -56,6 +56,13 @@
 .itinerary-stops li + li { border-top: 1px solid var(--line); padding-top: 1rem; }
 .itinerary-actions { display: flex; flex-wrap: wrap; gap: .45rem 1.2rem; }
 .plan-summary > .text-link { display: table; margin-block-start: 1rem; }
+.plan-summary > section { margin-bottom: 1.5rem; }
+.saved-itinerary-list { list-style: none; margin: 0; padding: 0; }
+.saved-itinerary-list li { border-top: 1px solid var(--line); padding-block: .75rem; overflow-wrap: anywhere; }
+.saved-itinerary-list p { margin-block: .2rem; }
+.save-itinerary { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.save-itinerary label { display: grid; gap: .25rem; min-width: 0; }
+.save-itinerary input { min-width: 0; max-width: 100%; padding: .65rem .75rem; border: 1px solid var(--line); background: var(--white); color: var(--ink); }
 .saved-item { grid-template-columns: 1fr auto; }
 @media (max-width: 1000px) {
   .mobile-menu { display: block; }
