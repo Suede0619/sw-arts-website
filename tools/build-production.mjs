@@ -17,6 +17,15 @@ for (const listing of places) {
   assert.ok(listing.name && listing.locality && listing.description);
   assert.equal(new URL(listing.source).protocol, 'https:');
   if (listing.publicPhone) assert.match(listing.publicPhone, /^\+1[0-9]{10}$/);
+  const contact = listing.visitContact;
+  if (listing.city === 'taos' && listing.category !== 'gallery') assert.ok(contact, 'Missing visitor contact for ' + listing.id);
+  if (contact) {
+    assert.ok(typeof contact.address === 'string' && contact.address.trim(), 'Missing address for ' + listing.id);
+    if (contact.phone) assert.match(contact.phone, /^\+1[0-9]{10}$/);
+    else assert.match(contact.email, /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i);
+    assert.equal(new URL(contact.source).protocol, 'https:');
+    if (contact.phoneSource) assert.equal(new URL(contact.phoneSource).protocol, 'https:');
+  }
   if (listing.category !== 'gallery' || listing.detail !== undefined) {
     assert.ok(Array.isArray(listing.detail) && listing.detail.length === 2, 'Expected two detail paragraphs for ' + listing.id);
     assert.ok(listing.detail.every(paragraph => typeof paragraph === 'string' && paragraph.trim()), 'Empty detail paragraph for ' + listing.id);

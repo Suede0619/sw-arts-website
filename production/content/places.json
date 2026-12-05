@@ -87,6 +87,11 @@
       "src": "assets/taos-the-love-apple-b5daf9b66ccd.webp",
       "alt": "Two dinner plates on a white tablecloth at The Love Apple.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "803 Paseo del Pueblo Norte, Taos, NM 87571",
+      "phone": "+15757510050",
+      "source": "https://www.theloveapple.net/leaves.html"
     }
   },
   {
@@ -105,6 +110,11 @@
       "src": "assets/taos-medley-14a07b4f8efe.webp",
       "alt": "Three dishes on a wood table at medley.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "100 NM-150, El Prado, NM 87529",
+      "phone": "+15757768787",
+      "source": "https://www.medleytaos.com/"
     }
   },
   {
@@ -123,6 +133,11 @@
       "src": "assets/taos-aceq-4c168217faa9.webp",
       "alt": "The dining room at ACEQ in Arroyo Seco.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "480 NM-150, Arroyo Seco, NM 87514",
+      "phone": "+15757760900",
+      "source": "https://aceqrestaurant.com/food-drink"
     }
   },
   {
@@ -141,6 +156,12 @@
       "src": "assets/taos-corner-office-ab386768e5a5.webp",
       "alt": "Escargots from the Corner Office kitchen.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "122 Paseo del Pueblo Sur, Suite C (upstairs), Taos, NM 87571",
+      "source": "https://www.cornerofficetaos.com/location",
+      "email": "drinkme@cornerofficetaos.com",
+      "emailSource": "https://www.cornerofficetaos.com/about"
     }
   },
   {
@@ -159,6 +180,13 @@
       "src": "assets/taos-juliette-32b49efb1872.webp",
       "alt": "Shared plates on a table at Juliette.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "233 Paseo del Pueblo Sur, Taos, NM 87571",
+      "phone": "+15753057711",
+      "source": "https://www.restaurantjuliette.com/",
+      "phoneLabel": "Hotel Willa",
+      "phoneSource": "https://taos.org/places/hotel-willa/"
     }
   },
   {
@@ -177,6 +205,11 @@
       "src": "assets/taos-192-at-the-blake-1165e7fa21a7.webp",
       "alt": "Two brunch plates at 192 at The Blake.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "116 Sutton Place, Taos Ski Valley, NM 87525",
+      "phone": "+15757765349",
+      "source": "https://taosskivalley.com/member/192-at-the-blake/"
     }
   },
   {
@@ -195,6 +228,12 @@
       "src": "assets/taos-hotel-willa-7118e85710fb.webp",
       "alt": "A guest room at Hotel Willa with terracotta walls and a wood ceiling.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "233 Paseo del Pueblo Sur, Taos, NM 87571",
+      "phone": "+15753057711",
+      "source": "https://www.hotelwilla.com/contact",
+      "phoneSource": "https://taos.org/places/hotel-willa/"
     }
   },
   {
@@ -213,6 +252,12 @@
       "src": "assets/taos-el-monte-sagrado-8f615572bb79.webp",
       "alt": "The bedroom and kiva fireplace in El Monte Sagrado’s Painted Horse Casita.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "317 Kit Carson Road, Taos, NM 87571",
+      "phone": "+15757583502",
+      "source": "https://www.elmontesagrado.com/el-monte-sagrado-additional-faqs",
+      "phoneSource": "https://www.elmontesagrado.com/"
     }
   },
   {
@@ -231,6 +276,13 @@
       "src": "assets/taos-the-blake-1edcbd9caa13.webp",
       "alt": "The Blake beneath snowy slopes at Taos Ski Valley.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "116 Sutton Place, Taos Ski Valley, NM 87525",
+      "phone": "+15757765335",
+      "source": "https://www.skitaos.com/contact",
+      "phoneLabel": "Hotel desk",
+      "phoneSource": "https://www.skitaos.com/stay"
     }
   },
   {
@@ -249,6 +301,11 @@
       "src": "assets/taos-palacio-de-marquesa-6a0690dd4b3f.webp",
       "alt": "A guest room at Palacio de Marquesa with a fireplace and armchairs.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "405 Cordoba Lane, Taos, NM 87571",
+      "phone": "+15757584777",
+      "source": "https://www.marquesataos.com/connect"
     }
   },
   {
@@ -267,6 +324,12 @@
       "src": "assets/taos-casa-gallina-4037beebed9f.webp",
       "alt": "The Barred Rock Adobe kitchen at Casa Gallina.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "609 and 613 Callejon Road, Taos, NM 87571",
+      "phone": "+15757582306",
+      "source": "https://casagallina.net/wp-content/uploads/2016/03/directions-casagallina-driving-plaza.pdf",
+      "locationLabel": "Casita entrances"
     }
   },
   {
@@ -285,6 +348,11 @@
       "src": "assets/taos-hacienda-del-sol-50969d31f5bb.webp",
       "alt": "An adobe fireplace in a guest accommodation at Hacienda del Sol.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "109 Mabel Dodge Lane, Taos, NM 87571",
+      "phone": "+15757580287",
+      "source": "https://www.taoshaciendadelsol.com/about"
     }
   },
   {
@@ -303,6 +371,12 @@
       "src": "assets/taos-la-do-a-luz-0137a79d5e60.webp",
       "alt": "The adobe facade and red entrance at La Doña Luz Inn.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "206 Des Georges Lane, Taos, NM 87571",
+      "phone": "+15757589000",
+      "source": "https://ladonaluz.com/GeneralInfo.html",
+      "locationLabel": "Check-in and parking"
     }
   },
   {
@@ -321,6 +395,11 @@
       "src": "assets/taos-mabel-dodge-luhan-house-4e48b46333df.webp",
       "alt": "Shade trees in the courtyard at Mabel Dodge Luhan House.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "240 Morada Lane, Taos, NM 87571",
+      "phone": "+15757519686",
+      "source": "https://www.mabeldodgeluhan.com/contact/"
     }
   },
   {
@@ -340,6 +419,12 @@
       "alt": "An archival black-and-white photograph of Taos Pueblo’s adobe homes.",
       "storage": "neon",
       "position": "lower"
+    },
+    "visitContact": {
+      "address": "120 Veterans Highway, Taos, NM 87571",
+      "phone": "+15757581028",
+      "source": "https://taospueblo.com/directions/",
+      "phoneLabel": "Tourism office"
     }
   },
   {
@@ -358,6 +443,11 @@
       "src": "assets/taos-harwood-museum-of-art-35b061f43743.webp",
       "alt": "The octagonal Agnes Martin Gallery at the Harwood Museum of Art.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "238 Ledoux Street, Taos, NM 87571",
+      "phone": "+15757589826",
+      "source": "https://harwoodmuseum.org/about/contact-us/"
     }
   },
   {
@@ -376,6 +466,12 @@
       "src": "assets/taos-couse-sharp-historic-site-8df49a2c1adf.webp",
       "alt": "The Couse home, studio and garden on Kit Carson Road.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "146 Kit Carson Road, Taos, NM 87571",
+      "phone": "+15757510369",
+      "source": "https://couse-sharp.org/tour",
+      "locationLabel": "Tour entrance"
     }
   },
   {
@@ -394,6 +490,11 @@
       "src": "assets/taos-millicent-rogers-museum-e1b0a621dd0b.webp",
       "alt": "The Millicent Rogers Museum entrance and the landscape beyond.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "1504 Millicent Rogers Road, El Prado, NM 87529",
+      "phone": "+15757582462",
+      "source": "https://www.millicentrogers.org/pages/contact-us"
     }
   },
   {
@@ -412,6 +513,14 @@
       "src": "assets/taos-rio-grande-gorge-overlook-and-west-rim-walk-14c99599ce1e.webp",
       "alt": "The Río Grande winding between steep canyon walls in the national monument.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "Rio Grande Gorge Rest Area, U.S. 64, west side of the bridge, west of Taos, NM",
+      "phone": "+15757588851",
+      "source": "https://taos.org/explore/landmarks/rio-grande-del-norte-national-monument/",
+      "locationLabel": "Trailhead",
+      "phoneLabel": "BLM Taos office",
+      "phoneSource": "https://www.blm.gov/visit/rgdnnm"
     }
   },
   {
@@ -430,6 +539,12 @@
       "src": "assets/taos-nm-river-adventures-racecourse-half-day-5a8c17ed0e0b.webp",
       "alt": "A New Mexico River Adventures raft cutting through whitewater on the Racecourse.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "2273 NM-68, Embudo, NM 87531",
+      "phone": "+15059837756",
+      "source": "https://www.newmexicoriveradventures.com/the-racecourse/",
+      "locationLabel": "Check-in"
     }
   },
   {
@@ -448,6 +563,13 @@
       "src": "assets/taos-taos-ski-valley-mountain-day-9ac098b8120b.webp",
       "alt": "A skier on a snowy slope at Taos Ski Valley.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "116 Sutton Place, Taos Ski Valley, NM 87525",
+      "phone": "+18007761111",
+      "source": "https://www.skitaos.com/contact",
+      "locationLabel": "Resort base",
+      "phoneLabel": "Resort information"
     }
   },
   {
@@ -466,6 +588,11 @@
       "src": "assets/taos-taos-art-museum-at-fechin-house-c9588bcf35eb.webp",
       "alt": "The front of the Fechin House seen from Paseo del Pueblo Norte.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "227 Paseo del Pueblo Norte, Taos, NM 87571",
+      "phone": "+15757582690",
+      "source": "https://www.taosartmuseum.org/index.html"
     }
   },
   {
@@ -484,6 +611,12 @@
       "src": "assets/taos-ojo-caliente-day-soaking-acd6b1175df6.webp",
       "alt": "A mineral pool at Ojo Caliente beside a stone terrace.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "50 Los Baños Drive, Ojo Caliente, NM 87549",
+      "phone": "+18779778212",
+      "source": "https://ojosparesorts.com/contact/",
+      "phoneLabel": "Resort information"
     }
   },
   {
@@ -1019,6 +1152,11 @@
       "src": "assets/taos-tiwa-kitchen-9bd256c5d3e3.webp",
       "alt": "The adobe exterior of Tiwa Kitchen with mountains behind it.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "328 Veterans Highway, Taos, NM 87571",
+      "phone": "+15757511020",
+      "source": "https://www.tiwakitchen.com/contact-tiwa-kitchen"
     }
   },
   {
@@ -1037,6 +1175,11 @@
       "src": "assets/taos-taos-inn-a3da676de28a.webp",
       "alt": "The historic Taos Inn and its blue sign with Taos Mountain beyond.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "125 Paseo del Pueblo Norte, Taos, NM 87571",
+      "phone": "+15757582233",
+      "source": "https://taosinn.com/contact-us/"
     }
   },
   {
@@ -1119,6 +1262,13 @@
       "src": "assets/taos-taos-center-for-the-arts-b45b82d788a0.webp",
       "alt": "The auditorium at Taos Center for the Arts from near the stage.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "145 Paseo del Pueblo Norte, Taos, NM 87571",
+      "phone": "+15757582052",
+      "source": "https://tcataos.org/about/",
+      "locationLabel": "Auditorium",
+      "phoneLabel": "Main office"
     }
   },
   {
@@ -1138,6 +1288,11 @@
       "alt": "A plated entrée from Doc Martin’s at the Taos Inn.",
       "storage": "neon",
       "position": "lower"
+    },
+    "visitContact": {
+      "address": "125 Paseo del Pueblo Norte, Taos, NM 87571",
+      "phone": "+15757581977",
+      "source": "https://taosinn.com/eat-drink/restaurant-doc-martins/"
     }
   },
   {
@@ -1156,6 +1311,11 @@
       "src": "assets/taos-la-luna-e1f5bc1b504f.webp",
       "alt": "A roasted poblano with corn, beans and squash from La Luna.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "108 South Plaza, Taos, NM 87571",
+      "phone": "+15055501119",
+      "source": "https://taos.org/places/la-luna-la-fonda/"
     }
   },
   {
@@ -1174,6 +1334,11 @@
       "src": "assets/taos-la-cueva-3a34b8e0b83d.webp",
       "alt": "The entrance to La Cueva Café in historic Casa Baca.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "135 Paseo del Pueblo Sur, Taos, NM 87571",
+      "phone": "+15757587001",
+      "source": "https://www.lacuevacafe.com/"
     }
   },
   {
@@ -1192,6 +1357,12 @@
       "src": "assets/taos-luna-mystica-e84da39f2234.webp",
       "alt": "A vintage silver trailer and its deck at Hotel Luna Mystica.",
       "storage": "neon"
+    },
+    "visitContact": {
+      "address": "25 ABC Mesa Road, El Prado, NM 87529",
+      "phone": "+15756131411",
+      "source": "https://hotellunamystica.com/contact/",
+      "phoneSource": "https://hotellunamystica.com/dwellings/camping/"
     }
   },
   {

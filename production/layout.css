@@ -44,6 +44,12 @@
 .production-gallery-row { grid-template-columns: 1fr 1.3fr auto; }
 .production-gallery-row .row-actions { grid-column: auto; }
 .listing-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem; }
+.visit-contact { margin: 1.45rem 0 0; padding: .9rem 0; border-block: 1px solid var(--line); display: grid; gap: .6rem; }
+.visit-contact > div { display: grid; grid-template-columns: minmax(5.5rem, 8rem) minmax(0, 1fr); gap: .75rem; }
+.visit-contact dt { font-weight: 600; }
+.visit-contact dd { margin: 0; overflow-wrap: anywhere; }
+.visit-contact a { text-decoration: underline; text-underline-offset: .2em; white-space: normal; overflow-wrap: anywhere; }
+.visit-contact a[href^="tel:"] { white-space: nowrap; }
 .filter-field input, .planner-fields input, .planner-fields select { min-width: 0; padding: .65rem .75rem; border: 1px solid var(--line); background: var(--white); color: var(--ink); }
 .filter-field input { width: min(340px, 100%); }
 [hidden] { display: none !important; }
