@@ -196,11 +196,9 @@ function detailPlace(place) {
   const visual = isHospitality && !place.image ? `<div class="abstract-venue">${place.category === 'food' ? plate : house}</div>` : placeVisual(place, 'place-detail-art');
   const copy = (place.detail || [place.description]).map(paragraph => `<p>${esc(paragraph)}</p>`).join('');
   const contact = place.visitContact;
-  const visitDetails = contact ? `<dl class="visit-contact" aria-label="Visitor contact details">
-    <div><dt>${esc(contact.locationLabel || 'Address')}</dt><dd>${esc(contact.address)}</dd></div>
-    ${contact.phone ? `<div><dt>${esc(contact.phoneLabel || 'Phone')}</dt><dd>${link('tel:' + contact.phone, contact.phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3'), 'visit-contact-link')}</dd></div>` :
-      `<div><dt>Email</dt><dd>${link('mailto:' + contact.email, contact.email, 'visit-contact-link')}</dd></div>`}
-    </dl>` : '';
+  const visitDetails = contact ? `<p class="visit-contact">${esc(contact.address)}${contact.locationLabel ? ' (' + esc(contact.locationLabel) + ')' : ''}<br>
+    ${contact.phone ? link('tel:' + contact.phone, contact.phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3'), 'visit-contact-link') :
+      link('mailto:' + contact.email, contact.email, 'visit-contact-link')}${contact.phoneLabel ? ' (' + esc(contact.phoneLabel) + ')' : ''}</p>` : '';
   return `<section class="full-section inset bottom-space">${lead(place.city, place.name, '', href.slice(0, href.lastIndexOf('/')), categories[place.category])}
     <div class="place-detail-hero">${visual}<div class="place-detail-copy"><span class="eyebrow">${esc(place.locality)}</span>${copy}${visitDetails}
     <div class="listing-actions">${place.publicPhone && !contact ? link('tel:' + place.publicPhone, 'Call ' + place.name, 'button') :
