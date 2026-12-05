@@ -95,9 +95,6 @@ function placeVisual(place, className = 'place-image') {
   if (place.image) {
     const position = place.image.position ? ` data-photo-position="${esc(place.image.position)}"` : '';
     const photo = image('/' + place.image.src, place.image.alt);
-    const credit = place.image.credit;
-    if (credit) return `<figure class="${className} credited-photo"${position}>${photo}
-      <figcaption>${link(credit.source, credit.author, 'photo-credit-link', { newTab: true })} · ${link(credit.licenseUrl, credit.license, 'photo-credit-link', { newTab: true })} · Adapted for display</figcaption></figure>`;
     return `<div class="${className}"${position}>${photo}</div>`;
   }
   return `<div class="${className} illustration">${image('/assets/gallery-hero.webp', '')}<span class="demo-tag">Gallery illustration</span></div>`;
@@ -245,6 +242,17 @@ function headLinks(city) {
   return `<a href="/${city}/art">Art &amp; artists</a><a href="/${city}/galleries">Galleries</a><a href="/${city}/experiences">Experiences</a><a href="/${city}/food">Eat &amp; stay</a>`;
 }
 
+function photoCredits(places) {
+  const entries = places.filter(place => place.image?.credit).map(place => {
+    const { author, title, source, license, licenseUrl } = place.image.credit;
+    return `<dt>${link(placeHref(place), place.name, 'credit-listing')}</dt>
+      <dd>${link(source, title || 'Source photograph', 'credit-source', { newTab: true })} by ${esc(author)} · ${link(licenseUrl, license, 'credit-license', { newTab: true })}</dd>`;
+  });
+  return `<section class="full-section inset bottom-space"><article class="prose">
+    <h1>Photo credits</h1><p>These photographs may be resized or cropped for display.</p>
+    <dl class="photo-credits-list">${entries.join('')}</dl></article></section>`;
+}
+
 function shell({ city, title, content, css, script, hero, artistOrigin }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="A guide to artists, art and places to visit in Taos and Santa Fe."><meta name="theme-color" content="#f6f2eb">
@@ -257,7 +265,7 @@ function shell({ city, title, content, css, script, hero, artistOrigin }) {
     <a class="plan-link" href="/saved" aria-label="Open your saved plan">${bookmark}<span class="plan-label">Your plan</span><span id="plan-count">0</span></a>
     <details class="mobile-menu"><summary class="menu-button" aria-label="Open navigation">☰</summary><nav aria-label="Mobile navigation">${headLinks(city)}<a href="/plan">Plan a visit</a></nav></details></div></header>
     <main id="main" tabindex="-1">${content}</main>
-    <footer class="site-footer full-section"><div class="footer-top"><a href="/" class="footer-brand">ArtSouthwest</a><p>Art, artists and places to visit<br>in Taos and Santa Fe.</p><div><a href="/about">Our purpose</a><a href="${esc(artistOrigin)}/?campaign=taos-artists">Artist submissions</a></div></div></footer>
+    <footer class="site-footer full-section"><div class="footer-top"><a href="/" class="footer-brand">ArtSouthwest</a><p>Art, artists and places to visit<br>in Taos and Santa Fe.</p><div><a href="/about">Our purpose</a><a href="${esc(artistOrigin)}/?campaign=taos-artists">Artist submissions</a><a href="/photo-credits">Photo credits</a></div></div></footer>
     <a class="concierge-launch" href="/plan"><span class="assistant-symbol" aria-hidden="true">✳</span> Plan a visit</a><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
     <script type="module" src="${script}"></script></body></html>`;
 }
@@ -301,6 +309,8 @@ export function createCatalog(places, assets) {
         title = 'Saved selections'; content = `<section class="full-section inset bottom-space">${lead('taos', title, 'Your selections stay in this browser.')}<div id="saved-selections" class="plan-list"><p class="muted">Save a work or place to find it here.</p></div></section>`;
       } else if (path === '/about') {
         title = 'Our purpose'; content = `<section class="full-section inset bottom-space"><article class="prose"><h1>Our purpose</h1><p>ArtSouthwest helps local artists sell their work. The catalog pairs artists and galleries with places to visit in Taos and Santa Fe. Collectors can get to know the work, plan a visit and contact the artist or gallery.</p></article></section>`;
+      } else if (rawCity === 'photo-credits' && !view) {
+        title = 'Photo credits'; content = photoCredits(places);
       }
       const status = content ? 200 : 404;
       if (!content) {

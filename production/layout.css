@@ -34,16 +34,9 @@
 .artist-story img { object-fit: contain; background: var(--paper); }
 .journal-copy p { white-space: pre-line; }
 .place-image img { width: 100%; height: 100%; object-fit: cover; }
-.credited-photo { position: relative; margin-inline: 0; margin-block-start: 0; }
-.credited-photo figcaption {
-  position: absolute;
-  inset: auto 0 0;
-  padding: .35rem .65rem;
-  background: rgba(24, 32, 25, .88);
-  color: white;
-  font-size: 14px;
-}
-.credited-photo figcaption a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+.photo-credits-list dt { margin-block-start: 1.25rem; }
+.photo-credits-list dd { margin-inline-start: 0; color: var(--muted); }
+.photo-credits-list a { text-decoration: underline; text-underline-offset: .15em; }
 .place-detail-hero p { font-size: 1rem; line-height: 1.65; }
 .place-detail-copy > .eyebrow + p { margin-block-start: .5rem; }
 .place-detail-copy p + p { margin-top: 1em; }
