@@ -96,7 +96,11 @@ function artistCard(artist) {
 function placeVisual(place, className = 'place-image') {
   if (place.image) {
     const position = place.image.position ? ` data-photo-position="${esc(place.image.position)}"` : '';
-    return `<div class="${className}"${position}>${image('/' + place.image.src, place.image.alt)}</div>`;
+    const photo = image('/' + place.image.src, place.image.alt);
+    const credit = place.image.credit;
+    if (credit) return `<figure class="${className} credited-photo"${position}>${photo}
+      <figcaption>${link(credit.source, credit.author, 'photo-credit-link')} · ${link(credit.licenseUrl, credit.license, 'photo-credit-link')} · Adapted for display</figcaption></figure>`;
+    return `<div class="${className}"${position}>${photo}</div>`;
   }
   const treatment = place.category === 'gallery' ? ['gallery-hero.webp', 'Gallery illustration'] :
     /ojo|spa|soak/.test(place.id) ? ['sage-study-card.webp', 'Desert illustration'] :

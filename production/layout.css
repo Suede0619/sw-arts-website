@@ -34,6 +34,16 @@
 .artist-story img { object-fit: contain; background: var(--paper); }
 .journal-copy p { white-space: pre-line; }
 .place-image img { width: 100%; height: 100%; object-fit: cover; }
+.credited-photo { position: relative; margin-inline: 0; margin-block-start: 0; }
+.credited-photo figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: .35rem .65rem;
+  background: rgba(24, 32, 25, .88);
+  color: white;
+  font-size: 14px;
+}
+.credited-photo figcaption a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
 .place-detail-hero p { font-size: 1rem; line-height: 1.65; }
 .place-detail-copy > .eyebrow + p { margin-block-start: .5rem; }
 .place-detail-copy p + p { margin-top: 1em; }
@@ -66,6 +76,7 @@
   .production-gallery-row .row-actions { grid-column: 1 / -1; }
 }
 @media (max-width: 700px) {
+  .experience-grid { grid-template-columns: minmax(0, 1fr); }
   .site-frame .hero-image { margin-inline: var(--gutter); }
   .site-frame .hero-copy { padding-inline: var(--gutter); }
   .journal.full-bleed > .journal-image { margin-inline: var(--gutter); }
