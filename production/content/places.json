@@ -161,6 +161,11 @@
       "address": "112 Camino de la Placita, Suite B, Taos, NM 87571",
       "phone": "+15752404251",
       "source": "https://www.suchnessdiningroom.com/contact"
+    },
+    "image": {
+      "src": "assets/taos-suchness-042c1d4e6863.webp",
+      "alt": "Seared scallops and green vegetables on a plate from SUCHNESS Dining Room.",
+      "storage": "neon"
     }
   },
   {
@@ -273,6 +278,11 @@
       "address": "1018 Veterans Highway, Taos, NM 87571",
       "phone": "+15757415302",
       "source": "https://www.dawnbutterfly.com/contact"
+    },
+    "image": {
+      "src": "assets/taos-dawn-butterfly-2c4f3dfcdcbc.webp",
+      "alt": "A plated dish on a patterned table at Dawn Butterfly.",
+      "storage": "neon"
     }
   },
   {
@@ -483,13 +493,14 @@
       "source": "https://nmchurches.org/churches/ranchos-de-taos-san-francisco-de-asis/"
     },
     "image": {
-      "src": "assets/taos-san-francisco-de-asis-mission-church-98e8191e8a1c.webp",
-      "alt": "The adobe buttresses of San Francisco de Asís Mission Church in sunlight.",
+      "src": "assets/taos-san-francisco-de-asis-mission-church-fa3f5a0dceb5.webp",
+      "alt": "The adobe façade and two bell towers of San Francisco de Asís Mission Church.",
+      "storage": "neon",
       "credit": {
-        "author": "Rick Haltermann",
-        "source": "https://commons.wikimedia.org/wiki/File:San_Francisco_de_Asis_Church,_Ranchos_de_Taos,_NM.jpg",
-        "license": "CC BY-SA 4.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        "author": "Travis K. Witt",
+        "source": "https://www.nps.gov/places/san-francisco-de-assisi-mission-church-ranchos-de-taos-new-mexico.htm",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
       }
     }
   },
@@ -506,8 +517,8 @@
       "The bridge is closed to pedestrians. Use the rest-area overlook or the West Rim Trail for views and check the Town of Taos visitor page for current access before going."
     ],
     "image": {
-      "src": "assets/taos-rio-grande-gorge-overlook-and-west-rim-walk-14c99599ce1e.webp",
-      "alt": "The Río Grande winding between steep canyon walls in the national monument.",
+      "src": "assets/taos-rio-grande-gorge-overlook-and-west-rim-walk-154a03d261a3.webp",
+      "alt": "The steel arch of the Rio Grande Gorge Bridge spanning the canyon at sunset.",
       "storage": "neon"
     },
     "visitContact": {
@@ -537,14 +548,9 @@
       "source": "https://earthship.com/visit/"
     },
     "image": {
-      "src": "assets/taos-earthship-biotecture-09f99df2a65b.webp",
-      "alt": "The curved Earthship Welcome Center seen from its front path.",
-      "credit": {
-        "author": "Twolking",
-        "source": "https://commons.wikimedia.org/wiki/File:Earthship_Welcome_Center.jpg",
-        "license": "CC BY-SA 4.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
-      }
+      "src": "assets/taos-earthship-biotecture-f61f4689dcfe.webp",
+      "alt": "Curved walls and recessed doors at the Earthship Visitor Center.",
+      "storage": "neon"
     }
   },
   {
@@ -653,10 +659,9 @@
       "The Pueblo’s events calendar gives the latest information on public access and closures. Follow posted boundaries and check with the tourism office about photography. The Pueblo limits visitor photos to personal use and requires advance approval for other uses."
     ],
     "image": {
-      "src": "assets/taos-taos-pueblo-5bbb2a360f64.webp",
-      "alt": "An archival black-and-white photograph of Taos Pueblo’s adobe homes.",
-      "storage": "neon",
-      "position": "lower"
+      "src": "assets/taos-taos-pueblo-fcf1a0619d85.webp",
+      "alt": "Taos Pueblo’s multistory adobe buildings beneath a bright summer sky.",
+      "storage": "neon"
     },
     "visitContact": {
       "address": "120 Veterans Highway, Taos, NM 87571",
@@ -707,14 +712,9 @@
       "source": "https://dhlawrenceranch.unm.edu/d.h.-lawrence-ranch/index.html"
     },
     "image": {
-      "src": "assets/taos-dh-lawrence-ranch-7ef42d88fc2a.webp",
-      "alt": "Path to the white D.H. Lawrence Memorial at the ranch.",
-      "credit": {
-        "author": "Vivaverdi",
-        "source": "https://commons.wikimedia.org/wiki/File:Lawrence_Ranch-view_up_to_Memorial-ext.JPG",
-        "license": "CC0",
-        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
-      }
+      "src": "assets/taos-dh-lawrence-ranch-33720b038c69.webp",
+      "alt": "The wood cabin among trees at the D.H. Lawrence Ranch.",
+      "storage": "neon"
     }
   },
   {
@@ -1054,6 +1054,11 @@
       "address": "95 West Marcy Street, Santa Fe, NM",
       "phone": "+15053033469",
       "source": "https://www.hornorestaurant.com/contact"
+    },
+    "image": {
+      "src": "assets/santa-fe-horno-4b0c523ce6a0.webp",
+      "alt": "The dining room at Horno, with exposed beams and wood floors.",
+      "storage": "neon"
     }
   },
   {
@@ -1072,6 +1077,11 @@
       "address": "213 Washington Avenue, Santa Fe, NM 87501",
       "phone": "+15053651010",
       "source": "https://www.marketsteersteakhouse.com/"
+    },
+    "image": {
+      "src": "assets/santa-fe-market-steer-f8087ab11a68.webp",
+      "alt": "White tablecloths and a lit chandelier in Market Steer Steakhouse’s main dining room.",
+      "storage": "neon"
     }
   },
   {
@@ -1137,6 +1147,11 @@
       "address": "922 Shoofly Street, Santa Fe, NM 87505",
       "phone": "+15053100089",
       "source": "https://www.cafecitosantafe.com/"
+    },
+    "image": {
+      "src": "assets/santa-fe-cafecito-e531a2c42a24.webp",
+      "alt": "The outdoor patio at Cafecito in the Baca Railyard.",
+      "storage": "neon"
     }
   },
   {
@@ -1155,6 +1170,11 @@
       "address": "402 North Guadalupe Street, Santa Fe, NM 87501",
       "phone": "+15059829394",
       "source": "https://www.dolinasantafe.com/contact/"
+    },
+    "image": {
+      "src": "assets/santa-fe-dolina-cbd1a979174c.webp",
+      "alt": "The pastry counter inside Dolina Bakery & Café.",
+      "storage": "neon"
     }
   },
   {
@@ -1426,6 +1446,11 @@
       "address": "123 Bent Street, Taos, NM 87571",
       "phone": "+15757581009",
       "source": "https://www.lambertsoftaos.com/reservations"
+    },
+    "image": {
+      "src": "assets/taos-lamberts-of-taos-aed0f254e57a.webp",
+      "alt": "The warmly lit wooden bar at Lambert’s of Taos.",
+      "storage": "neon"
     }
   },
   {
@@ -1614,7 +1639,12 @@
       "phone": "+15757582712",
       "source": "https://taos.org/places/aji/"
     },
-    "sourceLabel": "Restaurant updates"
+    "sourceLabel": "Restaurant updates",
+    "image": {
+      "src": "assets/taos-aji-724d4bc0721f.webp",
+      "alt": "Tables and track lighting in the dining room at Aji Restaurant.",
+      "storage": "neon"
+    }
   },
   {
     "id": "orlandos",
@@ -1633,7 +1663,12 @@
       "phone": "+15757511450",
       "source": "https://taos.org/places/orlandos/"
     },
-    "sourceLabel": "Official visitor listing"
+    "sourceLabel": "Official visitor listing",
+    "image": {
+      "src": "assets/taos-orlandos-4e495e6694a5.webp",
+      "alt": "Plates of New Mexican food with chile and beans at Orlando’s New Mexican Café.",
+      "storage": "neon"
+    }
   },
   {
     "id": "the-stakeout",
@@ -1651,6 +1686,11 @@
       "address": "101 Stake Out Drive, Ranchos de Taos, NM 87557",
       "phone": "+15754250065",
       "source": "https://stakeouttaos.com/restaurant/"
+    },
+    "image": {
+      "src": "assets/taos-the-stakeout-240aeef9301e.webp",
+      "alt": "A row of windows looks out from the dining space at The Stakeout.",
+      "storage": "neon"
     }
   },
   {
@@ -1739,6 +1779,11 @@
       "address": "414 Old Santa Fe Trail, Santa Fe, NM 87501",
       "phone": "+15059839819",
       "source": "https://www.riochamasantafe.com/contact"
+    },
+    "image": {
+      "src": "assets/santa-fe-rio-chama-adb45a039883.webp",
+      "alt": "A set table by a wood-framed window at Rio Chama Prime Steakhouse.",
+      "storage": "neon"
     }
   },
   {
@@ -1757,6 +1802,11 @@
       "address": "821 Canyon Road, Santa Fe, NM 87501",
       "phone": "+15059920972",
       "source": "https://www.santafeteahouse.com/pages/visit"
+    },
+    "image": {
+      "src": "assets/santa-fe-santa-fe-teahouse-02e60d5e6f40.webp",
+      "alt": "A long table set on the leafy patio at Santa Fe Teahouse & Bistro.",
+      "storage": "neon"
     }
   },
   {
@@ -2291,6 +2341,11 @@
       "address": "653 Canyon Road, Santa Fe, NM 87501",
       "phone": "+15059824353",
       "source": "https://www.santafe.org/listing/the-compound-restaurant/23/"
+    },
+    "image": {
+      "src": "assets/santa-fe-the-compound-30a2e545067d.webp",
+      "alt": "A plated lamb dish with vegetables at The Compound Restaurant.",
+      "storage": "neon"
     }
   },
   {

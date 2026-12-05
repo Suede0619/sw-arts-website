@@ -26,6 +26,7 @@ for (const listing of places) {
   if (contact.phoneSource) assert.equal(new URL(contact.phoneSource).protocol, 'https:');
   assert.ok(Array.isArray(listing.detail) && listing.detail.length === 2, 'Expected two detail paragraphs for ' + listing.id);
   assert.ok(listing.detail.every(paragraph => typeof paragraph === 'string' && paragraph.trim()), 'Empty detail paragraph for ' + listing.id);
+  if (listing.category !== 'gallery') assert.ok(listing.image, 'Missing venue photo for ' + listing.id);
   if (listing.image) {
     assert.match(listing.image.src, /^assets\/[a-z0-9][a-z0-9.-]*\.(?:avif|jpg|png|webp)$/);
     assert.ok(listing.image.alt);
