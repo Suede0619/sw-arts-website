@@ -4,6 +4,8 @@ const cityPattern = /^(taos|santa-fe)$/;
 const bookmark = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>';
 const mark = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 33h36M10 26a14 14 0 0128 0"/><circle cx="24" cy="23" r="3"/></svg>';
 const idPattern = /^[a-z0-9][a-z0-9-]*$/i;
+const galleryDayFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver',
+  year: 'numeric', month: '2-digit', day: '2-digit' });
 const priceFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
 
 function esc(value) {
@@ -91,13 +93,15 @@ function artistCard(artist) {
     <p>${esc(summary)}</p>${link(artistHref(artist), 'Meet the artist')}</article>`;
 }
 
-function placeVisual(place, className = 'place-image') {
+function placeVisual(place, className = 'place-image', { eager = false, showCaption = false } = {}) {
   if (place.image) {
     const position = place.image.position ? ` data-photo-position="${esc(place.image.position)}"` : '';
-    const photo = image('/' + place.image.src, place.image.alt);
-    return `<div class="${className}"${position}>${photo}</div>`;
+    const photo = image('/' + place.image.src, place.image.alt, { eager });
+    const caption = showCaption && place.image.caption ? `<figcaption>${esc(place.image.caption)}</figcaption>` : '';
+    return caption ? `<figure class="${className}"${position}>${photo}${caption}</figure>` :
+      `<div class="${className}"${position}>${photo}</div>`;
   }
-  return `<div class="${className} illustration">${image('/assets/gallery-hero.webp', '')}<span class="demo-tag">Gallery illustration</span></div>`;
+  return `<div class="${className} illustration">${image('/assets/gallery-hero.webp', '', { eager })}<span class="demo-tag">Gallery illustration</span></div>`;
 }
 
 function experienceCard(place) {
@@ -117,7 +121,7 @@ function hospitalityCard(place) {
 
 function galleryRow(place) {
   const href = placeHref(place);
-  return `<article class="gallery-row production-gallery-row" data-filter-item data-filter-text="${esc(place.name + ' ' + place.locality)}"><div><span class="locality">${esc(place.locality)}</span><h3><a href="${href}">${esc(place.name)}</a></h3></div>
+  return `<article class="gallery-row production-gallery-row" data-filter-item data-filter-text="${esc(place.name + ' ' + place.locality)}"><div class="gallery-row-title">${place.image ? placeVisual(place, 'gallery-row-image') : ''}<div><span class="locality">${esc(place.locality)}</span><h3><a href="${href}">${esc(place.name)}</a></h3></div></div>
     <p>${esc(place.description)}</p><div class="row-actions">${link(href, 'Explore')}${save(href, place.name, place.locality, true)}</div></article>`;
 }
 
@@ -170,12 +174,19 @@ function artPage(city, view, artists) {
     ${cards.length ? filter(isArtists ? 'Find an artist' : 'Find a work or medium') + `<div class="${isArtists ? 'artist-grid' : 'art-grid'}">${cards.join('')}</div>` : empty(isArtists ? 'Artist profiles are coming' : 'The collection is taking shape', 'Look for new work as artists join the catalog.', '/' + city + '/galleries', 'Browse galleries')}${askBand(city)}</section>`;
 }
 
-function listingPage(city, category, places) {
+function dailyGallery(places, now) {
+  if (!places.length) return undefined;
+  const date = Object.fromEntries(galleryDayFormatter.formatToParts(now).map(({ type, value }) => [type, value]));
+  const day = Date.UTC(Number(date.year), Number(date.month) - 1, Number(date.day)) / 86_400_000;
+  return places[day % places.length];
+}
+
+function listingPage(city, category, places, now) {
   const label = cities[city];
   if (category === 'gallery') {
-    const [featured] = places;
+    const featured = dailyGallery(places, now);
     return `<section class="full-section inset bottom-space">${lead(city, label + ' galleries', 'Find galleries by neighborhood and explore their programs.')}
-    ${featured ? `<div class="gallery-spotlight">${placeVisual(featured, 'image-block')}<div class="spotlight-copy"><span class="eyebrow">${esc(featured.locality)}</span><h2>${esc(featured.name)}</h2><p>${esc(featured.description)}</p>${link(placeHref(featured), 'Explore the gallery')}</div></div>` : ''}
+    ${featured ? `<div class="gallery-spotlight">${placeVisual(featured, 'image-block', { eager: true })}<div class="spotlight-copy"><span class="eyebrow">${esc(featured.locality)}</span><h2>${esc(featured.name)}</h2><p>${esc(featured.description)}</p>${link(placeHref(featured), 'Explore the gallery')}</div></div>` : ''}
     ${filter('Find a gallery')}${places.map(galleryRow).join('')}${askBand(city)}</section>`;
   }
   if (category === 'experience') return `<section class="full-section inset bottom-space">${lead(city, label + ' experiences', 'Museums, studio visits and places to spend time outdoors.')}${filter('Find an experience or neighborhood')}<div class="experience-grid">${places.map(experienceCard).join('')}</div>${askBand(city)}</section>`;
@@ -187,7 +198,7 @@ function listingPage(city, category, places) {
 
 function detailPlace(place) {
   const href = placeHref(place);
-  const visual = placeVisual(place, 'place-detail-art');
+  const visual = placeVisual(place, 'place-detail-art', { eager: true, showCaption: true });
   const copy = (place.detail || [place.description]).map(paragraph => `<p>${esc(paragraph)}</p>`).join('');
   const contact = place.visitContact;
   const visitDetails = contact ? `<p class="visit-contact">${esc(contact.address)}${contact.locationLabel ? ' (' + esc(contact.locationLabel) + ')' : ''}<br>
@@ -249,7 +260,7 @@ function photoCredits(places) {
       <dd>${link(source, title || 'Source photograph', 'credit-source', { newTab: true })} by ${esc(author)} · ${link(licenseUrl, license, 'credit-license', { newTab: true })}</dd>`;
   });
   return `<section class="full-section inset bottom-space"><article class="prose">
-    <h1>Photo credits</h1><p>These photographs may be resized or cropped for display.</p>
+    <h1>Photo credits</h1><p>These images may be resized or cropped for display.</p>
     <dl class="photo-credits-list">${entries.join('')}</dl></article></section>`;
 }
 
@@ -276,7 +287,7 @@ export function createCatalog(places, assets) {
   const usesPublications = path => /^\/(?:$|(?:taos|santa-fe)(?:\/?$|\/(?:art|artists)(?:\/|$)))/.test(path);
   return {
     usesPublications,
-    render(path, published = [], { artistOrigin = 'https://artist.artsouthwest.com' } = {}) {
+    render(path, published = [], { artistOrigin = 'https://artist.artsouthwest.com', now = new Date() } = {}) {
       const parts = path.split('/').filter(Boolean);
       const [rawCity, view, slug, workId] = parts;
       const city = cityPattern.test(rawCity) ? rawCity : 'taos';
@@ -298,7 +309,7 @@ export function createCatalog(places, assets) {
         } else if (routes.has(view) && !slug) {
           const category = routes.get(view);
           title = categories[category] + ' in ' + title;
-          content = listingPage(city, category, cityPlaces.filter(place => place.category === category));
+          content = listingPage(city, category, cityPlaces.filter(place => place.category === category), now);
         } else {
           const place = placeLookup.get(path);
           if (place) { title = place.name; content = detailPlace(place); }
