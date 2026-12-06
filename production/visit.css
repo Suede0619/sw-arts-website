@@ -1,0 +1,65 @@
+.visit-shell { max-width: 760px; margin-inline: auto; padding: 0 clamp(1rem,4vw,2rem) 7rem; }
+.site-frame:has(.visit-shell) > .site-header, .site-frame:has(.visit-shell) > .concierge-launch { display: none; }
+.visit-top { display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: 1rem; border-bottom: 1px solid var(--line); }
+.visit-brand { font-family: var(--serif); font-size: 1.5rem; }
+.visit-view h1 { font-size: clamp(2.4rem,8vw,4rem); line-height: 1.1; margin: 1.4rem 0 .6rem; }
+.visit-view h2 { font-size: 1.45rem; margin: 1.25rem 0 .55rem; }
+.visit-view p, .visit-dialog p { line-height: 1.5; margin-block: .55rem; }
+.visit-top button,.visit-view button,.visit-dialog button,.visit-tabs a,.visit-tabs button { min-height: 44px; }
+.visit-view button:not(.button),.visit-top button,.visit-dialog button:not(.button) { padding: .45rem .75rem; border: 1px solid var(--line); background: var(--white); color: var(--ink); border-radius: .5rem; }
+.visit-view :is(input,select,textarea),.visit-dialog :is(input,select,textarea) { width: 100%; min-width: 0; min-height: 44px; padding: .55rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--white); }
+.visit-view input[type=checkbox],.visit-dialog input[type=checkbox] { width: auto; min-height: auto; }
+.visit-view form,.visit-dialog form:not([method=dialog]) { display: grid; gap: .75rem; }
+.visit-view label,.visit-dialog label { display: grid; gap: .25rem; }
+.visit-view fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.visit-view summary { min-height: 44px; padding: .6rem .25rem; cursor: pointer; }
+.visit-view .button,.visit-dialog .button { justify-content: center; padding: .65rem 1rem; border-radius: .5rem; }
+.visit-field-grid,.visit-actions { display: flex; align-items: start; gap: .5rem; flex-wrap: wrap; }
+.visit-field-grid > * { flex: 1 1 140px; }
+.visit-actions { align-items: center; margin-block: .6rem; }
+.visit-actions a { padding-block: .65rem; }
+.visit-tabs { position: fixed; z-index: 28; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%,760px); display: grid; grid-template-columns: 1fr 1fr 55px 1fr 1.55fr; gap: 2px; align-items: center; border: 1px solid var(--line); background: var(--paper); padding: .55rem .25rem max(.55rem, env(safe-area-inset-bottom)); box-shadow: 0 -6px 25px #292d2914; }
+.visit-tabs a { display: grid; align-content: center; text-align: center; padding: .15rem; line-height: 1.15; font-size: .9rem; border-radius: .5rem; }
+.visit-tabs a[aria-current=page],.visit-view button[aria-pressed=true] { color: var(--forest); background: #e0e8df; font-weight: 700; }
+.visit-tabs .visit-mic { display: grid; place-items: center; min-height: 49px; width: 49px; color: white; background: var(--forest); border: 0; border-radius: 50%; }
+.visit-mic svg { width: 23px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+.visit-status { min-height: 1.5rem; color: var(--forest); }
+.visit-deck { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; }
+.visit-deck .visit-card { grid-column: 1 / -1; position: relative; touch-action: pan-y; }
+.visit-card,.visit-panel,.visit-stop { border: 1px solid var(--line); border-radius: .8rem; background: var(--white); overflow: hidden; }
+.visit-card > img { width: 100%; display: block; height: clamp(155px,48vw,290px); object-fit: cover; background: var(--wash); }
+.visit-card[data-kind=work] > img { object-fit: contain; }
+.visit-card > div,.visit-panel,.visit-stop { padding: .9rem; }
+.visit-card button.visit-flip { display: block; width: 100%; text-align: left; margin: .6rem 0 0; }
+.visit-deck-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.visit-stacks { display: flex; gap: .3rem; }
+.visit-stacks button { box-shadow: 0 3px 0 var(--wash),0 5px 0 var(--line); }
+.visit-stamp { position: absolute; z-index: 1; inset: .75rem auto auto .75rem; padding: .3rem .6rem; background: var(--white); color: var(--forest); border: 2px solid currentColor; border-radius: .35rem; font-weight: 700; }
+.visit-timeline { display: grid; gap: .55rem; list-style: none; padding: 0; }
+.visit-stop { padding-left: 1rem; border-left: 4px solid var(--forest); }
+.visit-time-line { color: var(--clay); border-top: 1px dashed currentColor; padding: .4rem 0; }
+.visit-map { display: block; width: 100%; min-height: 190px; border: 1px solid var(--line); border-radius: .75rem; background: #e9e9dc; }
+.visit-map [role=button] { cursor: pointer; }
+.visit-map text { font: 700 12px system-ui; pointer-events: none; }
+.visit-map circle { fill: var(--forest); stroke: var(--white); stroke-width: 2; }
+.visit-map polyline { fill: none; stroke: var(--forest); stroke-width: 3; stroke-dasharray: 5 4; }
+.visit-dialog { border: 1px solid var(--line); border-radius: .9rem; padding: 0 1rem 1rem; width: min(calc(100% - 1rem),620px); max-height: min(85dvh,700px); overflow: auto; background: var(--paper); }
+.visit-dialog::backdrop { background: #292d2975; }
+.visit-dialog header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: .75rem; background: var(--paper); padding: .6rem 0; }
+.visit-dialog h2 { margin: 0; font-size: 1.4rem; }
+.visit-dialog-notice,.visit-muted { color: var(--muted); }
+.visit-chat { display: grid; gap: .5rem; max-height: 45dvh; overflow: auto; margin-block: .6rem; }
+.visit-chat p { padding: .5rem .75rem; border-radius: .65rem; margin: 0; background: var(--white); }
+.visit-chat p[data-person="you"] { background: #e0e8df; margin-left: 1.5rem; }
+.visit-recording { display: flex; align-items: center; gap: .75rem; }
+.visit-recording meter { min-width: 5rem; }
+.visit-card-list { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr)); }
+.visit-card-list .visit-card img { height: 145px; object-fit: contain; }
+.visit-card-list .visit-card h3 { margin: 0; }
+.visit-message { border-inline-start: 3px solid var(--line); padding-inline-start: .6rem; overflow-wrap: anywhere; }
+.visit-panel + .visit-panel { margin-top: .6rem; }
+.visit-plain { padding-block: .5rem; }
+.visit-dialog .visit-detail-image { width: 100%; max-height: 290px; object-fit: contain; }
+.visit-shell :focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+@media (max-width: 500px) { .visit-dialog { margin: auto auto 0; } }
+@media (prefers-reduced-motion: reduce) { .visit-shell * { scroll-behavior: auto !important; animation-duration: .001ms !important; } }

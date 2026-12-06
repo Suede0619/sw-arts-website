@@ -54,7 +54,7 @@ const designStyles = await readFile(new URL('../dist/styles.css', import.meta.ur
 const readableStyles = designStyles.replace(/(\bfont(?:-size)?:\s*)(\d+(?:\.\d+)?)px\b/g,
   (rule, declaration, size) => Number(size) < 14 ? declaration + '14px' : rule);
 const css = readableStyles + '\n' +
-  await readFile(new URL('layout.css', source), 'utf8');
+  await readFile(new URL('layout.css', source), 'utf8') + '\n' + await readFile(new URL('visit.css', source), 'utf8');
 const js = await readFile(new URL('interactions.mjs', source), 'utf8');
 
 async function versionedAsset(body, extension) {
@@ -64,7 +64,15 @@ async function versionedAsset(body, extension) {
   return '/' + path;
 }
 
-const assets = { css: await versionedAsset(css, 'css'), script: await versionedAsset(js, 'mjs') };
+const visitMap = await versionedAsset(await readFile(new URL('visit-map.mjs', source), 'utf8'), 'mjs');
+const visitCollections = await versionedAsset(await readFile(new URL('visit-collection.mjs', source), 'utf8'), 'mjs');
+const visitDemo = await versionedAsset(await readFile(new URL('visit-demo.mjs', source), 'utf8'), 'mjs');
+const relativeAsset = path => './' + path.split('/').at(-1);
+const visitCode = (await readFile(new URL('visit.mjs', source), 'utf8'))
+  .replace('./visit-map.mjs', relativeAsset(visitMap)).replace('./visit-collection.mjs', relativeAsset(visitCollections))
+  .replace('./visit-demo.mjs', relativeAsset(visitDemo));
+const visitScript = await versionedAsset(visitCode, 'mjs');
+const assets = { visitScript, css: await versionedAsset(css, 'css'), script: await versionedAsset(js, 'mjs') };
 const prototypeImages = ['favicon.svg','gallery-hero.webp','landscape-study-card.webp',
   'abstract-study-card.webp','ceramic-study-card.webp','sage-study-card.webp'];
 for (const file of prototypeImages) {
@@ -74,11 +82,22 @@ for (const {image} of places) if (image && image.storage !== 'neon') {
   await cp(new URL(image.src, source), new URL(image.src, publicRoot));
 }
 await writeFile(new URL('venue-photos.json', output), JSON.stringify(storedPhotos));
-for (const file of ['site.mjs','editorial.mjs']) await cp(new URL(file, source), new URL(file, output));
+for (const file of ['site.mjs','editorial.mjs','visit-page.mjs']) await cp(new URL(file, source), new URL(file, output));
 await writeFile(new URL('catalog-renderer.mjs', output),
   'import { createCatalog } from "./site.mjs";\n' +
   'export const catalog = createCatalog(' + JSON.stringify(places) + ', ' + JSON.stringify(assets) + ');\n');
 const { catalog } = await import(new URL('catalog-renderer.mjs', output));
 const { html } = catalog.render('/');
 await writeFile(new URL('index.html', publicRoot), html);
+if (process.argv.includes('--mobile-demo')) {
+  const demo = new URL('mobile-demo/', output);
+  await mkdir(demo, { recursive: true });
+  await cp(new URL('assets/', publicRoot), new URL('assets/',demo), { recursive: true });
+  const {html: demoPage}=catalog.render('/plan',[],{mobileVisit:true,mobileDemo:true,standaloneVisit:true});
+  await writeFile(new URL('index.html', demo),demoPage
+    .replaceAll('src="/assets/', 'src="./assets/')
+    .replaceAll('href="/assets/', 'href="./assets/')
+    .replaceAll('href="/', 'href="https://artsouthwest.com/'));
+  console.log('Built the standalone mobile demo at ' + fileURLToPath(demo));
+}
 console.log('Built the server-rendered ArtSouthwest catalog with ' + keys.size + ' listings at ' + fileURLToPath(output));

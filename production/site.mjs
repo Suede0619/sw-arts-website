@@ -1,3 +1,4 @@
+import { renderVisit } from './visit-page.mjs';
 import { createEditorialPages } from './editorial.mjs';
 
 const cities = { taos: 'Taos', 'santa-fe': 'Santa Fe' };
@@ -292,10 +293,10 @@ function shell({ city, title, content, css, script, hero, artistOrigin, editoria
 export function createCatalog(places, assets) {
   const routes = new Map([['galleries', 'gallery'], ['experiences', 'experience'], ['food', 'food'], ['lodging', 'lodging']]);
   const placeLookup = new Map(places.map(place => [placeHref(place), place]));
-  const usesPublications = path => /^\/(?:$|(?:taos|santa-fe)(?:\/?$|\/(?:art|artists)(?:\/|$)))/.test(path);
+  const usesPublications = path => /^\/(?:$|plan$|saved$|(?:taos|santa-fe)(?:\/?$|\/(?:art|artists)(?:\/|$)))/.test(path);
   return {
     usesPublications,
-    render(path, published = [], { artistOrigin = 'https://artist.artsouthwest.com', editorial, query = new URLSearchParams(), now = new Date() } = {}) {
+    render(path, published = [], { artistOrigin = 'https://artist.artsouthwest.com', editorial, mobileVisit = false, mobileDemo = false, standaloneVisit = false, query = new URLSearchParams(), now = new Date() } = {}) {
       const parts = path.split('/').filter(Boolean);
       const [rawCity, view, slug, workId] = parts;
       const city = cityPattern.test(rawCity) ? rawCity : 'taos';
@@ -333,6 +334,10 @@ export function createCatalog(places, assets) {
           const place = placeLookup.get(path);
           if (place) { title = place.name; content = detailPlace(place); }
         }
+      } else if (mobileVisit && (path === '/plan' || path === '/saved') && !query.has('classic')) {
+        title = path === '/plan' ? 'Your itinerary' : 'My collection';
+        content = renderVisit({ places, artists:buildArtists(published), editorial, path, demo:mobileDemo, standalone:standaloneVisit,
+          script:assets.visitScript, urls:{ place:placeHref, work:workHref, artist:artistHref }, media, esc });
       } else if (path === '/plan') {
         title = 'Plan a day in Taos'; content = planner();
       } else if (path === '/saved') {
