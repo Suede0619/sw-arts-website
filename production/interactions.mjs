@@ -204,6 +204,8 @@ if (itinerary) {
       if (typeof stop.source === 'string' && stop.source.startsWith('https://')) {
         const confirm = node('a', 'Official site', 'text-link');
         confirm.href = stop.source;
+        confirm.target = '_blank';
+        confirm.rel = 'noopener';
         actions.append(confirm);
       }
       if (!record) {

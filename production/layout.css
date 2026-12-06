@@ -34,6 +34,9 @@
 .artist-story img { object-fit: contain; background: var(--paper); }
 .journal-copy p { white-space: pre-line; }
 .place-image img { width: 100%; height: 100%; object-fit: cover; }
+.photo-credits-list dt { margin-block-start: 1.25rem; }
+.photo-credits-list dd { margin-inline-start: 0; color: var(--muted); }
+.photo-credits-list a { text-decoration: underline; text-underline-offset: .15em; }
 .place-detail-hero p { font-size: 1rem; line-height: 1.65; }
 .place-detail-copy > .eyebrow + p { margin-block-start: .5rem; }
 .place-detail-copy p + p { margin-top: 1em; }
@@ -44,6 +47,9 @@
 .production-gallery-row { grid-template-columns: 1fr 1.3fr auto; }
 .production-gallery-row .row-actions { grid-column: auto; }
 .listing-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem; }
+.place-detail-hero p.visit-contact { font-size: 14px; }
+.visit-contact a { color: inherit; font: inherit; overflow-wrap: anywhere; }
+.visit-contact a:hover, .visit-contact a:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
 .filter-field input, .planner-fields input, .planner-fields select { min-width: 0; padding: .65rem .75rem; border: 1px solid var(--line); background: var(--white); color: var(--ink); }
 .filter-field input { width: min(340px, 100%); }
 [hidden] { display: none !important; }
@@ -70,6 +76,7 @@
   .production-gallery-row .row-actions { grid-column: 1 / -1; }
 }
 @media (max-width: 700px) {
+  .experience-grid { grid-template-columns: minmax(0, 1fr); }
   .site-frame .hero-image { margin-inline: var(--gutter); }
   .site-frame .hero-copy { padding-inline: var(--gutter); }
   .journal.full-bleed > .journal-image { margin-inline: var(--gutter); }

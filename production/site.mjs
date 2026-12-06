@@ -5,8 +5,6 @@ const categories = { gallery: 'Galleries', experience: 'Experiences', food: 'Eat
 const cityPattern = /^(taos|santa-fe)$/;
 const bookmark = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>';
 const mark = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 33h36M10 26a14 14 0 0128 0"/><circle cx="24" cy="23" r="3"/></svg>';
-const plate = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="28"/><circle cx="50" cy="50" r="21"/><path d="M10 20v60M6 20v20h8V20M88 20v60M82 20v25h6"/></svg>';
-const house = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M15 75V30h70v45zM27 75V45h20v30M60 45h13v13H60zM12 30h76M20 24h60M16 81h70"/></svg>';
 const idPattern = /^[a-z0-9][a-z0-9-]*$/i;
 const priceFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
 
@@ -31,8 +29,8 @@ function image(src, alt, { width = 700, height = 460, eager = false } = {}) {
   return `<img src="${esc(src)}" alt="${esc(alt)}" width="${width}" height="${height}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }
 
-function link(href, title, style = 'text-link') {
-  return `<a class="${style}" href="${esc(href)}">${esc(title)}</a>`;
+function link(href, title, style = 'text-link', { newTab = false } = {}) {
+  return `<a class="${style}" href="${esc(href)}"${newTab ? ' target="_blank" rel="noopener"' : ''}>${esc(title)}</a>`;
 }
 
 function sectionHeading(label, title, href, cta) {
@@ -98,13 +96,10 @@ function artistCard(artist) {
 function placeVisual(place, className = 'place-image') {
   if (place.image) {
     const position = place.image.position ? ` data-photo-position="${esc(place.image.position)}"` : '';
-    return `<div class="${className}"${position}>${image('/' + place.image.src, place.image.alt)}</div>`;
+    const photo = image('/' + place.image.src, place.image.alt);
+    return `<div class="${className}"${position}>${photo}</div>`;
   }
-  const treatment = place.category === 'gallery' ? ['gallery-hero.webp', 'Gallery illustration'] :
-    /ojo|spa|soak/.test(place.id) ? ['sage-study-card.webp', 'Desert illustration'] :
-    /museum|harwood|site-santa-fe|wheelwright/.test(place.id) ? ['abstract-study-card.webp', 'Abstract illustration'] :
-    ['landscape-study-card.webp', 'Landscape illustration'];
-  return `<div class="${className} illustration">${image('/assets/' + treatment[0], '')}<span class="demo-tag">${treatment[1]}</span></div>`;
+  return `<div class="${className} illustration">${image('/assets/gallery-hero.webp', '')}<span class="demo-tag">Gallery illustration</span></div>`;
 }
 
 function experienceCard(place) {
@@ -117,7 +112,7 @@ function experienceCard(place) {
 function hospitalityCard(place) {
   const href = placeHref(place);
   return `<article class="hospitality-card" data-filter-item data-filter-text="${esc(place.name + ' ' + place.locality)}">
-    ${place.image ? placeVisual(place, 'hospitality-image') : `<div class="hospitality-graphic">${place.category === 'food' ? plate : house}</div>`}
+    ${placeVisual(place, 'hospitality-image')}
     <span class="locality">${esc(place.locality)}</span><h3><a href="${href}">${esc(place.name)}</a></h3><p>${esc(place.description)}</p>
     <div class="card-bottom">${link(href, place.category === 'food' ? 'Explore the table' : 'Explore the stay')}${save(href, place.name, place.locality, true)}</div></article>`;
 }
@@ -197,13 +192,16 @@ function listingPage(city, category, places) {
 
 function detailPlace(place) {
   const href = placeHref(place);
-  const isHospitality = ['food', 'lodging'].includes(place.category);
-  const visual = isHospitality && !place.image ? `<div class="abstract-venue">${place.category === 'food' ? plate : house}</div>` : placeVisual(place, 'place-detail-art');
+  const visual = placeVisual(place, 'place-detail-art');
   const copy = (place.detail || [place.description]).map(paragraph => `<p>${esc(paragraph)}</p>`).join('');
+  const contact = place.visitContact;
+  const visitDetails = contact ? `<p class="visit-contact">${esc(contact.address)}${contact.locationLabel ? ' (' + esc(contact.locationLabel) + ')' : ''}<br>
+    ${contact.phone ? link('tel:' + contact.phone, contact.phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3'), 'visit-contact-link') :
+      link('mailto:' + contact.email, contact.email, 'visit-contact-link')}${contact.phoneLabel ? ' (' + esc(contact.phoneLabel) + ')' : ''}</p>` : '';
   return `<section class="full-section inset bottom-space">${lead(place.city, place.name, '', href.slice(0, href.lastIndexOf('/')), categories[place.category])}
-    <div class="place-detail-hero">${visual}<div class="place-detail-copy"><span class="eyebrow">${esc(place.locality)}</span>${copy}
-    <div class="listing-actions">${place.publicPhone ? link('tel:' + place.publicPhone, 'Call ' + place.name, 'button') :
-      link(place.source, place.sourceLabel || 'Visit the official site', 'button')}${save(href, place.name, place.locality, true)}</div></div></div></section>`;
+    <div class="place-detail-hero">${visual}<div class="place-detail-copy"><span class="eyebrow">${esc(place.locality)}</span>${copy}${visitDetails}
+    <div class="listing-actions">${place.publicPhone && !contact ? link('tel:' + place.publicPhone, 'Call ' + place.name, 'button') :
+      link(place.source, place.sourceLabel || 'Visit the official site', 'button', { newTab: place.category !== 'gallery' })}${save(href, place.name, place.locality, true)}</div></div></div></section>`;
 }
 
 function detailArtist(artist) {
@@ -252,6 +250,17 @@ function headLinks(city, editorial) {
   return `<a href="/${city}/art">Art &amp; artists</a><a href="/${city}/galleries">Galleries</a><a href="/${city}/experiences">Experiences</a>${editorial?`<a href="/${city}/whats-on">What’s on</a>`:''}<a href="/${city}/food">Eat &amp; stay</a>`;
 }
 
+function photoCredits(places) {
+  const entries = places.filter(place => place.image?.credit).map(place => {
+    const { author, title, source, license, licenseUrl } = place.image.credit;
+    return `<dt>${link(placeHref(place), place.name, 'credit-listing')}</dt>
+      <dd>${link(source, title || 'Source photograph', 'credit-source', { newTab: true })} by ${esc(author)} · ${link(licenseUrl, license, 'credit-license', { newTab: true })}</dd>`;
+  });
+  return `<section class="full-section inset bottom-space"><article class="prose">
+    <h1>Photo credits</h1><p>These photographs may be resized or cropped for display.</p>
+    <dl class="photo-credits-list">${entries.join('')}</dl></article></section>`;
+}
+
 function shell({ city, title, content, css, script, hero, artistOrigin, editorial }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="A guide to artists, art and places to visit in Taos and Santa Fe."><meta name="theme-color" content="#f6f2eb">
@@ -264,7 +273,7 @@ function shell({ city, title, content, css, script, hero, artistOrigin, editoria
     <a class="plan-link" href="/saved" aria-label="Open your saved plan">${bookmark}<span class="plan-label">Your plan</span><span id="plan-count">0</span></a>
     <details class="mobile-menu"><summary class="menu-button" aria-label="Open navigation">☰</summary><nav aria-label="Mobile navigation">${headLinks(city, editorial)}<a href="/plan">Plan a visit</a></nav></details></div></header>
     <main id="main" tabindex="-1">${content}</main>
-    <footer class="site-footer full-section"><div class="footer-top"><a href="/" class="footer-brand">ArtSouthwest</a><p>Art, artists and places to visit<br>in Taos and Santa Fe.</p><div><a href="/about">Our purpose</a><a href="${esc(artistOrigin)}/?campaign=taos-artists">Artist submissions</a></div></div></footer>
+    <footer class="site-footer full-section"><div class="footer-top"><a href="/" class="footer-brand">ArtSouthwest</a><p>Art, artists and places to visit<br>in Taos and Santa Fe.</p><div><a href="/about">Our purpose</a><a href="${esc(artistOrigin)}/?campaign=taos-artists">Artist submissions</a><a href="/photo-credits">Photo credits</a></div></div></footer>
     <a class="concierge-launch" href="/plan"><span class="assistant-symbol" aria-hidden="true">✳</span> Plan a visit</a><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
     <script type="module" src="${script}"></script></body></html>`;
 }
@@ -319,6 +328,8 @@ export function createCatalog(places, assets) {
         title = 'Saved selections'; content = `<section class="full-section inset bottom-space">${lead('taos', title, 'Your selections stay in this browser.')}<div id="saved-selections" class="plan-list"><p class="muted">Save a work or place to find it here.</p></div></section>`;
       } else if (path === '/about') {
         title = 'Our purpose'; content = `<section class="full-section inset bottom-space"><article class="prose"><h1>Our purpose</h1><p>ArtSouthwest helps local artists sell their work. The catalog pairs artists and galleries with places to visit in Taos and Santa Fe. Collectors can get to know the work, plan a visit and contact the artist or gallery.</p></article></section>`;
+      } else if (rawCity === 'photo-credits' && !view) {
+        title = 'Photo credits'; content = photoCredits(places);
       }
       const status = content ? 200 : 404;
       if (!content) {
