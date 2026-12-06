@@ -32,8 +32,8 @@ function read(key,fallback) {
   catch { return fallback; }
 }
 function store(key,value) {
-  try { localStorage.setItem(key,JSON.stringify(value)); }
-  catch { announce('This browser couldn’t save the change.'); }
+  try { localStorage.setItem(key,JSON.stringify(value)); return true; }
+  catch { return false; }
 }
 function el(tag,text,className) {
   const node=document.createElement(tag);
@@ -163,7 +163,8 @@ function changed(state,change) {
 function apply(change) {
   if (!session.user) {
     const next=changed({decisions,plans},change);
-    decisions=next.decisions; plans=next.plans; store(deviceKey,next); return Promise.resolve();
+    if (!store(deviceKey,next)) return Promise.reject(new Error('This browser couldn’t save the change.'));
+    decisions=next.decisions; plans=next.plans; return Promise.resolve();
   }
   const viewer=session.user.id;
   syncing=syncing.catch(()=>{}).then(async ()=>{

@@ -47,8 +47,12 @@ export function collections(ui, state) {
     box.append(el('p',item.title+' · '+money(item.price)),el('p','This demo adds a fictional artwork to your collection. No payment is collected.'));
     const buy=button('Add demo purchase',()=>{
       if(!demoPurchases.some(row=>row.id===item.id)) {
-        demoPurchases=[{id:item.id,amount:item.price,date:new Date().toISOString().slice(0,10)},...demoPurchases];
-        store('asw-visit-demo-purchases',demoPurchases);
+        const next=[{id:item.id,amount:item.price,date:new Date().toISOString().slice(0,10)},...demoPurchases];
+        if (!store('asw-visit-demo-purchases',next)) {
+          box.append(el('p','This browser couldn’t save the demo purchase.'));
+          return;
+        }
+        demoPurchases=next;
       }
       dialog.close();announce('Demo purchase added to My collection.');state.refresh();
     },'button');
@@ -183,7 +187,7 @@ export function collections(ui, state) {
     }
     if(offer.state==='agreed') {
       if(offer.role==='seller') {
-        form.append(labeled('Stripe test or PayPal sandbox link',url));buttons.append(button('Set test payment link',()=>action('link')));
+        form.append(labeled('Stripe, Square or PayPal sandbox link',url));buttons.append(button('Set test payment link',()=>action('link')));
       } else if(offer.paymentUrl) {
         buttons.append(link('Open sandbox payment',offer.paymentUrl,'text-link'),button('Mark test payment sent',()=>action('paid')));
       }
