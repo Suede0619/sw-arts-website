@@ -735,6 +735,18 @@
       "address": "120 East Marcy Street, Santa Fe, NM 87501",
       "phone": "+15059826244",
       "source": "https://owingsgallery.com/contact/"
+    },
+    "image": {
+      "src": "assets/santa-fe-owings-santa-fe-adobe-0aef6707ef40.webp",
+      "alt": "Santa Fe Adobe by Jozef Bakos, with an adobe house against dark blue hills",
+      "caption": "Santa Fe Adobe, Jozef Bakos, around 1919.",
+      "credit": {
+        "author": "Jozef Bakos",
+        "title": "Santa Fe Adobe",
+        "source": "https://commons.wikimedia.org/wiki/File:Santa_Fe_Adobe_by_Jozef_Bakos_(ca._1919).jpg",
+        "license": "Public domain in the United States",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-US-expired"
+      }
     }
   },
   {
