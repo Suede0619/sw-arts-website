@@ -391,3 +391,24 @@ if (sponsor) {
     sponsor.append(button,feedback);
   }).catch(error=>{ sponsor.textContent=error.message; });
 }
+
+for (const form of document.querySelectorAll('[data-newsletter-signup]')) {
+  const button=form.querySelector('button');
+  const status=form.querySelector('[data-newsletter-status]');
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    button.disabled=true;
+    status.textContent='Submitting…';
+    try {
+      const response=await fetch('/api/editorial/newsletter/subscribe',{
+        method:'POST',headers:{ 'X-Intake-Request':'1','Content-Type':'application/json' },
+        body:JSON.stringify(Object.fromEntries(new FormData(form))),signal:AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw new Error((await response.json()).message || 'Try signing up again.');
+      form.reset();
+      status.textContent='Check your inbox for a confirmation link if you’re new to the list.';
+    } catch(error) {
+      status.textContent=error.name==='TimeoutError'?'The request timed out. Try again.':error.message;
+    } finally {button.disabled=false;}
+  });
+}

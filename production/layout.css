@@ -137,3 +137,13 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 @media (max-width: 700px) {
   .editorial-fields, .calendar-row, .calendar-feature .calendar-row { grid-template-columns:1fr; }
 }
+
+.newsletter-band { display:grid; grid-template-columns:1.2fr 1fr; align-items:center; gap:clamp(1.5rem,5vw,5rem); padding-block:clamp(2.5rem,7vw,6rem); background:#e8e3d6; }
+.newsletter-band h2 { margin:0 0 .5rem; font-size:clamp(2.1rem,5vw,3.5rem); }
+.newsletter-band p { max-width:34rem; line-height:1.55; }
+.newsletter-band form label,.newsletter-band small { display:block; margin-block:.35rem; }
+.newsletter-fields { display:flex; flex-wrap:wrap; align-items:stretch; gap:.5rem; }
+.newsletter-fields input { flex:1 1 13rem; min-width:0; min-height:46px; border:1px solid var(--line); padding:.65rem .75rem; background:var(--white); }
+.newsletter-fields button { min-height:46px; }
+.newsletter-pending { color:var(--muted); }
+@media(max-width:700px) { .newsletter-band { grid-template-columns:1fr; } }

@@ -23,6 +23,7 @@ export function renderVisit({ places, artists, editorial, path, demo, standalone
   }));
   const works = artists.flatMap(artist => artist.works.map(work=>({
     id:urls.work(work), type:'work', kind:'Artwork', title:work.title, area:artist.name, city:artist.market,
+    artistSlug:artist.slug, workId:work.id, directSeller:work.seller==='artist',
     medium:work.medium, size:work.dimensions && [work.dimensions.height,work.dimensions.width,work.dimensions.depth].filter(Boolean).join(' × ')+' '+work.dimensions.unit,
     price:work.price?.currency==='USD' ? work.price.amountMinor : null, description:work.story,
     image:media(work.images[0]), alt:work.images[0]?.alt, link:urls.work(work),

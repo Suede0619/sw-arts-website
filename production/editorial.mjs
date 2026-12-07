@@ -7,7 +7,7 @@ const timeText=time=>{
   return (hour%12||12)+':'+String(minute).padStart(2,'0')+(hour<12?' a.m.':' p.m.');
 };
 const dateLabel=row=>row.kind==='exhibition' ? dateText(row.startDate)+' to '+dateText(row.endDate) :
-  dateText(row.startDate)+', '+timeText(row.startTime)+' to '+(row.startDate===row.endDate?'':dateText(row.endDate)+', ')+timeText(row.endTime);
+  dateText(row.startDate)+', '+timeText(row.startTime)+(row.endTime?' to '+(row.startDate===row.endDate?'':dateText(row.endDate)+', ')+timeText(row.endTime):' · End time unlisted');
 const href=row=>'/'+row.city+'/whats-on/'+row.id;
 const room='<div class="editorial-empty">';
 const nextDates=date=>new Date(new Date(date+'T12:00:00Z').valueOf()+86400000).toISOString().slice(0,10);
@@ -92,16 +92,17 @@ export function createEditorialPages({esc,image,link,lead}) {
     const sponsorFields=`${field('Organization','organization','required maxlength="120"')}${field('Thursday issue date','issueDate','type="date" required')}
       ${field('Link for readers','destination','type="url" required maxlength="480"')}`;
     const intro=sponsor ? 'One sponsor per issue. The price is '+nicePrice(editorial.sponsorPrice)+' after creative approval.' :
-      'Submit an exhibition, opening or arts event in Taos or Santa Fe.';
+      'Share a public art event in Taos or Santa Fe. Anyone can submit. A curator checks the details before the listing appears.';
     return wrap(`${lead('taos',sponsor?'Advertise in ArtSouthwest Weekly':'Submit an event',intro)}
       <form class="editorial-form" data-editorial-form="${category}" method="post" action="/api/editorial/submissions/${category}" enctype="multipart/form-data">
         <div class="editorial-fields">${field(sponsor?'Headline':'Title','title','required maxlength="'+(sponsor?85:130)+'"')}
-        ${field('Contact email','contact','type="email" required maxlength="254"')}${sponsor?sponsorFields:calendarFields}</div>
+        ${field('Contact email','contact','type="email" required maxlength="254" autocomplete="email"')}${sponsor?sponsorFields:field('Organizer','organizer','required maxlength="140"')+calendarFields}</div>
         ${paragraph(sponsor?'Ad copy':'Short description','summary',sponsor?250:900)}
-        <label>Image<input name="image" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+        <p>Your contact email goes to the review team.</p>
+        <label>${sponsor?'Image':'Image (optional)'}<input name="image" type="file" accept="image/jpeg,image/png,image/webp" ${sponsor?'required':''}></label>
         <p>Choose a JPEG, PNG or WebP up to 12 MB and at least 1,080 pixels on its longest side.</p>
-        ${field('What does the image show?','imageAlt','required maxlength="180"')}${field('Image credit','imageCredit','maxlength="180"')}
-        <label class="editorial-check"><input name="imageRights" type="checkbox" required> I have permission to share this image for publication.</label>
+        ${field('What does the image show?','imageAlt','maxlength="180"'+(sponsor?' required':''))}${field('Image credit','imageCredit','maxlength="180"')}
+        <label class="editorial-check"><input name="imageRights" type="checkbox" ${sponsor?'required':''}> I have permission to share this image for publication.</label>
         <div hidden>${field('Website','website','tabindex="-1" autocomplete="off"')}</div>
         <noscript><p>Enable JavaScript to upload a photo and submit this form.</p></noscript>
         <button class="button" type="submit">Submit for review</button>
@@ -112,5 +113,16 @@ export function createEditorialPages({esc,image,link,lead}) {
     return wrap(`${lead('taos','Sponsorship status','Keep this private link to return to your submission.')}
       <div class="editorial-form" data-sponsor-status><p role="status">Checking your submission.</p></div>`);
   }
-  return { cityFeature,calendar,detail,weekly,submission,sponsorshipStatus };
+  function signupSection(editorial) {
+    return `<section class="newsletter-band full-section inset" aria-labelledby="newsletter-title">
+      <div><h2 id="newsletter-title">Secrets of the Southwest</h2>
+      <p>Openings worth slipping away for. Studios you’d walk right past. One note a week from the Taos and Santa Fe art scene.</p></div>
+      ${editorial?.newsletterSignup ? `<form data-newsletter-signup><label for="newsletter-email">Email address</label>
+      <div class="newsletter-fields"><input id="newsletter-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+      <button class="button" type="submit">Sign me up</button></div><div hidden><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <small>Confirm by email. Unsubscribe anytime.</small><p role="status" data-newsletter-status></p>
+      <noscript><p>Enable JavaScript to sign up.</p></noscript></form>` :
+      editorial?.signup ? link(editorial.signup,'Sign up for the weekly note','button') : '<p class="newsletter-pending">Signups open soon.</p>'}</section>`;
+  }
+  return { cityFeature,calendar,detail,weekly,submission,sponsorshipStatus,signupSection };
 }

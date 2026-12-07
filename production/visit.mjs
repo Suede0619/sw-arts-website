@@ -98,6 +98,13 @@ function image(item,className) {
   photo.src=standaloneBase ? new URL(item.image.slice(1),standaloneBase).href : item.image;photo.alt=item.alt||item.title;photo.loading='lazy';
   return photo;
 }
+function openStripe(value, hostname) {
+  const url=new URL(value);
+  if (url.protocol!=='https:' || url.host!==hostname || url.username || url.password) {
+    throw new Error('Stripe did not return a valid sandbox link.');
+  }
+  location.assign(url.href);
+}
 function details(item) {
   const block=el('div');
   if (item.demo) block.append(el('p','Fictional demo','visit-muted'));
@@ -121,6 +128,22 @@ function details(item) {
     actions.append(link('Directions',map,'text-link'));
   }
   if (item.demo && item.type==='work') actions.append(button('Demo checkout',()=>account.demoCheckout(item),'button'));
+  if (session.artStripe && item.type==='work' && item.directSeller && item.price) {
+    const message=el('p');
+    message.setAttribute('role','status');
+    const checkout=button('Buy in Stripe sandbox',async ()=>{
+      if (!session.user) return showSignIn();
+      checkout.disabled=true;
+      try {
+        const result=await request('/visit-app/art-stripe/checkout',{method:'POST',payload:{artist:item.artistSlug,work:item.workId}});
+        openStripe(result.url,'checkout.stripe.com');
+      } catch(error) {
+        message.textContent=error.message;
+        checkout.disabled=false;
+      }
+    },'button');
+    actions.append(checkout,message);
+  }
   if (item.type==='artist') {
     if (item.demo) actions.append(el('span','Messaging unavailable for demo artists.','visit-muted'));
     else if (/^(https:\/\/|mailto:)/i.test(item.contact||'')) actions.append(link('Message to arrange a studio visit',item.contact,'text-link'));
@@ -131,7 +154,7 @@ function details(item) {
   block.append(actions);
   return block;
 }
-const widgets={ el,button,field,choices,labeled,link,open,dialog,view,heading,image,announce,request,money,indexed,details,store,read };
+const widgets={ el,button,field,choices,labeled,link,open,dialog,view,heading,image,announce,request,money,indexed,details,store,read,openStripe };
 const account=collections(widgets,{
   session:()=>session, plans:()=>plans, decisions:()=>decisions,
   signIn:()=>showSignIn(),

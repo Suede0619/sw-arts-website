@@ -162,6 +162,7 @@ function editorialHome(city, places, artists, editorial) {
     <section class="section full-section inset">${sectionHeading('EXPERIENCES', 'Experiences around ' + label, '/' + city + '/experiences', 'Explore experiences')}
     <div class="experience-grid">${choices.map(experienceCard).join('')}</div></section>
     ${editorialPages.cityFeature(city,editorial)}
+    ${editorialPages.signupSection(editorial)}
     <section class="journal full-section full-bleed">${visitPlace ? placeVisual(visitPlace, 'journal-image') : ''}<div class="journal-copy"><span class="eyebrow">VISIT PLANNING</span><h2>Your ${label} visit</h2><p>Save galleries, museums and places to eat and stay. Check hours and access before you go.</p>${link(city === 'taos' ? '/plan' : '/santa-fe/food', city === 'taos' ? 'Start your Taos plan' : 'Find a table in Santa Fe')}</div></section>
     <section class="section full-section inset">${sectionHeading('ARTISTS', 'Artists in ' + label, '/' + city + '/artists', 'Artist profiles')}
     ${artists.length ? `<div class="artist-grid">${artists.slice(0, 3).map(artistCard).join('')}</div>` : `<p class="muted">New artist profiles appear here after editorial review.</p>`}</section>`;

@@ -3,8 +3,9 @@ const steps={open:'Open',countered:'Countered',agreed:'Agreed',paid:'Test paymen
 const priceInCents=value=>value ? Math.round(Number(value)*100) : null;
 
 export function collections(ui, state) {
-  const {el,button,field,choices,labeled,link,open,dialog,view,heading,image,announce,request,money,indexed,details,store,read}=ui;
+  const {el,button,field,choices,labeled,link,open,dialog,view,heading,image,announce,request,money,indexed,details,store,read,openStripe}=ui;
   let market={mine:[],others:[],offers:[]}, loaded, pending, section='Overview', filter='All';
+  if (['#stripe-success','#stripe-canceled'].includes(location.hash)) section='Purchases';
   let demoPurchases=read('asw-visit-demo-purchases',[]);
   const badge=document.querySelector('[data-visit-count]');
 
@@ -249,6 +250,42 @@ export function collections(ui, state) {
     });
     open('Artist Studio',form);
   }
+  async function stripeSeller() {
+    const box=el('div');
+    const message=el('p','Checking your Stripe sandbox account…');
+    message.setAttribute('role','status');
+    box.append(el('p','Use the verified email from your artist intake. Stripe Sandbox uses test data.'),message);
+    open('Stripe sandbox for artists',box);
+    try {
+      const result=await request('/visit-app/art-stripe/status');
+      message.textContent={not_started:'Start onboarding to accept test payments.',needs_information:'Finish updating your test account in Stripe.',ready:'Ready to accept test payments.'}[result.state];
+      if (result.state!=='ready') {
+        const go=button('Continue to Stripe sandbox',async ()=>{
+          go.disabled=true;
+          try {
+            const next=await apiWrite('/art-stripe/onboard',{});
+            openStripe(next.url,'connect.stripe.com');
+          } catch(error) {
+            message.textContent=error.message;
+            go.disabled=false;
+          }
+        },'button');
+        box.append(go);
+      }
+    } catch(error) { message.textContent=error.message; }
+  }
+  async function stripeOrders(panel) {
+    try {
+      const rows=await request('/visit-app/art-stripe/orders');
+      const orderLabel={reserved:'Awaiting payment',paid:'Paid in sandbox',expired:'Expired'};
+      panel.replaceChildren(el('h3','Stripe sandbox orders'));
+      if (!rows.length) panel.append(el('p','No Stripe sandbox orders yet.'));
+      for(const row of rows) {
+        panel.append(el('p',row.title+' · '+money(row.amount)+' · '+orderLabel[row.state],'visit-panel'));
+        if(row.state==='paid') panel.append(el('p','Artist '+money(row.artist)+' · ArtSouthwest commission '+money(row.fee),'visit-muted'));
+      }
+    } catch(error) { panel.replaceChildren(el('p',error.message)); }
+  }
   function draw() {
     heading('My collection','Saved art, places, plans and artwork you own.');
     if(state.session().user && loaded!==state.session().user.id) {
@@ -281,6 +318,12 @@ export function collections(ui, state) {
         ...market.offers.filter(row=>row.state==='complete'&&row.role==='buyer').map(row=>[row.title,row.amount,'Completed test purchase'])];
       for(const [title,amount,label] of purchases)view.append(el('p',[title,money(amount),label].filter(Boolean).join(' · '),'visit-panel'));
       if(!purchases.length)view.append(el('p','No purchases yet.'));
+      if(state.session().artStripe && state.session().user) {
+        const panel=el('section');
+        panel.append(el('p','Checking your Stripe sandbox orders…'));
+        view.append(panel);
+        stripeOrders(panel);
+      }
       return;
     }
     if(section==='Other collectors'||section==='Offers') {
@@ -311,6 +354,7 @@ export function collections(ui, state) {
     const actions=el('div',null,'visit-actions');
     if(state.session().user) actions.append(button('Add artwork',()=>editWork(),'button'),button('Artist Studio',()=>studio().catch(error=>announce(error.message))));
     else actions.append(button('Sign in to sync or upload',state.signIn));
+    if(state.session().artStripe && state.session().user) actions.append(button('Stripe sandbox for artists',stripeSeller));
     view.append(actions);
     const filters=choices('filter',[['All','All owned works'],['private','Private'],['public','Public'],['sale','For sale']],filter);
     filters.addEventListener('change',()=>{filter=filters.value;draw();view.querySelector('select[name=filter]')?.focus();});
