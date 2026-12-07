@@ -32,8 +32,12 @@ export function renderVisit({ places, artists, editorial, path, query, demo, sta
     website:artist.website, contact:artist.contactLink, practice:artist.works[0]?.medium, galleries:[...new Set(artist.works.map(work=>work.galleryName).filter(Boolean))],
   }));
   if (standalone) {
-    events.unshift({ id:'demo-opening',kind:'Demo event',type:'event',city:'taos',title:'Studio open house',
-      area:'Example Studio Gallery',description:'A fictional event for trying the card deck.', fee:'Free',demo:true });
+    events.unshift(
+      {id:'demo-opening',kind:'Demo event',type:'event',city:'taos',title:'Studio open house',
+        area:'Example Studio Gallery',description:'A fictional event for trying the card deck.',fee:'Free',demo:true},
+      {id:'demo-santa-fe-opening',kind:'Demo event',type:'event',city:'santa-fe',title:'Railyard open studio',
+        area:'Example Railyard Studio',description:'A fictional event for trying the card deck.',fee:'Free',demo:true},
+    );
   }
   if (demo) {
     demoNames.forEach((name,index) => {
@@ -44,9 +48,10 @@ export function renderVisit({ places, artists, editorial, path, query, demo, sta
         open:index===0 || index===4, visitingHours:index===0 || index===4 ? 'Example hours 10 a.m.–3 p.m.' : 'By appointment',
         galleries:index%2 ? [] : ['Example Studio Gallery'], demo:true });
     });
-    ['High Desert Study','Mesa Light','Clay Study','Sage Study'].forEach((title,index) => {
-      works.push({ id:'demo-work-'+index,type:'work',kind:'Demo artwork',title, city:'taos',area:'Fictional study',
-        medium:practices[index],size:'12 × 16 in',price:25000+index*5000,image:'/assets/'+studies[index]+'-study-card.webp',
+    ['High Desert Study','Mesa Light','Clay Study','Sage Study','Evening Study','Adobe and Light','Folded Form','Juniper Study'].forEach((title,index) => {
+      const city=index<4?'taos':'santa-fe';
+      works.push({ id:'demo-work-'+index,type:'work',kind:'Demo artwork',title,city,area:'Fictional study',
+        medium:practices[index],size:'12 × 16 in',price:25000+index*5000,image:'/assets/'+studies[index%4]+'-study-card.webp',
         alt:title,description:'Demonstration artwork for trying checkout.',demo:true });
     });
   }

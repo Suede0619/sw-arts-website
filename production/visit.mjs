@@ -596,7 +596,7 @@ function drawArt() {
   view.append(profiles.length?list:el('p','Approved artist profiles will appear here.'));
 }
 function draw() {
-  root.querySelector('[data-visit-catalog]').href='/'+city;
+  root.querySelector('[data-visit-catalog]').href=(data.standalone?'https://artsouthwest.com':'')+'/'+city;
   for(const anchor of root.querySelectorAll('[data-visit-tab]')) {
     anchor.href=visitHref(anchor.dataset.visitTab,city,data.standalone);
     if(anchor.dataset.visitTab===tab) anchor.setAttribute('aria-current','page');else anchor.removeAttribute('aria-current');
