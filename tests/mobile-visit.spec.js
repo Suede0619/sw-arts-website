@@ -89,7 +89,10 @@ test('Santa Fe discovery stays in the selected city through navigation and plann
   const requests=[];
   const santaFeEvent={...exampleEvent,id:'santa-fe-opening',city:'santa-fe',title:'Santa Fe opening'};
   await preview(page,{events:[exampleEvent,santaFeEvent],onPlan:input=>requests.push(input)});
+  await page.goto('https://visit.test/santa-fe/galleries');
+  await expect(page.locator('.ask-band').getByRole('link',{name:'Plan a visit'})).toHaveAttribute('href','/plan?city=santa-fe');
   await page.goto('https://visit.test/santa-fe');
+  await expect(page.getByRole('link',{name:'Start your Santa Fe plan'})).toHaveAttribute('href','/plan?city=santa-fe');
   await page.locator('.hero-actions').getByRole('link',{name:'Swipe to explore'}).click();
   await expect(page).toHaveURL('https://visit.test/discover?city=santa-fe');
   await expect(page.getByRole('heading',{name:santaFeEvent.title})).toBeVisible();
