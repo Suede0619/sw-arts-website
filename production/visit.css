@@ -51,7 +51,9 @@
 .visit-stamp[data-direction=passed] { inset-inline:auto .75rem; color:var(--clay); }
 @media (max-width: 500px) {
   .visit-top { min-height:56px; }
-  .visit-view h1 { margin:1rem 0 .35rem; font-size:2.3rem; }
+  .visit-view h1 { margin:.9rem 0 .3rem; font-size:2.2rem; }
+  .visit-discovery-controls { margin-block:.6rem; }
+  .visit-deck .visit-card > img { height:clamp(125px,25dvh,220px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .visit-deck .visit-card { transform:none; transition:none; }
