@@ -1,0 +1,28 @@
+export function visitCity(value) {
+  return value === 'santa-fe' ? value : 'taos';
+}
+
+export function visitHref(tab, city, standalone = false) {
+  if (standalone) return '#'+tab;
+  const path = tab === 'plan' ? '/plan' : tab === 'collection' ? '/saved' : '/discover';
+  const query = new URLSearchParams();
+  if (city === 'santa-fe') query.set('city',city);
+  if (tab === 'art') query.set('tab','art');
+  const suffix=query.toString();
+  return suffix ? path+'?'+suffix : path;
+}
+
+export function visitTab(path, query, hash = '') {
+  if (['#now','#art','#collection','#plan'].includes(hash)) return hash.slice(1);
+  if (path === '/saved') return 'collection';
+  if (path === '/discover') return query.get('tab') === 'art' ? 'art' : 'now';
+  return 'plan';
+}
+export const visitMarkets={
+  taos:{name:'Taos',bounds:[36.30,36.53,-105.79,-105.44],
+    landmarks:[['plaza','Taos Plaza'],['ledoux','Ledoux Street'],['fechin','Fechin House']],
+    origin:[36.4070,-105.5734]},
+  'santa-fe':{name:'Santa Fe',bounds:[35.58,35.75,-106.05,-105.85],
+    landmarks:[['sf-plaza','Santa Fe Plaza'],['sf-okeeffe','Georgia O’Keeffe Museum'],['sf-site','SITE SANTA FE']],
+    origin:[35.6874,-105.9385]},
+};

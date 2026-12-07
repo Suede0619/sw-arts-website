@@ -1,26 +1,25 @@
+import { visitCity, visitHref, visitTab } from './visit-routing.mjs';
+import { visitEvents } from './visit-events.mjs';
+
 const labels = { gallery:'Gallery', experience:'Experience', food:'Eat', lodging:'Stay' };
 const plannerStops = {
   'harwood-museum-of-art':'harwood', 'couse-sharp-historic-site':'couse-sharp',
   'taos-art-museum-at-fechin-house':'fechin', 'wilder-nightingale':'wilder',
   'manzanita-market':'manzanita', 'lamberts-of-taos':'lamberts', 'taos-plaza':'historic-plaza',
+  'okeeffe-museum':'sf-okeeffe','nm-museum-art':'sf-art-museum','site-santa-fe':'sf-site',
 };
 const studies = ['landscape','abstract','ceramic','sage'];
 const demoNames = ['Lark Vale','Rowan Finch','Sage Neri','Mara Quill','Tess Alder','River Sol','Inez Reed','Remy Pike'];
 const practices = ['Landscape painting','Textiles','Ceramics','Painting','Printmaking','Sculpture','Photography','Drawing'];
 
-export function renderVisit({ places, artists, editorial, path, demo, standalone, script, urls, media, esc }) {
+export function renderVisit({ places, artists, editorial, path, query, demo, standalone, script, urls, media, esc }) {
   const venues = places.map(place => ({
     id:urls.place(place), kind:labels[place.category], type:'place', title:place.name,
     city:place.city, area:place.locality, description:place.description, address:place.visitContact?.address,
     image:place.image && (!standalone || place.image.storage!=='neon') ? '/'+place.image.src : null, alt:place.image?.alt, link:urls.place(place),
-    planId: place.city === 'taos' ? plannerStops[place.id] : undefined,
+    planId: plannerStops[place.id],
   }));
-  const events = (editorial?.week || []).map(event => ({
-    id:'/'+event.city+'/whats-on/'+event.id, kind:event.kind==='exhibition'?'Exhibition':'Event', type:'event',
-    city:event.city, title:event.title, area:event.venue, description:event.summary,
-    start:event.startDate, end:event.endDate, time:event.startTime, endTime:event.endTime,
-    fee:event.admission, image:event.image, alt:event.imageAlt, link:'/'+event.city+'/whats-on/'+event.id,
-  }));
+  const events = visitEvents(editorial?.week || [],venues);
   const works = artists.flatMap(artist => artist.availableWorks.map(work=>({
     id:urls.work(work), type:'work', kind:'Artwork', title:work.title, area:artist.name, city:artist.market,
     medium:work.medium, size:work.dimensions && [work.dimensions.height,work.dimensions.width,work.dimensions.depth].filter(Boolean).join(' × ')+' '+work.dimensions.unit,
@@ -52,20 +51,30 @@ export function renderVisit({ places, artists, editorial, path, demo, standalone
     });
   }
   const serialized = JSON.stringify({ venues, events, works, profiles, demo, standalone }).replace(/</g,'\\u003c');
-  const selected = path==='/saved' ? 'collection' : 'plan';
-  return `<section class="visit-shell" data-visit-app data-visit-default="${selected}">
-    <div class="visit-top"><a href="/" class="visit-brand">ArtSouthwest</a><button type="button" data-visit-account>Sign in</button></div>
+  const city=visitCity(query.get('city'));
+  const selected=visitTab(path,query);
+  const title={now:'What’s on now',art:'Art and artists',plan:'Your itinerary',collection:'My collection'}[selected];
+  const cityName=city==='santa-fe' ? 'Santa Fe' : 'Taos';
+  const inCity=rows=>rows.filter(row=>row.city===city);
+  const first=selected==='now' ? inCity(events)[0] || inCity(venues).find(venue=>venue.image) || inCity(venues)[0] :
+    selected==='art' ? inCity(works)[0] : null;
+  const tabLink=(name,label)=>`<a href="${esc(visitHref(name,city,standalone))}" data-visit-tab="${name}"${name===selected?' aria-current="page"':''}>${label}</a>`;
+  return `<section class="visit-shell" data-visit-app data-visit-default="${selected}" data-visit-city="${city}">
+    <div class="visit-top"><a href="/" class="visit-brand">ArtSouthwest</a><div><a data-visit-catalog href="/${city}">Catalog</a><button type="button" data-visit-account hidden>Sign in</button></div></div>
     <div id="visit-view" class="visit-view" tabindex="-1">
-      <h1>${selected === 'plan' ? 'Your itinerary' : 'My collection'}</h1>
-      <p>${selected === 'plan' ? 'Build a day around the art and places you want to see.' : 'Reopen your plans and find art you’ve saved.'}</p>
-      <noscript><p><a href="/plan?classic=1">Open the basic planner</a> or <a href="/saved?classic=1">view browser saves</a>.</p></noscript>
+      <h1>${title}</h1>
+      ${first ? `<p>${cityName} · Swipe right to save or left to pass.</p><article class="visit-card" data-kind="${esc(first.type)}">
+        ${first.image ? `<img src="${esc(first.image)}" alt="${esc(first.alt || first.title)}" decoding="async">` : ''}
+        <div class="visit-card-body"><p class="eyebrow">${esc(first.kind)}</p><h2>${esc(first.title)}</h2><p>${esc(first.area)}</p>
+        ${first.link ? `<a class="text-link" href="${esc(first.link)}">View details</a>` : ''}</div></article>` : ''}
+      <noscript><p>Enable JavaScript to swipe and save. <a href="/${city}">Browse the catalog</a> or <a href="/plan?classic=1">open the basic planner</a>.</p></noscript>
     </div>
-    <nav class="visit-tabs" aria-label="Visit planner">
-      <a href="${standalone ? '#now' : '/plan#now'}" data-visit-tab="now">Now</a>
-      <a href="${standalone ? '#plan' : '/plan'}" data-visit-tab="plan">Plan</a>
+    <nav class="visit-tabs" aria-label="ArtSouthwest discovery">
+      ${tabLink('now','Now')}
+      ${tabLink('plan','Plan')}
       <button type="button" class="visit-mic" aria-label="Open concierge" data-visit-concierge><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v4m-3 0h6"/></svg></button>
-      <a href="${standalone ? '#art' : '/plan#art'}" data-visit-tab="art">Art</a>
-      <a href="${standalone ? '#collection' : '/saved'}" data-visit-tab="collection">My collection<span data-visit-count hidden></span></a>
+      ${tabLink('art','Art')}
+      ${tabLink('collection','My collection<span data-visit-count hidden></span>')}
     </nav>
     <p class="visit-status" role="status" aria-live="polite"></p>
     <dialog class="visit-dialog" aria-labelledby="visit-dialog-title">

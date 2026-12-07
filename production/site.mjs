@@ -1,4 +1,5 @@
 import { renderVisit } from './visit-page.mjs';
+import { visitHref } from './visit-routing.mjs';
 import { createEditorialPages } from './editorial.mjs';
 
 const cities = { taos: 'Taos', 'santa-fe': 'Santa Fe' };
@@ -144,7 +145,7 @@ function studioStudies() {
 
 const editorialPages = createEditorialPages({ esc,image,link,lead });
 
-function editorialHome(city, places, artists, editorial) {
+function editorialHome(city, places, artists, editorial, mobileVisit) {
   const label = cities[city];
   const selected = artists.flatMap(artist => artist.availableWorks).slice(0, 4);
   const experiences = city === 'taos' ? ['harwood-museum-of-art', 'rio-grande-gorge-overlook-and-west-rim-walk', 'ojo-caliente-day-soaking'] : ['okeeffe-museum', 'site-santa-fe', 'wheelwright'];
@@ -153,7 +154,8 @@ function editorialHome(city, places, artists, editorial) {
   const visitPlace = places.find(place => place.id === visitPlaceId && place.image) || choices.find(place => place.image);
   return `<section class="hero full-section"><div class="hero-copy"><span class="eyebrow">ART AND VISIT PLANNING, NEW MEXICO</span><h1>Art and artists<br>in <em>${label}.</em></h1>
     <p>Discover artists, galleries and museums. Plan a visit around the work you want to see.</p>
-    <div class="hero-actions">${link('/' + city + '/art', 'Discover the collection', 'button')}${link('/' + city + '/experiences', 'Explore ' + label)}</div>
+    <div class="hero-actions">${mobileVisit ? link(visitHref('now',city), 'Swipe to explore', 'button') + link('/' + city + '/art', 'Browse the catalog') :
+      link('/' + city + '/art', 'Discover the collection', 'button') + link('/' + city + '/experiences', 'Explore ' + label)}</div>
     <div class="hero-bottom">${label.toUpperCase()}, NEW MEXICO</div></div><div class="hero-image">${image('/assets/gallery-hero.webp', 'Illustration of a sunlit adobe gallery', { width: 1536, height: 1024, eager: true })}
     <div class="image-caption"><strong>Gallery illustration</strong></div></div></section>
     <section class="full-section inset intro-strip"><p>A guide to art<br>and places to visit</p><div><span class="strip-mark" aria-hidden="true">◌</span><span><strong>${label}</strong>Explore the local catalog.</span></div><div><span class="strip-mark" aria-hidden="true">◌</span><span><strong>${city === 'taos' ? 'Santa Fe' : 'Taos'}</strong>${link(city === 'taos' ? '/santa-fe' : '/taos', 'Explore the other city')}</span></div></section>
@@ -293,7 +295,7 @@ function photoCredits(places) {
     <dl class="photo-credits-list">${entries.join('')}</dl></article></section>`;
 }
 
-function shell({ city, title, content, css, script, hero, artistOrigin, editorial }) {
+function shell({ city, title, content, css, script, hero, artistOrigin, editorial, mobileVisit }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="A guide to artists, art and places to visit in Taos and Santa Fe."><meta name="theme-color" content="#f6f2eb">
     <title>${esc(title)} | ArtSouthwest</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="${css}">
@@ -303,17 +305,17 @@ function shell({ city, title, content, css, script, hero, artistOrigin, editoria
     <nav class="desktop-nav" aria-label="Main navigation">${headLinks(city, editorial)}</nav><div class="header-actions">
     <details class="region-menu"><summary class="region-button">${cities[city]}</summary><nav aria-label="Choose a city"><a href="/taos">Taos</a><a href="/santa-fe">Santa Fe</a></nav></details>
     <a class="plan-link" href="/saved" aria-label="Open your saved plan">${bookmark}<span class="plan-label">Your plan</span><span id="plan-count">0</span></a>
-    <details class="mobile-menu"><summary class="menu-button" aria-label="Open navigation">☰</summary><nav aria-label="Mobile navigation">${headLinks(city, editorial)}<a href="/plan">Plan a visit</a></nav></details></div></header>
+    <details class="mobile-menu"><summary class="menu-button" aria-label="Open navigation">☰</summary><nav aria-label="Mobile navigation">${mobileVisit?link(visitHref('now',city),'Swipe to explore'):''}${headLinks(city, editorial)}<a href="${esc(visitHref('plan',city))}">Plan a visit</a></nav></details></div></header>
     <main id="main" tabindex="-1">${content}</main>
     <footer class="site-footer full-section"><div class="footer-top"><a href="/" class="footer-brand">ArtSouthwest</a><p>Art, artists and places to visit<br>in Taos and Santa Fe.</p><div><a href="/about">Our purpose</a><a href="${esc(artistOrigin)}/?campaign=taos-artists">Artist submissions</a><a href="/photo-credits">Photo credits</a></div></div></footer>
-    <a class="concierge-launch" href="/plan"><span class="assistant-symbol" aria-hidden="true">✳</span> Plan a visit</a><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
+    <a class="concierge-launch" href="${esc(mobileVisit?visitHref('now',city):'/plan')}"><span class="assistant-symbol" aria-hidden="true">✳</span> ${mobileVisit?'Swipe to explore':'Plan a visit'}</a><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
     <script type="module" src="${script}"></script></body></html>`;
 }
 
 export function createCatalog(places, assets) {
   const routes = new Map([['galleries', 'gallery'], ['experiences', 'experience'], ['food', 'food'], ['lodging', 'lodging']]);
   const placeLookup = new Map(places.map(place => [placeHref(place), place]));
-  const usesPublications = path => /^\/(?:$|plan$|saved$|(?:taos|santa-fe)(?:\/?$|\/(?:art|artists)(?:\/|$)))/.test(path);
+  const usesPublications = path => /^\/(?:$|discover$|plan$|saved$|(?:taos|santa-fe)(?:\/?$|\/(?:art|artists)(?:\/|$)))/.test(path);
   return {
     usesPublications,
     render(path, published = [], { artistOrigin = 'https://artist.artsouthwest.com', editorial, mobileVisit = false, mobileDemo = false, standaloneVisit = false, artCheckout = false, query = new URLSearchParams(), now = new Date() } = {}) {
@@ -325,7 +327,7 @@ export function createCatalog(places, assets) {
       let content, title = cities[city], hero = false;
       if (!rawCity || (cityPattern.test(rawCity) && !view)) {
         hero = true;
-        content = editorialHome(city, cityPlaces, artists, editorial);
+        content = editorialHome(city, cityPlaces, artists, editorial,mobileVisit);
       } else if (editorial && cityPattern.test(rawCity) && view === 'whats-on' && parts.length <= 3) {
         const row=editorial.all?.find(item=>item.city===city && item.id===slug);
         if (!slug) { title='What’s on in '+title; content=editorialPages.calendar(city,editorial,query); }
@@ -354,9 +356,9 @@ export function createCatalog(places, assets) {
           const place = placeLookup.get(path);
           if (place) { title = place.name; content = detailPlace(place); }
         }
-      } else if (mobileVisit && (path === '/plan' || path === '/saved') && !query.has('classic')) {
-        title = path === '/plan' ? 'Your itinerary' : 'My collection';
-        content = renderVisit({ places, artists:buildArtists(published), editorial, path, demo:mobileDemo, standalone:standaloneVisit,
+      } else if (mobileVisit && (path === '/discover' || path === '/plan' || path === '/saved') && !query.has('classic')) {
+        title = path === '/discover' ? 'Discover art and places' : path === '/plan' ? 'Your itinerary' : 'My collection';
+        content = renderVisit({ places, artists:buildArtists(published), editorial, path,query, demo:mobileDemo, standalone:standaloneVisit,
           script:assets.visitScript, urls:{ place:placeHref, work:workHref, artist:artistHref }, media, esc });
       } else if (path === '/plan') {
         title = 'Plan a day in Taos'; content = planner();
@@ -371,7 +373,7 @@ export function createCatalog(places, assets) {
       if (!content) {
         title = 'Page unavailable'; content = `<section class="full-section inset bottom-space">${lead(city, title, 'This listing may have been removed or moved.')}${link('/' + city, 'Browse ' + cities[city], 'button')}</section>`;
       }
-      return { status, html: shell({ city, title, content, ...assets, hero, artistOrigin, editorial }) };
+      return { status, html: shell({ city, title, content, ...assets, hero, artistOrigin, editorial,mobileVisit }) };
     },
   };
 }

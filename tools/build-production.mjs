@@ -67,10 +67,13 @@ async function versionedAsset(body, extension) {
 const visitMap = await versionedAsset(await readFile(new URL('visit-map.mjs', source), 'utf8'), 'mjs');
 const visitCollections = await versionedAsset(await readFile(new URL('visit-collection.mjs', source), 'utf8'), 'mjs');
 const visitDemo = await versionedAsset(await readFile(new URL('visit-demo.mjs', source), 'utf8'), 'mjs');
+const visitRouting = await versionedAsset(await readFile(new URL('visit-routing.mjs', source), 'utf8'), 'mjs');
+const visitEventModule = await versionedAsset(await readFile(new URL('visit-events.mjs', source), 'utf8'), 'mjs');
 const relativeAsset = path => './' + path.split('/').at(-1);
 const visitCode = (await readFile(new URL('visit.mjs', source), 'utf8'))
   .replace('./visit-map.mjs', relativeAsset(visitMap)).replace('./visit-collection.mjs', relativeAsset(visitCollections))
-  .replace('./visit-demo.mjs', relativeAsset(visitDemo));
+  .replace('./visit-demo.mjs', relativeAsset(visitDemo)).replace('./visit-routing.mjs', relativeAsset(visitRouting))
+  .replace('./visit-events.mjs', relativeAsset(visitEventModule));
 const visitScript = await versionedAsset(visitCode, 'mjs');
 const assets = { visitScript, css: await versionedAsset(css, 'css'), script: await versionedAsset(js, 'mjs') };
 const prototypeImages = ['favicon.svg','gallery-hero.webp','landscape-study-card.webp',
@@ -82,7 +85,7 @@ for (const {image} of places) if (image && image.storage !== 'neon') {
   await cp(new URL(image.src, source), new URL(image.src, publicRoot));
 }
 await writeFile(new URL('venue-photos.json', output), JSON.stringify(storedPhotos));
-for (const file of ['site.mjs','editorial.mjs','visit-page.mjs']) await cp(new URL(file, source), new URL(file, output));
+for (const file of ['site.mjs','editorial.mjs','visit-page.mjs','visit-routing.mjs','visit-events.mjs']) await cp(new URL(file, source), new URL(file, output));
 await writeFile(new URL('catalog-renderer.mjs', output),
   'import { createCatalog } from "./site.mjs";\n' +
   'export const catalog = createCatalog(' + JSON.stringify(places) + ', ' + JSON.stringify(assets) + ');\n');
@@ -93,7 +96,7 @@ if (process.argv.includes('--mobile-demo')) {
   const demo = new URL('mobile-demo/', output);
   await mkdir(demo, { recursive: true });
   await cp(new URL('assets/', publicRoot), new URL('assets/',demo), { recursive: true });
-  const {html: demoPage}=catalog.render('/plan',[],{mobileVisit:true,mobileDemo:true,standaloneVisit:true});
+  const {html: demoPage}=catalog.render('/discover',[],{mobileVisit:true,mobileDemo:true,standaloneVisit:true});
   await writeFile(new URL('index.html', demo),demoPage
     .replaceAll('src="/assets/', 'src="./assets/')
     .replaceAll('href="/assets/', 'href="./assets/')

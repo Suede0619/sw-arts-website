@@ -1,6 +1,8 @@
 import { localNow, dayAfter, routeView, travel } from './visit-map.mjs';
 import { demoRoute } from './visit-demo.mjs';
 import { collections } from './visit-collection.mjs';
+import { visitCity, visitHref, visitMarkets, visitTab } from './visit-routing.mjs';
+import { visitEvents } from './visit-events.mjs';
 
 const root = document.querySelector('[data-visit-app]');
 const view = root.querySelector('#visit-view');
@@ -9,7 +11,6 @@ const body = dialog.querySelector('[data-visit-dialog-body]');
 const status = root.querySelector('.visit-status');
 const data = JSON.parse(root.querySelector('#visit-data').textContent);
 const standaloneBase=data.standalone ? new URL('.',location.href) : null;
-const mapOrigin = [36.4070,-105.5734];
 const paths = new RegExp('^/(?:taos|santa-fe)/(?:artists|galleries|experiences|food|lodging|whats-on)/[a-z0-9-]+(?:/[a-z0-9-]+)?$', 'i');
 const deviceKey = 'asw-visit-device-v1';
 const modern = read(deviceKey,{});
@@ -19,13 +20,13 @@ const device = { decisions:{ ...legacy,...modern.decisions }, plans:modern.plans
 let decisions = device.decisions, plans=device.plans, version=0;
 let session = { user:null, signInAvailable:false, demo:data.demo };
 let tab = root.dataset.visitDefault;
-let city = 'taos', artSection='Art', locationPoint, flipped, activeDay='Today';
+let city = visitCity(root.dataset.visitCity), artSection='Art', locationPoint, flipped, activeDay='Today';
 let today, tomorrow, plannedInput, plannedDate, busy=false, pinned, closeSpeech;
 let actionPending=false;
+let calendarCheckedAt=Date.now();
 const tomorrowIds = new Set();
 const skipped = new Set();
 const headerAccount=root.querySelector('[data-visit-account]');
-const deckContext={ now:'Now', art:'Art' };
 
 function read(key,fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -144,6 +145,7 @@ const account=collections(widgets,{
   signIn:()=>showSignIn(),
   refresh:()=>{ if (tab==='collection') draw(); },
   openPlan:record=>{
+    setCity(visitCity(record.input.city));
     input={...record.input};
     today=record.plan; tomorrow=record.tomorrow;
     plannedInput={...input}; plannedDate=record.input.date;
@@ -170,8 +172,9 @@ function changed(state,change) {
 function apply(change) {
   if (!session.user) {
     const next=changed({decisions,plans},change);
-    if (!store(deviceKey,next)) return Promise.reject(new Error('This browser couldn’t save the change.'));
-    decisions=next.decisions; plans=next.plans; return Promise.resolve();
+    const persisted=store(deviceKey,next);
+    if (!persisted && !change.choice) return Promise.reject(new Error('This browser couldn’t save the change.'));
+    decisions=next.decisions; plans=next.plans; return Promise.resolve(persisted);
   }
   const viewer=session.user.id;
   syncing=syncing.catch(()=>{}).then(async ()=>{
@@ -193,9 +196,11 @@ function apply(change) {
   return syncing;
 }
 async function decision(id,value) {
-  try { await apply({choice:[id,value]}); }
-  catch(error) { announce(error.message);return; }
-  if (value) announce(value==='saved'?'Saved to My collection.':'Passed.');
+  try {
+    const persisted=await apply({choice:[id,value]});
+    if (value==='saved') announce(persisted===false?'Saved for this visit only.':'Saved to My collection.');
+    if (value==='passed') announce(persisted===false?'Passed for this visit only.':'Passed.');
+  } catch(error) { announce(error.message); }
   draw();
 }
 async function loadSession() {
@@ -209,6 +214,7 @@ async function loadSession() {
       decisions=saved.decisions;plans=saved.plans;
     }
     headerAccount.textContent=session.user?'Account':'Sign in';
+    headerAccount.hidden=!session.user && !session.signInAvailable;
     if (tab==='collection') draw();
   } catch { headerAccount.textContent='Account'; }
 }
@@ -259,19 +265,56 @@ function showSignIn() {
   open(session.user?'ArtSouthwest account':'Sign in to ArtSouthwest',content);
 }
 headerAccount.addEventListener('click',showSignIn);
+function setCity(next) {
+  if(next===city) return;
+  city=next;locationPoint=undefined;flipped=null;pinned=null;
+  input={...input,start:visitMarkets[city].landmarks[0][0]};
+  today=null;tomorrow=null;plannedInput=null;plannedDate=null;activeDay='Today';
+  tomorrowIds.clear();skipped.clear();
+}
 function citySelect() {
   const select=choices('city',[['taos','Taos'],['santa-fe','Santa Fe']],city);
-  select.addEventListener('change',()=>{city=select.value;flipped=null;pinned=null;draw();view.querySelector('select[name=city]')?.focus();});
+  select.addEventListener('change',()=>{
+    setCity(visitCity(select.value));
+    if(!data.standalone) history.replaceState(null,'',visitHref(tab,city));
+    draw();view.querySelector('select[name=city]')?.focus();
+  });
   return labeled('Explore a city',select);
 }
 function cardsFor(kind) {
   if (kind==='art') return data.works.filter(item=>item.city===city);
   const visited = data.venues.filter(item=>item.city===city).map(item=>{
     const position=locationPoint;const point=stopPoints[item.planId];
-    return { ...item, travel:city==='taos'&&point ? 'About '+travel(position||mapOrigin,point) : '' };
+    return { ...item, travel:point ? 'About '+travel(position||visitMarkets[city].origin,point) : '' };
   });
   const events=data.events.filter(item=>item.city===city);
   return [...events,...visited];
+}
+async function refreshCalendar() {
+  if (data.standalone || tab!=='now' || Date.now()-calendarCheckedAt<90000) return;
+  calendarCheckedAt=Date.now();
+  try {
+    const { entries }=await request('/editorial/calendar');
+    const events=visitEvents(entries,data.venues);
+    for (const event of data.events) indexed.delete(event.id);
+    for (const event of events) indexed.set(event.id,event);
+    data.events=events;
+    if (tab==='now' && !dialog.open && !actionPending && !view.querySelector('.is-dragging')) draw();
+  } catch { /* Keep the last reviewed calendar if refresh is unavailable. */ }
+}
+function orderForDiscovery(items) {
+  const scores=new Map();
+  const tags=item=>[item.kind,item.medium].filter(Boolean);
+  for (const item of items) {
+    const feedback=decisions[item.id];
+    if (!feedback) continue;
+    for (const tag of tags(item)) scores.set(tag,(scores.get(tag)||0)+(feedback==='saved'?2:-1));
+  }
+  const score=item=>tags(item).reduce((sum,tag)=>sum+(scores.get(tag)||0),0);
+  return items.filter(item=>!decisions[item.id]).sort((a,b)=>{
+    if(a.type==='event' || b.type==='event') return Number(b.type==='event')-Number(a.type==='event');
+    return score(b)-score(a) || Number(Boolean(b.image))-Number(Boolean(a.image));
+  });
 }
 function review(cards,filter) {
   const content=el('div');
@@ -288,7 +331,7 @@ function review(cards,filter) {
 }
 function drawDeck(kind) {
   const all=cardsFor(kind);
-  const unseen=all.filter(item=>!decisions[item.id]);
+  const unseen=orderForDiscovery(all);
   const card=unseen.find(item=>item.id===pinned)||unseen[0];
   const deck=el('div',null,'visit-deck');
   const stacks=el('div',null,'visit-stacks');
@@ -296,34 +339,80 @@ function drawDeck(kind) {
     stacks.append(button((state==='passed'?'Passed ':'Saved ')+all.filter(item=>decisions[item.id]===state).length,()=>review(all,state)));
   }
   deck.append(stacks,el('span',unseen.length+' cards left','visit-deck-count'));
-  if (!card) {view.append(deck,el('p',all.length?'You’ve reviewed this deck. Open a stack to change a choice.':'No approved cards are available here yet.'));return;}
+  if (!card) {
+    view.append(deck,el('p',all.length?'You’ve reviewed this deck. Open a stack to change a choice.':'New artwork appears here after curator approval.'));
+    if (!all.length) view.append(link('Browse the '+(city==='santa-fe'?'Santa Fe':'Taos')+' catalog','/'+city+'/art','text-link'));
+    return;
+  }
   const current=el('article',null,'visit-card'); current.dataset.kind=card.type;
-  const photo=image(card);if(photo) current.append(photo);
-  const front=el('div');
+  const photo=image(card);if(photo) {photo.draggable=false;current.append(photo);}
+  const front=el('div',null,'visit-card-body');
   front.append(el('p',card.kind,'eyebrow'),el('h2',card.title),el('p',card.area));
   const flip=button(flipped===card.id?'Hide details':'See details',()=>{
     flipped=flipped===card.id?null:card.id;draw();view.querySelector('.visit-flip')?.focus();
   },'visit-flip');
   flip.setAttribute('aria-expanded',String(flipped===card.id));front.append(flip);
   if (flipped===card.id) front.append(details(card));
-  const actions=el('div',null,'visit-actions');
+  const actions=el('div',null,'visit-actions visit-deck-actions');
+  const stamp=el('span',null,'visit-stamp');stamp.hidden=true;stamp.setAttribute('aria-hidden','true');current.append(stamp);
+  function showStamp(state) {
+    stamp.hidden=!state;
+    stamp.textContent=state==='saved'?'Save':'Pass';
+    stamp.dataset.direction=state || '';
+  }
   const choose=async state=>{
     if(actionPending)return;
     actionPending=true;
-    current.append(el('span',state==='saved'?'Saved':'Passed','visit-stamp'));
+    current.classList.remove('is-dragging');current.classList.add('is-leaving');
+    showStamp(state);stamp.textContent=state==='saved'?'Saved':'Passed';
+    const direction=state==='saved'?1:-1;
+    current.style.setProperty('--visit-drag',direction*110+'%');
+    current.style.setProperty('--visit-angle',direction*12+'deg');
     flipped=null;pinned=null;
-    await new Promise(done=>setTimeout(done,120));await decision(card.id,state);actionPending=false;view.querySelector('.visit-flip')?.focus();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) await new Promise(done=>setTimeout(done,165));
+    try {await decision(card.id,state);}
+    finally {actionPending=false;view.querySelector('.visit-flip')?.focus({preventScroll:true});}
   };
-  actions.append(button('Pass',()=>choose('passed')),button('Save',()=>choose('saved'),'button'));
-  let down;
-  current.addEventListener('pointerdown',event=>{if(!event.target.closest('button,a'))down=[event.clientX,event.clientY];});
-  current.addEventListener('pointerup',event=>{
-    if(!down)return;const [x,y]=down;down=null;
-    const dx=event.clientX-x;
-    if(Math.abs(dx)>=55 && Math.abs(dx)>Math.abs(event.clientY-y)*1.3) choose(dx>0?'saved':'passed');
-    else if(Math.abs(dx)<8 && Math.abs(event.clientY-y)<8 && !event.target.closest('button,a')) flip.click();
+  const pass=button('Pass',()=>choose('passed')), save=button('Save',()=>choose('saved'),'button');
+  pass.prepend(el('span','← '));save.append(el('span',' →'));
+  pass.querySelector('span').setAttribute('aria-hidden','true');save.querySelector('span').setAttribute('aria-hidden','true');
+  actions.append(pass,save);
+  let down, muteClick=false;
+  function resetDrag() {
+    down=null;current.classList.remove('is-dragging');
+    current.style.removeProperty('--visit-drag');current.style.removeProperty('--visit-angle');showStamp(null);
+  }
+  current.addEventListener('pointerdown',event=>{
+    if (actionPending || !event.isPrimary || event.button!==0 || event.target.closest('button,a')) return;
+    down={id:event.pointerId,x:event.clientX,y:event.clientY,horizontal:false};muteClick=false;
   });
-  current.addEventListener('pointercancel',()=>{down=null;});
+  current.addEventListener('pointermove',event=>{
+    if (!down || down.id!==event.pointerId) return;
+    const dx=event.clientX-down.x,dy=event.clientY-down.y;
+    if (!down.horizontal) {
+      if (Math.abs(dy)>10 && Math.abs(dy)>Math.abs(dx)) {resetDrag();muteClick=true;return;}
+      if (Math.abs(dx)<10 || Math.abs(dx)<Math.abs(dy)*1.3) return;
+      down.horizontal=true;muteClick=true;current.classList.add('is-dragging');
+      current.setPointerCapture(event.pointerId);
+    }
+    current.style.setProperty('--visit-drag',dx+'px');
+    current.style.setProperty('--visit-angle',Math.max(-10,Math.min(10,dx/15))+'deg');
+    showStamp(Math.abs(dx)>=22 ? dx>0?'saved':'passed' : null);
+  });
+  current.addEventListener('pointerup',event=>{
+    if(!down || down.id!==event.pointerId) return;
+    const dx=event.clientX-down.x,dy=event.clientY-down.y;
+    if(Math.abs(dx)>=55 && Math.abs(dx)>Math.abs(dy)*1.3) {
+      down=null;muteClick=true;choose(dx>0?'saved':'passed');
+    } else {
+      muteClick=down.horizontal || Math.abs(dy)>8;resetDrag();
+    }
+  });
+  current.addEventListener('pointercancel',()=>{muteClick=true;resetDrag();});
+  current.addEventListener('click',event=>{
+    if(!actionPending && !muteClick && !event.target.closest('button,a')) flip.click();
+    muteClick=false;
+  });
   current.addEventListener('keydown',event=>{
     if(!['ArrowRight','ArrowLeft'].includes(event.key))return;
     event.preventDefault();choose(event.key==='ArrowRight'?'saved':'passed');
@@ -334,29 +423,33 @@ const stopPoints={
   harwood:[36.4054,-105.5765], 'couse-sharp':[36.4063,-105.5717], fechin:[36.4138,-105.5709],
   wilder:[36.4066,-105.5722], manzanita:[36.4073,-105.5727], lamberts:[36.4085,-105.5725],
   'historic-plaza':[36.4070,-105.5734],
+  'sf-okeeffe':[35.6887,-105.9413],'sf-art-museum':[35.6881,-105.9392],'sf-site':[35.6814,-105.9497],
 };
 
 const initial = localNow();
 const afterHours = initial.time >= '16:30';
 let input={ date:afterHours?dayAfter(initial.date):initial.date,startTime:afterHours||initial.time<'10:00'?'10:00':initial.time,
-  start:'plaza',hours:'3',interest:'mixed',transport:'walk',preference:'' };
+  start:visitMarkets[city].landmarks[0][0],hours:'3',interest:'mixed',transport:'walk',preference:'' };
 function planForm() {
   const form=el('form');
   const fields=el('div',null,'visit-field-grid');
+  const market=visitMarkets[city];
   const duration=[['1','1 hour'],['1.5','90 minutes'],['2','2 hours'],['2.5','2½ hours'],['3','3 hours'],['3.5','3½ hours'],['4','4 hours'],
     ['4.5','4½ hours'],['5','5 hours'],['5.5','5½ hours'],['6','6 hours'],['6.5','6½ hours'],['7','7 hours'],['7.5','7½ hours'],['8','8 hours']];
   fields.append(labeled('Visit date',field('input','date',input.date,{type:'date',min:localNow().date,required:''})),
     labeled('Start time',field('input','startTime',input.startTime,{type:'time',min:'08:00',max:'16:59',required:''})),
-    labeled('Starting point',choices('start',[['plaza','Taos Plaza'],['ledoux','Ledoux Street'],['fechin','Fechin House']],input.start)),
+    labeled('Starting point',choices('start',market.landmarks,input.start)),
     labeled('Time available',choices('hours',duration,input.hours)),
-    labeled('Interests',choices('interest',[['mixed','Art and food'],['art','Galleries and museums'],['history','Art and local history']],input.interest)),
+    labeled('Interests',choices('interest',[['mixed',city==='taos'?'Art and food':'Art and local landmarks'],['art','Galleries and museums'],['history','Art and local history']],input.interest)),
     labeled('Getting around',choices('transport',[['walk','Walking'],['drive','Driving']],input.transport)));
   form.append(fields,button(locationPoint?'Use selected landmark instead':'Use my current location',()=>{
     if (locationPoint) {locationPoint=undefined;draw();return;}
     if (!navigator.geolocation) return announce('Location is unavailable. Choose a starting point.');
     navigator.geolocation.getCurrentPosition(({coords})=>{
-      if(coords.latitude<36.30||coords.latitude>36.53||coords.longitude< -105.79||coords.longitude> -105.44) {
-        announce('You’re outside the Taos planner area. Choose a Taos landmark.');
+      if(market!==visitMarkets[city]) return;
+      const [south,north,west,east]=market.bounds;
+      if(coords.latitude<south||coords.latitude>north||coords.longitude<west||coords.longitude>east) {
+        announce('You’re outside the '+market.name+' planner area. Choose a local landmark.');
         return;
       }
       locationPoint=[coords.latitude,coords.longitude];draw();announce('Using your location for this route.');
@@ -379,6 +472,7 @@ async function build({first,swap,move,bring}={}) {
     return 'Choose a visit date and start time.';
   }
   busy=true;
+  const routeCity=city;
   view.setAttribute('aria-busy','true');
   if (tab==='plan' && !dialog.open) draw();
   const previousToday=today, previousTomorrow=tomorrow;
@@ -388,16 +482,17 @@ async function build({first,swap,move,bring}={}) {
   if (bring) { deferred.delete(bring);omitted.delete(bring); }
   if (swap) omitted.add(swap);
   try {
-    const priorities=[...new Set([...Object.entries(decisions).filter(([,decision])=>decision==='saved')
+    const priorities=[...new Set([...Object.entries(decisions).filter(([id,decision])=>decision==='saved'&&indexed.get(id)?.city===routeCity)
       .map(([id])=>indexed.get(id)?.planId).filter(Boolean), ...(first?[first]:[]),
       ...(today?.stops.map(stop=>stop.id)||[]), ...deferred])].filter(id=>!omitted.has(id)).slice(0,7);
     const date=input.date;
     const [hour,minute]=input.startTime.split(':').map(Number);
     const beforeClosing=hour*60+minute<17*60;
-    const requestInput={...input, location:locationPoint, priority:priorities,
+    const requestInput={...input, city:routeCity, location:locationPoint, priority:priorities,
       avoid:[...new Set([...deferred,...omitted])].slice(0,7), afternoonCutoff:beforeClosing, first, only:Boolean(move)&&priorities.some(id=>!deferred.has(id)),
       retain:swap ? (previousToday?.stops||[]).map(stop=>stop.id).filter(id=>id!==swap) : [] };
     let next=await planner(requestInput);
+    if(routeCity!==city) return '';
     if (move && previousToday?.stops.length===1 && !next.stops.length) {
       next={...next,note:'This stop moved to tomorrow. Add another priority or rebuild for today.'};
     }
@@ -405,20 +500,21 @@ async function build({first,swap,move,bring}={}) {
     const selected=new Set(next.stops.map(stop=>stop.id));
     const overflow=priorities.filter(id=>!selected.has(id));
     const nextDate=dayAfter(date);
-    const following=overflow.length ? await planner({...input,date:nextDate,startTime:'10:00',
+    const following=overflow.length ? await planner({...requestInput,location:undefined,date:nextDate,startTime:'10:00',first:undefined,avoid:[],retain:[],
       priority:overflow,only:true,afternoonCutoff:true}) : null;
+    if(routeCity!==city) return '';
     if (move && !following?.stops.some(stop=>stop.id===move)) return 'That stop does not fit tomorrow. The existing route is still here.';
     if (bring && !selected.has(bring)) return 'That stop does not fit the first day. The existing route is still here.';
     today=next;tomorrow=following;
     tomorrowIds.clear();for(const id of deferred) tomorrowIds.add(id);
     skipped.clear();for(const id of omitted) skipped.add(id);
-    plannedInput={...input};plannedDate=date;
+    plannedInput={...input,city:routeCity};plannedDate=date;
     activeDay=move?'Tomorrow':'Today';
     if (!next.stops.length && !following?.stops.length) return next.note;
     return 'I found '+next.stops.length+' '+(next.stops.length===1?'stop':'stops')+' for '+date+
       (following?.stops.length?' and '+following.stops.length+' for the next day.':'.');
   } catch(error) {
-    today=previousToday; tomorrow=previousTomorrow;
+    if(routeCity===city) {today=previousToday; tomorrow=previousTomorrow;}
     return error.message;
   } finally {
     busy=false;view.removeAttribute('aria-busy');if(tab==='plan')draw();
@@ -447,8 +543,8 @@ function removeLocation(plan) {
   return {...safe,origin:'Your original starting point'};
 }
 function drawPlan() {
-  heading('Your itinerary','Plan a day in Taos around art, places and your available time.');
-  view.append(planForm());
+  heading('Your itinerary','Plan a day in '+visitMarkets[city].name+' around art, places and your available time.');
+  view.append(citySelect(),planForm());
   if (!today) return;
   const actions=el('div',null,'visit-actions');
   for(const day of ['Today','Tomorrow']) {
@@ -463,15 +559,15 @@ function drawPlan() {
   else view.append(el('p','Nothing moved to tomorrow. You can move a stop from the first day.'));
   if (!today.stops.length && !tomorrow?.stops.length) return;
   const form=el('form');
-  const name=field('input','name','',{maxlength:'80',placeholder:'Taos art day'});
+  const name=field('input','name','',{maxlength:'80',placeholder:visitMarkets[city].name+' art day'});
   form.append(labeled('Name this itinerary',name),el('button','Save itinerary','button secondary'));
   form.addEventListener('submit',async event=>{
     event.preventDefault();
     if (!plannedInput) return;
-    const {date,startTime,start,hours,interest,transport}=plannedInput;
+    const {date,startTime,start,hours,interest,transport,city:planCity}=plannedInput;
     const control=form.querySelector('button');control.disabled=true;
-    try { await apply({plan:{id:crypto.randomUUID(),name:name.value.trim()||'Taos visit '+date,
-      input:{date,startTime,start,hours,interest,transport},plan:removeLocation(today),
+    try { await apply({plan:{id:crypto.randomUUID(),name:name.value.trim()||visitMarkets[city].name+' visit '+date,
+      input:{date,startTime,start,hours,interest,transport,city:planCity || city},plan:removeLocation(today),
       ...(tomorrow ? {tomorrow:removeLocation(tomorrow)} : {})}});
     name.value='';announce(session.user?'Itinerary saved to your account.':'Itinerary saved on this device.');
     } catch(error) {announce(error.message);}
@@ -500,41 +596,64 @@ function drawArt() {
   view.append(profiles.length?list:el('p','Approved artist profiles will appear here.'));
 }
 function draw() {
+  root.querySelector('[data-visit-catalog]').href='/'+city;
   for(const anchor of root.querySelectorAll('[data-visit-tab]')) {
+    anchor.href=visitHref(anchor.dataset.visitTab,city,data.standalone);
     if(anchor.dataset.visitTab===tab) anchor.setAttribute('aria-current','page');else anchor.removeAttribute('aria-current');
   }
   if(tab==='plan') drawPlan();
-  if(tab==='now') {heading('What’s on now','Explore events and places. Swipe right to save or left to pass.'); view.append(citySelect());drawDeck('now');}
+  if(tab==='now') {
+    heading('What’s on now','Swipe right to save or left to pass. Tap a card for details.');
+    const controls=el('div',null,'visit-discovery-controls');
+    controls.append(citySelect(),link('See the calendar','/'+city+'/whats-on','text-link'));
+    view.append(controls);drawDeck('now');
+    refreshCalendar();
+  }
   if(tab==='art') drawArt();
   if(tab==='collection') account.draw();
 }
 function activate(section, { replace=false }={}) {
   tab=section;
-  const route=data.standalone?'#'+section:section==='collection'?'/saved':section==='plan'?'/plan':'/plan#'+section;
+  flipped=null;pinned=null;
+  const route=visitHref(section,city,data.standalone);
   history[replace?'replaceState':'pushState'](null,'',route);
   draw();view.focus({preventScroll:true});window.scrollTo(0,0);
 }
 function fromRoute() {
-  if(location.pathname==='/saved' || (data.standalone && location.hash==='#collection'))return 'collection';
-  const hash=location.hash.slice(1);
-  return Object.hasOwn(deckContext,hash)?hash:'plan';
+  const path=data.standalone?'/discover':location.pathname.replace(/\/$/,'');
+  return visitTab(path,new URLSearchParams(location.search),location.hash);
 }
 for(const anchor of root.querySelectorAll('[data-visit-tab]')) anchor.addEventListener('click',event=>{
   if (event.altKey||event.metaKey||event.ctrlKey||event.shiftKey) return;
   event.preventDefault();activate(anchor.dataset.visitTab);
 });
-addEventListener('popstate',()=>{tab=fromRoute();draw();});
+addEventListener('popstate',()=>{
+  const next=visitCity(new URLSearchParams(location.search).get('city'));
+  if(!data.standalone) setCity(next);
+  tab=fromRoute();flipped=null;pinned=null;draw();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCalendar();});
 
 const transcript = [];
 async function respond(text) {
   const lower=text.toLowerCase();
+  if (/\btucson\b/.test(lower)) return 'I can plan visits in Taos and Santa Fe.';
+  const market=lower.match(/\b(santa\s+fe|taos)\b/)?.[1];
+  if(market) {
+    setCity(market==='taos'?'taos':'santa-fe');
+    if(!data.standalone) history.replaceState(null,'',visitHref(tab,city));
+  }
   const numbered=lower.match(/(?:stop\s+)([123])\b/)?.[1];
   const item=(numbered && (activeDay==='Tomorrow'?tomorrow:today)?.stops[Number(numbered)-1]) || (today?.stops||[]).concat(tomorrow?.stops||[]).find(stop=>lower.includes(stop.name.toLowerCase())||
     lower.includes(stop.name.toLowerCase().split(' ')[0]));
   if (item && /swap|replace|remove/.test(lower)) return build({swap:item.id});
   if (item && /first|bring back|do.*today/.test(lower)) return build({first:item.id,bring:item.id});
   if (item && /tomorrow/.test(lower)) return build({move:item.id});
-  if (/santa fe|tucson/.test(lower)) return 'The route planner covers central Taos. You can explore Santa Fe galleries and artists in Now and Art.';
+  if (/what.?s on|events|openings|exhibitions/.test(lower) && !/plan|route|itinerary|hours?/.test(lower)) {
+    const events=data.events.filter(event=>event.city===city).slice(0,4);
+    return events.length ? events.map(event=>event.title+' · '+event.start+' · '+event.area).join('\n') :
+      'There are no published calendar events for '+visitMarkets[city].name+' in the current week. Check its calendar and venue pages for updates.';
+  }
   const words={one:1,two:2,couple:2,three:3,four:4,five:5,six:6,seven:7,eight:8};
   const wordsDuration=lower.match(/\b(one|two|couple|three|four|five|six|seven|eight)(?: of)? hours?\b/);
   const hours=lower.match(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?\b)/);
@@ -543,9 +662,11 @@ async function respond(text) {
   else if (hours||minutes) input.hours=String(Math.max(1,Math.min(8,Math.round((hours ? Number(hours[1]) : Number(minutes[1])/60)*2)/2)));
   if (/tomorrow/.test(lower)) input.date=dayAfter(localNow().date);
   const date=lower.match(/\b\d{4}-\d{2}-\d{2}\b/);if(date)input.date=date[0];
-  if (/ledoux/.test(lower)) input.start='ledoux';
-  if (/fechin|taos art museum/.test(lower)) input.start='fechin';
-  if (/plaza/.test(lower)) input.start='plaza';
+  if (city==='taos' && /ledoux/.test(lower)) input.start='ledoux';
+  if (city==='taos' && /fechin|taos art museum/.test(lower)) input.start='fechin';
+  if (city==='santa-fe' && /okeeffe|o[’']keeffe/.test(lower)) input.start='sf-okeeffe';
+  if (city==='santa-fe' && /railyard|site santa fe/.test(lower)) input.start='sf-site';
+  if (/plaza/.test(lower)) input.start=visitMarkets[city].landmarks[0][0];
   if (/walk|on foot/.test(lower)) input.transport='walk';
   if (/drive|driving|car\b/.test(lower)) input.transport='drive';
   if (/history|historic|architecture/.test(lower)) input.interest='history';
@@ -557,8 +678,9 @@ async function respond(text) {
     const hour=Number(time[1])%12+(time[3].startsWith('p')?12:0);
     input.startTime=String(hour).padStart(2,'0')+':'+(time[2]||'00');
   } else if(time24) input.startTime=time24[0];
+  else if(/\bnoon\b/.test(lower)) input.startTime='12:00';
   if (!/plan|route|visit|gallery|art|museum|hours?|minutes?|historic|history|walk|drive|landmark|food|start|swap|tomorrow|earlier|later/.test(lower)) {
-    return 'I can plan a Taos visit or revise a stop. Tell me where you’re starting, how much time you have and what interests you.';
+    return 'I can plan a Taos or Santa Fe visit. Tell me where you’re starting, how much time you have and what interests you.';
   }
   input.preference=text.slice(0,180);
   return build();
@@ -572,7 +694,7 @@ function concierge() {
   }
   transcript.forEach(({person,text})=>line(person,text));
   const form=el('form');
-  const box=field('textarea','message','',{rows:'3',maxlength:'180',placeholder:'I’m at Taos Plaza and have two hours for art.'});
+  const box=field('textarea','message','',{rows:'3',maxlength:'180',placeholder:'I’m at '+visitMarkets[city].landmarks[0][1]+' and have two hours for art.'});
   const speak=field('input','speak',undefined,{type:'checkbox'});speak.checked=true;
   const meter=el('meter');meter.max=1;meter.value=0;meter.setAttribute('aria-label','Microphone level');
   const timer=el('span','0:00');const recording=el('div',null,'visit-recording');

@@ -16,7 +16,7 @@ test.beforeAll(async()=>{
   renderer=(await import(new URL('catalog-renderer.mjs',root))).catalog;
 });
 
-async function preview(page,{published=[],artCheckout=false}={}) {
+async function preview(page,{published=[],artCheckout=false,events=[exampleEvent],onPlan=()=>{}}={}) {
   await page.setViewportSize({width:375,height:815});
   await page.route('https://visit.test/**',async handler=>{
     const url=new URL(handler.request().url());
@@ -30,20 +30,83 @@ async function preview(page,{published=[],artCheckout=false}={}) {
     if(path==='/api/visit-app/session')return handler.fulfill({json:{user:null,signInAvailable:false,demo:true}});
     if(path==='/api/itinerary') {
       const request=handler.request().postDataJSON();
-      const all=[
+      onPlan(request);
+      const all=request.city==='santa-fe' ? [
+        {id:'sf-art-museum',name:'New Mexico Museum of Art',point:[35.6881,-105.9392],street:'107 West Palace Ave',source:'https://www.nmartmuseum.dca.nm.gov/visit/'},
+        {id:'sf-site',name:'SITE SANTA FE',point:[35.6814,-105.9497],street:'1606 Paseo de Peralta',source:'https://www.sitesantafe.org/en/plan-your-visit/'},
+      ] : [
         {id:'harwood',name:'Harwood Museum of Art',point:[36.405,-105.576],street:'238 Ledoux St',source:'https://harwoodmuseum.org/visit/'},
         {id:'wilder',name:'Wilder Nightingale Fine Art',point:[36.406,-105.572],street:'119-A Kit Carson Rd',source:'https://wnightingale.com/'},
       ];
       const chosen=all.filter(stop=>!request.avoid?.includes(stop.id)&&(!request.only||request.priority.includes(stop.id)))
         .sort((a,b)=>Number(b.id===request.first)-Number(a.id===request.first));
-      return handler.fulfill({json:{mode:'suggested',note:'Fixture hours',origin:'Taos Plaza',originPoint:[36.407,-105.5734],
+      const santaFe=request.city==='santa-fe';
+      return handler.fulfill({json:{mode:'suggested',note:'Fixture hours',origin:santaFe?'Santa Fe Plaza':'Taos Plaza',originPoint:santaFe?[35.6874,-105.9385]:[36.407,-105.5734],
         stops:chosen.map((stop,index)=>({...stop,time:index?'13:00':'12:00',endTime:index?'13:30':'12:30',duration:30,
           travelMinutes:10,wait:0,reason:'Fixture visit',availability:'Fixture hours'})),map:'https://www.google.com/maps/dir/?api=1'}});
     }
-    const result=renderer.render(path,published,{mobileVisit:true,mobileDemo:true,artCheckout,editorial:{week:[exampleEvent]},query:url.searchParams});
+    const result=renderer.render(path,published,{mobileVisit:true,mobileDemo:true,artCheckout,editorial:{week:events},query:url.searchParams});
     return handler.fulfill({status:result.status,body:result.html,contentType:'text/html'});
   });
 }
+
+test('phone homepage opens the swipe deck and a touch drag previews and records both choices',async({page})=>{
+  await preview(page);
+  await page.goto('https://visit.test/');
+  const entry=page.locator('.hero-actions').getByRole('link',{name:'Swipe to explore'});
+  await expect(entry).toBeInViewport();
+  await entry.click();
+  await expect(page).toHaveURL('https://visit.test/discover');
+  const deck=page.locator('.visit-deck');
+  await expect(deck.getByRole('heading',{name:'Example opening'})).toBeVisible();
+  const cdp=await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  async function swipe(direction) {
+    const card=deck.locator('.visit-card');
+    const box=await card.boundingBox();
+    const x=Math.round(box.x+box.width*.5), y=Math.round(box.y+Math.min(65,box.height*.2));
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    for(const dx of [14,30,55,82]) {
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*direction,y}]});
+    }
+    await expect(card.locator('.visit-stamp')).toHaveText(direction>0?'Save':'Pass');
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  }
+  await swipe(1);
+  await expect(deck.getByRole('button',{name:'Saved 1'})).toBeVisible();
+  await swipe(-1);
+  await expect(deck.getByRole('button',{name:'Passed 1'})).toBeVisible();
+  await deck.getByRole('button',{name:'Saved 1'}).click();
+  await page.getByRole('button',{name:'Put back on top'}).click();
+  await deck.getByRole('heading',{name:'Example opening'}).click();
+  await expect(deck.getByRole('button',{name:'Hide details'})).toBeVisible();
+  await expect(deck.getByRole('link',{name:'Directions'})).toBeVisible();
+  await page.getByRole('link',{name:'Catalog',exact:true}).click();
+  await expect(page).toHaveURL('https://visit.test/taos');
+});
+
+test('Santa Fe discovery stays in the selected city through navigation and planning',async({page})=>{
+  const requests=[];
+  const santaFeEvent={...exampleEvent,id:'santa-fe-opening',city:'santa-fe',title:'Santa Fe opening'};
+  await preview(page,{events:[exampleEvent,santaFeEvent],onPlan:input=>requests.push(input)});
+  await page.goto('https://visit.test/santa-fe');
+  await page.locator('.hero-actions').getByRole('link',{name:'Swipe to explore'}).click();
+  await expect(page).toHaveURL('https://visit.test/discover?city=santa-fe');
+  await expect(page.getByRole('heading',{name:santaFeEvent.title})).toBeVisible();
+  await expect(page.getByRole('link',{name:'See the calendar'})).toHaveAttribute('href','https://visit.test/santa-fe/whats-on');
+  await page.getByRole('link',{name:'Plan',exact:true}).click();
+  await expect(page.getByRole('combobox',{name:'Starting point'})).toHaveValue('sf-plaza');
+  await page.getByLabel('Visit date').fill('2027-04-01');
+  await page.getByRole('button',{name:'Make my itinerary'}).click();
+  await expect(page.getByRole('link',{name:'Open the route in Google Maps'})).toBeVisible();
+  expect(requests[0]).toMatchObject({city:'santa-fe',start:'sf-plaza'});
+  await page.getByLabel('Name this itinerary').fill('Santa Fe art day');
+  await page.getByRole('button',{name:'Save itinerary'}).click();
+  await page.getByRole('link',{name:'My collection'}).click();
+  await page.getByRole('button',{name:'Saved',exact:true}).click();
+  await page.getByRole('button',{name:'Open plan'}).click();
+  await expect(page.getByRole('combobox',{name:'Starting point'})).toHaveValue('sf-plaza');
+});
 
 test('approved artist gallery links to accessible artwork and a guest can start and return from sandbox checkout',async({page})=>{
   const workId='685109bd-fc2f-4294-b289-79bbd3954de8',soldId='1bf91fde-a41e-48e1-a37e-78f4d79edb28';
