@@ -16,7 +16,7 @@ test.beforeAll(async()=>{
   renderer=(await import(new URL('catalog-renderer.mjs',root))).catalog;
 });
 
-async function preview(page) {
+async function preview(page,{published=[],artCheckout=false}={}) {
   await page.setViewportSize({width:375,height:815});
   await page.route('https://visit.test/**',async handler=>{
     const url=new URL(handler.request().url());
@@ -40,10 +40,56 @@ async function preview(page) {
         stops:chosen.map((stop,index)=>({...stop,time:index?'13:00':'12:00',endTime:index?'13:30':'12:30',duration:30,
           travelMinutes:10,wait:0,reason:'Fixture visit',availability:'Fixture hours'})),map:'https://www.google.com/maps/dir/?api=1'}});
     }
-    const result=renderer.render(path,[],{mobileVisit:true,mobileDemo:true,editorial:{week:[exampleEvent]},query:url.searchParams});
+    const result=renderer.render(path,published,{mobileVisit:true,mobileDemo:true,artCheckout,editorial:{week:[exampleEvent]},query:url.searchParams});
     return handler.fulfill({status:result.status,body:result.html,contentType:'text/html'});
   });
 }
+
+test('approved artist gallery links to accessible artwork and a guest can start and return from sandbox checkout',async({page})=>{
+  const workId='685109bd-fc2f-4294-b289-79bbd3954de8',soldId='1bf91fde-a41e-48e1-a37e-78f4d79edb28';
+  const order='49d76fbf-9bea-4d95-a10e-53ba32be34ad';
+  const artist={slug:'fictional-artist',market:'santa-fe',city:'Santa Fe, NM',name:'Fictional Artist',
+    bio:'I make paintings using clay pigments.',portrait:{id:'portrait',alt:'Fictional artist portrait'},works:[]};
+  const work={id:workId,title:'Arroyo at dusk',story:'A fictional landscape with clay pigments.',seller:'artist',
+    medium:'Oil on linen',year:'2026',edition:'1 of 1',dimensions:{height:20,width:25,unit:'in'},
+    price:{amountMinor:18000,currency:'USD'},images:[
+      {id:'image',alt:'A violet landscape',credit:'Fictional studio'},
+      {id:'detail',alt:'Detail of painted rock'},
+    ]};
+  artist.works=[work,{...work,id:soldId,title:'A sold example',availability:'sold',sandboxSale:true}];
+  await preview(page,{published:[artist],artCheckout:true});
+  await page.route('https://visit.test/api/catalog/media/*',route=>route.fulfill({
+    contentType:'image/webp',body:'fixture',
+  }));
+  const api='https://visit.test/api/visit-app/art-stripe';
+  const profile='https://visit.test/santa-fe/artists/'+artist.slug;
+  let checkoutPayload;
+  await page.route(api+'/availability/**',route=>route.fulfill({json:{state:'ready',amount:18000}}));
+  await page.route(api+'/checkout',route=>{
+    checkoutPayload=route.request().postDataJSON();
+    return route.fulfill({json:{url:'https://checkout.stripe.com/test_art_fixture'}});
+  });
+  await page.route(api+'/return/'+order,route=>route.fulfill({json:{state:'paid',reference:'49D76FBF',amount:18000,workId}}));
+  await page.route('https://checkout.stripe.com/test_art_fixture',route=>route.fulfill({body:'Fictional Stripe page'}));
+  await page.goto(profile);
+  await expect(page.getByText(artist.bio)).toBeVisible();
+  await expect(page.getByText('A sold example')).toHaveCount(0);
+  await page.getByRole('link',{name:work.title,exact:true}).click();
+  await expect(page.getByRole('heading',{name:work.title})).toBeVisible();
+  await expect(page.getByAltText('Detail of painted rock')).toBeVisible();
+  await expect(page.getByText('20 × 25 in')).toBeVisible();
+  await expect(page.getByText('1 of 1')).toBeVisible();
+  await expect(page.getByText('Fictional studio')).toBeVisible();
+  await page.getByRole('button',{name:/Continue to Stripe sandbox/}).click();
+  await expect(page).toHaveURL('https://checkout.stripe.com/test_art_fixture');
+  expect(checkoutPayload).toEqual({artist:artist.slug,work:workId,amount:18000});
+  await page.goto(profile+'/'+workId+'?order='+order+'&checkout=returned');
+  await expect(page.locator('[data-art-checkout]').getByRole('status')).toContainText('Sandbox payment confirmed.');
+  await expect(page.getByRole('button',{name:/Continue to Stripe sandbox/})).toHaveCount(0);
+  await page.goto(profile+'/'+soldId);
+  await expect(page.getByText('Sold in sandbox')).toBeVisible();
+  await expect(page.getByRole('button',{name:/Continue to Stripe sandbox/})).toHaveCount(0);
+});
 
 test('phone decks flip, pass by keyboard and return a card to the top',async({page})=>{
   await preview(page);

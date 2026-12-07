@@ -358,6 +358,65 @@ for (const form of document.querySelectorAll('[data-editorial-form]')) {
   });
 }
 
+const artCheckout = document.querySelector('[data-art-checkout]');
+if (artCheckout) {
+  const base='/api/visit-app/art-stripe';
+  const { artist, work }=artCheckout.dataset;
+  const status=artCheckout.querySelector('[data-checkout-status]');
+  const action=artCheckout.querySelector('[data-checkout-action]');
+  const button=artCheckout.querySelector('[data-checkout-button]');
+  const params=new URLSearchParams(location.search);
+  const order=params.get('order');
+  const returned=params.get('checkout');
+  const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+  let amount;
+  async function call(path,payload) {
+    const res=await fetch(base+path,payload?{
+      method:'POST',headers:{'Content-Type':'application/json','X-Intake-Request':'1'},
+      body:JSON.stringify(payload),signal:AbortSignal.timeout(20000),
+    }:{signal:AbortSignal.timeout(18000)});
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.message || 'Checkout is unavailable. Try again.');
+    return data;
+  }
+  async function prepare() {
+    if(order && ['returned','canceled'].includes(returned)) {
+      const result=await call('/return/'+encodeURIComponent(order));
+      if (result.workId!==work) throw new Error('This purchase reference belongs to a different artwork.');
+      if(result.state==='paid') {
+        status.textContent='Sandbox payment confirmed. Order '+result.reference+'.';
+        return;
+      }
+      status.textContent=result.state==='expired' ? 'The sandbox checkout expired.' :
+        returned==='canceled' ? 'You returned without completing checkout. You can resume below.' :
+          'Your test payment is still being checked. Reload this page for the latest status.';
+    }
+    if (artCheckout.hasAttribute('data-sold')) return;
+    const offer=await call('/availability/'+encodeURIComponent(artist)+'/'+encodeURIComponent(work));
+    if(!['ready','resume'].includes(offer.state)) return;
+    amount=offer.amount;
+    button.textContent=(offer.state==='resume' ? 'Resume Stripe sandbox checkout' : 'Continue to Stripe sandbox')+
+      ' · '+usd.format(amount/100);
+    action.hidden=false;
+  }
+  prepare().catch(error=>{status.textContent=error.message;});
+  button.addEventListener('click',async ()=>{
+    button.disabled=true;
+    status.textContent='Opening Stripe sandbox…';
+    try {
+      const result=await call('/checkout',{artist,work,amount});
+      const url=new URL(result.url);
+      if(url.protocol!=='https:' || url.host!=='checkout.stripe.com' || url.username || url.password) {
+        throw new Error('Stripe did not return a valid sandbox link.');
+      }
+      location.assign(url.href);
+    } catch (error) {
+      status.textContent=error.message;
+      button.disabled=false;
+    }
+  });
+}
+
 const sponsor = document.querySelector('[data-sponsor-status]');
 if (sponsor) {
   const [id,token]=location.hash.slice(1).split(':');

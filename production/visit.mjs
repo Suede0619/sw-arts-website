@@ -121,29 +121,13 @@ function details(item) {
     }
   }
   const actions=el('div',null,'visit-actions');
-  if (item.link) actions.append(link(item.type==='work'?'View or inquire':'View details',item.link,'text-link'));
+  if (item.link) actions.append(link(item.type==='work'?'View artwork':'View details',item.link,'text-link'));
   if (item.website?.startsWith('https://')) actions.append(link('Artist website',item.website,'text-link'));
   if (item.type==='place'||item.type==='event') {
     const map='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.address || (item.area || item.title)+', '+(item.city==='taos'?'Taos':'Santa Fe')+', NM');
     actions.append(link('Directions',map,'text-link'));
   }
   if (item.demo && item.type==='work') actions.append(button('Demo checkout',()=>account.demoCheckout(item),'button'));
-  if (session.artStripe && item.type==='work' && item.directSeller && item.price) {
-    const message=el('p');
-    message.setAttribute('role','status');
-    const checkout=button('Buy in Stripe sandbox',async ()=>{
-      if (!session.user) return showSignIn();
-      checkout.disabled=true;
-      try {
-        const result=await request('/visit-app/art-stripe/checkout',{method:'POST',payload:{artist:item.artistSlug,work:item.workId}});
-        openStripe(result.url,'checkout.stripe.com');
-      } catch(error) {
-        message.textContent=error.message;
-        checkout.disabled=false;
-      }
-    },'button');
-    actions.append(checkout,message);
-  }
   if (item.type==='artist') {
     if (item.demo) actions.append(el('span','Messaging unavailable for demo artists.','visit-muted'));
     else if (/^(https:\/\/|mailto:)/i.test(item.contact||'')) actions.append(link('Message to arrange a studio visit',item.contact,'text-link'));
