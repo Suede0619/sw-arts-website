@@ -113,14 +113,11 @@ function artistCard(artist) {
 }
 
 function placeVisual(place, className = 'place-image', { eager = false, showCaption = false } = {}) {
-  if (place.image) {
-    const position = place.image.position ? ` data-photo-position="${esc(place.image.position)}"` : '';
-    const photo = image('/' + place.image.src, place.image.alt, { eager });
-    const caption = showCaption && place.image.caption ? `<figcaption>${esc(place.image.caption)}</figcaption>` : '';
-    return caption ? `<figure class="${className}"${position}>${photo}${caption}</figure>` :
-      `<div class="${className}"${position}>${photo}</div>`;
-  }
-  return `<div class="${className} illustration">${image('/assets/gallery-hero.webp', '', { eager })}<span class="demo-tag">Gallery illustration</span></div>`;
+  const position = place.image.position ? ` data-photo-position="${esc(place.image.position)}"` : '';
+  const photo = image('/' + place.image.src, place.image.alt, { eager });
+  const caption = showCaption && place.image.caption ? `<figcaption>${esc(place.image.caption)}</figcaption>` : '';
+  return caption ? `<figure class="${className}"${position}>${photo}${caption}</figure>` :
+    `<div class="${className}"${position}>${photo}</div>`;
 }
 
 function experienceCard(place) {
@@ -140,7 +137,7 @@ function hospitalityCard(place) {
 
 function galleryRow(place) {
   const href = placeHref(place);
-  return `<article class="gallery-row production-gallery-row" data-filter-item data-filter-text="${esc(place.name + ' ' + place.locality)}"><div class="gallery-row-title">${place.image ? placeVisual(place, 'gallery-row-image') : ''}<div><span class="locality">${esc(place.locality)}</span><h3><a href="${href}">${esc(place.name)}</a></h3></div></div>
+  return `<article class="gallery-row production-gallery-row" data-filter-item data-filter-text="${esc(place.name + ' ' + place.locality)}"><div class="gallery-row-title">${placeVisual(place, 'gallery-row-image')}<div><span class="locality">${esc(place.locality)}</span><h3><a href="${href}">${esc(place.name)}</a></h3></div></div>
     <p>${esc(place.description)}</p><div class="row-actions">${link(href, 'Explore')}${save(href, place.name, place.locality, true)}</div></article>`;
 }
 
@@ -245,9 +242,9 @@ function detailPlace(place) {
   const visual = placeVisual(place, 'place-detail-art', { eager: true, showCaption: true });
   const copy = (place.detail || [place.description]).map(paragraph => `<p>${esc(paragraph)}</p>`).join('');
   const contact = place.visitContact;
-  const visitDetails = contact ? `<p class="visit-contact">${esc(contact.address)}${contact.locationLabel ? ' (' + esc(contact.locationLabel) + ')' : ''}<br>
-    ${contact.phone ? link('tel:' + contact.phone, contact.phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3'), 'visit-contact-link') :
-      link('mailto:' + contact.email, contact.email, 'visit-contact-link')}${contact.phoneLabel ? ' (' + esc(contact.phoneLabel) + ')' : ''}</p>` : '';
+  const direct = contact?.phone ? link('tel:' + contact.phone, contact.phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3'), 'visit-contact-link') :
+    contact?.email ? link('mailto:' + contact.email, contact.email, 'visit-contact-link') : '';
+  const visitDetails = contact ? `<p class="visit-contact">${esc(contact.address)}${contact.locationLabel ? ' (' + esc(contact.locationLabel) + ')' : ''}${direct ? '<br>' + direct : ''}${contact.phoneLabel ? ' (' + esc(contact.phoneLabel) + ')' : ''}</p>` : '';
   return `<section class="full-section inset bottom-space">${lead(place.city, place.name, '', href.slice(0, href.lastIndexOf('/')), sections[placeSections[place.category]])}
     <div class="place-detail-hero">${visual}<div class="place-detail-copy"><span class="eyebrow">${esc(place.locality)}</span>${copy}${visitDetails}
     <div class="listing-actions">${place.publicPhone && !contact ? link('tel:' + place.publicPhone, 'Call ' + place.name, 'button') :

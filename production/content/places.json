@@ -1,5 +1,706 @@
 [
   {
+    "id": "roux",
+    "city": "santa-fe",
+    "category": "gallery",
+    "name": "Roux",
+    "locality": "Pacheco Street",
+    "source": "https://www.roux.art/",
+    "description": "An appointment-only gallery for contemporary art about memory, family and the places people carry with them.",
+    "detail": [
+      "Roux opened in 2026 with Family Style, a group show that brought works by Janna Avner, Yaritza Flores Bustos, Brad Kahlhamer and Steven J. Yazzie into the same room. The gallery represents emerging and midcareer artists.",
+      "Visits to the Pacheco Street space are by appointment. Call ahead and mention any artist or work you’d like to see. Roux also organizes exhibitions away from the gallery."
+    ],
+    "visitContact": {
+      "address": "1570 Pacheco Street, Suite E7, Santa Fe, NM 87505",
+      "phone": "+15052166684",
+      "source": "https://www.roux.art/about"
+    },
+    "image": {
+      "src": "assets/santa-fe-roux-11e91531f23c.webp",
+      "storage": "neon",
+      "alt": "A tall wooden sculpture stands between paintings in the Family Style exhibition at Roux.",
+      "credit": {
+        "source": "https://www.roux.art/exhibitions",
+        "notice": "Photo by Molly Wagoner Photography"
+      }
+    }
+  },
+  {
+    "id": "kouri-corrao",
+    "city": "santa-fe",
+    "category": "gallery",
+    "name": "Kouri + Corrao Gallery",
+    "locality": "Siler Rufina",
+    "source": "https://kouricorrao.com/",
+    "description": "A contemporary gallery in the Siler Rufina district with a program that ranges from oil paintings to sculptural ceramics.",
+    "detail": [
+      "At Kouri + Corrao, an artist might take the same material in several directions. In Pressure Point, Grayson Fair turned glazed clay into wall pieces, tables and a tower that also incorporated concrete and steel.",
+      "The gallery occupies a warehouse space on Calle Marie. Look up the location of the show that interests you before setting out. The gallery also presents work at Arroyo Vino."
+    ],
+    "visitContact": {
+      "address": "3213 Calle Marie, Santa Fe, NM 87507",
+      "phone": "+15058201888",
+      "source": "https://kouricorrao.com/contact"
+    },
+    "image": {
+      "src": "assets/santa-fe-kouri-corrao-a73ff6730a77.webp",
+      "storage": "neon",
+      "alt": "Yellow triangles frame paintings and sculpture in a group show at Kouri + Corrao Gallery.",
+      "credit": {
+        "source": "https://kouricorrao.com/kill-the-fatted-calf"
+      }
+    }
+  },
+  {
+    "id": "smoke-the-moon",
+    "city": "santa-fe",
+    "category": "gallery",
+    "name": "smoke the moon",
+    "locality": "Canyon Road",
+    "source": "https://www.smokethemoon.com/",
+    "description": "A small Canyon Road gallery where early-career artists find an audience of new collectors.",
+    "detail": [
+      "Since 2021, smoke the moon has introduced collectors to artists early in their careers. In late 2026, the gallery brought Heather Benjamin’s reimagined cowgirls to the main gallery and ceramic vessels covered in fantastical creatures to the casita.",
+      "Look for the narrow entrance at 616½ Canyon Road. Ask what’s on in the casita as well as the main room, especially if you’re visiting between exhibitions."
+    ],
+    "visitContact": {
+      "address": "616½ Canyon Road, Santa Fe, NM 87501",
+      "phone": "+15053033393",
+      "source": "https://www.smokethemoon.com/visit",
+      "phoneSource": "https://artguide.artforum.com/venue/smoke-the-moon-7255/"
+    },
+    "image": {
+      "src": "assets/santa-fe-smoke-the-moon-60fb91f10a85.webp",
+      "storage": "neon",
+      "alt": "Evening light glows through the open door of smoke the moon on Canyon Road.",
+      "credit": {
+        "source": "https://www.smokethemoon.com/about"
+      }
+    }
+  },
+  {
+    "id": "momo-santa-fe",
+    "city": "santa-fe",
+    "category": "gallery",
+    "name": "MoMo Santa Fe",
+    "locality": "Downtown Santa Fe",
+    "source": "https://www.momosantafe.com/",
+    "description": "Contemporary art, jewelry and handmade objects at the corner of Lincoln and Marcy.",
+    "detail": [
+      "MoMo Santa Fe brings painting into a room with ceramics, baskets, textiles and furniture. Jeweler Moriah Stanton opened this second gallery after starting MoMo in Taos. She brings the work of New Mexico artists together with pieces from makers abroad.",
+      "On Lincoln Avenue, look for the connection between the objects and the paintings. In the gallery’s 2026 show A Southwest Revision, Taos artist Eli Walters built whole landscapes out of broad planes of color."
+    ],
+    "visitContact": {
+      "address": "143 Lincoln Avenue, Santa Fe, NM 87501",
+      "phone": "+15056907871",
+      "source": "https://www.momotaos.com/contact"
+    },
+    "image": {
+      "src": "assets/santa-fe-momo-santa-fe-ac4e17cff156.webp",
+      "storage": "neon",
+      "alt": "Eli Walters paints sunlight and shadow across the angular canyon walls in Above the Rift.",
+      "credit": {
+        "source": "https://www.momosantafe.com/",
+        "title": "Above the Rift",
+        "author": "Eli Walters"
+      },
+      "caption": "Above the Rift by Eli Walters, from A Southwest Revision at MoMo Santa Fe."
+    }
+  },
+  {
+    "id": "keep-contemporary",
+    "city": "santa-fe",
+    "category": "gallery",
+    "name": "KEEP Contemporary",
+    "locality": "South St. Francis Drive",
+    "source": "https://keepcontemporary.com/",
+    "description": "Figurative sculpture, pop art and unexpected portraits in a former house on South St. Francis Drive.",
+    "detail": [
+      "KEEP Contemporary brings surrealism and pop art into the rooms of a former house. One exhibition featured Santa Fe sculptor Nicole Merkens, who builds figures by hand from clay, metal and found objects.",
+      "The gallery moved from Lincoln Avenue to South St. Francis Drive in December 2025. Look for the low building with murals across the front. The gallery’s website lists exhibitions and opening receptions."
+    ],
+    "visitContact": {
+      "address": "718 South St. Francis Drive, Santa Fe, NM 87505",
+      "phone": "+15055579574",
+      "source": "https://keepcontemporary.com/"
+    },
+    "image": {
+      "src": "assets/santa-fe-keep-contemporary-ffe077ce96ce.webp",
+      "storage": "neon",
+      "alt": "Painted figures and lettering cover the low stucco building that houses KEEP Contemporary.",
+      "credit": {
+        "source": "https://observer.com/2026/04/site-santa-fe-contemporary-art-scene-best-galleries-digital-art/",
+        "notice": "Photo courtesy of KEEP Contemporary"
+      }
+    }
+  },
+  {
+    "id": "pie-projects",
+    "city": "santa-fe",
+    "category": "gallery",
+    "name": "Pie Projects Contemporary Art",
+    "locality": "Baca Railyard",
+    "source": "https://pieprojects.org/",
+    "description": "An intimate gallery on Shoofly Street with exhibitions that connect painting, photography and other media.",
+    "detail": [
+      "Pie Projects opened in the Baca Railyard in 2021. Its spare rooms give visitors space to compare related works, from small photographs to paintings large enough to fill a wall.",
+      "The gallery often pairs artists around a shared idea. In Dos Amigos, Jerry West and Luis Tapia each told stories about New Mexico. The gallery also hosts book signings. Check the events page for dates."
+    ],
+    "visitContact": {
+      "address": "924B Shoofly Street, Santa Fe, NM 87505",
+      "phone": "+15053727681",
+      "source": "https://pieprojects.org/contact/"
+    },
+    "image": {
+      "src": "assets/santa-fe-pie-projects-6b91a9faaa16.webp",
+      "storage": "neon",
+      "alt": "White paintings surround a central pedestal in the Jugnet + Clairet exhibition at Pie Projects.",
+      "credit": {
+        "source": "https://pieprojects.org/exhibitions/56-jugnet-clairet-d.a.a.a./",
+        "notice": "D.A.A.A. by Jugnet + Clairet at Pie Projects"
+      }
+    }
+  },
+  {
+    "id": "foma",
+    "city": "santa-fe",
+    "category": "gallery",
+    "name": "FOMA Gallery",
+    "locality": "Guadalupe Center",
+    "source": "https://www.bobrichardsonstudio.com/bobblogs/2025/10/2/foma-we-the-people",
+    "description": "Photography and contemporary painting in a small exhibition space at Guadalupe Center.",
+    "detail": [
+      "FOMA stands for Fear of Missing Art. At this gallery near the Railyard, visitors have seen both close studies of faces and wide views of the San Juan River. Past exhibitions include Bob Richardson’s We, the People and Grant Johnson’s Landmarks.",
+      "Look for Unit B in Guadalupe Center, at Montezuma Avenue and Guadalupe Street. Call before visiting to confirm the exhibition dates and when the gallery will open."
+    ],
+    "visitContact": {
+      "address": "333 Montezuma Avenue, Unit B, Santa Fe, NM 87501",
+      "phone": "+15056600121",
+      "source": "https://www.bobrichardsonstudio.com/bobblogs/2025/10/2/foma-we-the-people"
+    },
+    "image": {
+      "src": "assets/santa-fe-foma-1b48ae4744f2.webp",
+      "storage": "neon",
+      "alt": "Framed portraits line the white walls in Bob Richardson’s We, the People at FOMA Gallery.",
+      "credit": {
+        "source": "https://www.bobrichardsonstudio.com/bobblogs/2025/10/2/foma-we-the-people",
+        "notice": "We, the People by Bob Richardson at FOMA Gallery"
+      }
+    },
+    "sourceLabel": "View a past exhibition"
+  },
+  {
+    "id": "farahnheight",
+    "city": "santa-fe",
+    "category": "gallery",
+    "name": "FaraHNHeight Fine Art",
+    "locality": "Santa Fe Plaza",
+    "source": "https://farahnheight.com/",
+    "description": "Contemporary work by Native American, First Nations and other Indigenous artists in an upstairs gallery on the Plaza.",
+    "detail": [
+      "FaraHNHeight Fine Art presents contemporary Indigenous artists from across the Americas. Its program also traces earlier generations of Southwestern art, including the work of T.C. Cannon and Fritz Scholder.",
+      "The Plaza gallery sits upstairs above Häagen-Dazs on East San Francisco Street. Call ahead if you want to see a particular work. The gallery also runs a separate showroom on Paseo de Peralta by appointment."
+    ],
+    "visitContact": {
+      "address": "54½ East San Francisco Street, Santa Fe, NM 87501",
+      "phone": "+15757514278",
+      "source": "https://farahnheight.com/"
+    },
+    "image": {
+      "src": "assets/santa-fe-farahnheight-797f62893827.webp",
+      "storage": "neon",
+      "alt": "Paintings hang in two tall rows around a corner at FaraHNHeight Fine Art.",
+      "credit": {
+        "source": "https://farahnheight.com/"
+      }
+    }
+  },
+  {
+    "id": "iaia-mocna",
+    "city": "santa-fe",
+    "category": "experience",
+    "name": "IAIA Museum of Contemporary Native Arts (MoCNA)",
+    "locality": "Downtown",
+    "source": "https://iaia.edu/mocna/",
+    "description": "Contemporary Indigenous art near the Plaza. Renovations begin January 4, 2027.",
+    "image": {
+      "src": "assets/santa-fe-iaia-mocna-ed62e077e028.webp",
+      "alt": "Twin towers rise above the covered entrance of the IAIA museum on Cathedral Place.",
+      "storage": "neon",
+      "credit": {
+        "author": "Ken Lund",
+        "title": "Museum of Contemporary Native Arts, Santa Fe, New Mexico",
+        "source": "https://commons.wikimedia.org/wiki/File:Museum_of_Contemporary_Native_Arts,_Santa_Fe.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+      }
+    },
+    "detail": [
+      "The Institute of American Indian Arts presents contemporary Indigenous art in its downtown museum on Cathedral Place. Changing exhibitions draw on a collection that spans more than six decades, with artists working across media.",
+      "MoCNA plans to close for renovations on January 4, 2027, and reopen in summer 2027. Check the museum’s website for the reopening date. Its virtual tours let you explore past exhibitions during the closure."
+    ],
+    "visitContact": {
+      "address": "108 Cathedral Place, Santa Fe, NM 87501",
+      "source": "https://iaia.edu/mocna/",
+      "phone": "+15059838900"
+    }
+  },
+  {
+    "id": "vital-spaces",
+    "city": "santa-fe",
+    "category": "experience",
+    "name": "Vital Spaces",
+    "locality": "Cerrillos Road",
+    "source": "https://www.vitalspaces.org/",
+    "description": "Browse local makers’ work or try a drawing class at this artist-run space on Cerrillos Road.",
+    "image": {
+      "src": "assets/santa-fe-vital-spaces-9f5bf31fe757.webp",
+      "alt": "The blue Vital Spaces sign spans a row of glass doors on Cerrillos Road.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.vitalspaces.org/spaces/vital-spaces-at-3140-cerrillos/"
+      }
+    },
+    "detail": [
+      "Vital Spaces gives Santa Fe artists affordable places to work. At 3140 Cerrillos Road, 25 studios share a building with a gallery, a shop that sells local work on consignment and a lending library for art.",
+      "Visit during public hours to see what’s in the gallery or look for a class on the calendar. Vital Spaces also runs programs around town, so check the location of your event before you go."
+    ],
+    "visitContact": {
+      "address": "3140 Cerrillos Road, Suite B, Santa Fe, NM 87507",
+      "source": "https://www.vitalspaces.org/spaces/vital-spaces-at-3140-cerrillos/",
+      "phone": "+15052166350"
+    }
+  },
+  {
+    "id": "thoma-collection",
+    "city": "santa-fe",
+    "category": "experience",
+    "name": "Thoma Collection",
+    "locality": "Railyard",
+    "source": "https://thomacollection.org/",
+    "description": "Watch light and moving images change the room at the Thoma Foundation’s Railyard space.",
+    "image": {
+      "src": "assets/santa-fe-thoma-collection-4b2d2333f88c.webp",
+      "alt": "Entrance at 540 South Guadalupe Street with the former Art Vault sign.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.santafegalleryassociation.org/member-galleries",
+        "title": "Thoma Collection entrance under its former name, Art Vault"
+      },
+      "caption": "The entrance on South Guadalupe Street with its former Art Vault sign."
+    },
+    "detail": [
+      "The Carl & Marilynn Thoma Foundation presents rotating exhibitions at Thoma Collection, formerly Art Vault. Digital works and video installations share the program with photography, painting and sculpture.",
+      "Give a piece time to play through. A shift in light or the return of a familiar image can change how you read the sequence. Admission is free. The first floor has wheelchair access, and stairs lead to the upper galleries."
+    ],
+    "visitContact": {
+      "address": "540 South Guadalupe Street, Santa Fe, NM 87501",
+      "source": "https://thomacollection.org/where-to-find-us/",
+      "phone": "+15054280681"
+    }
+  },
+  {
+    "id": "tia-collection",
+    "city": "santa-fe",
+    "category": "experience",
+    "name": "Tia Collection",
+    "locality": "Exhibitions at host museums",
+    "source": "https://www.sitesantafe.org/en/exhibitions/max-cole-endless-journey/",
+    "description": "Follow a Santa Fe collection through the exhibitions of museums that borrow its work.",
+    "image": {
+      "src": "assets/santa-fe-tia-collection-4d0701793244.webp",
+      "alt": "Alfred Sisley’s painting of a river curving past a low wooded hillside under a pale sky.",
+      "storage": "neon",
+      "credit": {
+        "author": "Alfred Sisley",
+        "title": "The Slopes of Celle-sous-Moret Seen from St. Mammes, 1884",
+        "source": "https://commons.wikimedia.org/wiki/File:The_Slopes_of_Celle-sous-Moret_Seen_from_St._Mammes_by_Alfred_Sisley.jpg",
+        "license": "Public domain in the United States",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+      },
+      "caption": "Alfred Sisley, The Slopes of Celle-sous-Moret Seen from St. Mammes, 1884. Tia Collection."
+    },
+    "detail": [
+      "Tia Collection lends art to museums in New Mexico and abroad. In Santa Fe, loans from the collection helped tell the story of six decades of Max Cole’s paintings and drawings in a 2022–23 exhibition at SITE SANTA FE.",
+      "Look for the collection’s name in the credits beside a work. The collection is private, so plan your visit around a specific exhibition at a host museum."
+    ],
+    "visitContact": {
+      "address": "See the host museum for dates and directions.",
+      "source": "https://ysp.org.uk/whats-on/exhibitions/hold-to-this-earth-works-by-contemporary-indigenous-north-american-artists-from-tia-collection",
+      "exhibitionsOnly": true
+    },
+    "sourceLabel": "Explore a past Santa Fe exhibition"
+  },
+  {
+    "id": "cca",
+    "city": "santa-fe",
+    "category": "experience",
+    "name": "Center for Contemporary Arts (CCA)",
+    "locality": "Old Pecos Trail",
+    "source": "https://www.ccasantafe.org/",
+    "description": "Pair an independent film with a gallery visit on Old Pecos Trail.",
+    "image": {
+      "src": "assets/santa-fe-cca-c3889346f26a.webp",
+      "alt": "A ramp leads past a metal sculpture to the entrance of the Center for Contemporary Arts.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.ccasantafe.org/"
+      }
+    },
+    "detail": [
+      "At the Center for Contemporary Arts, you can see an exhibition on the way to a movie. The Cinema Gallery shares a building with two screening rooms, where CCA presents independent films.",
+      "Come before showtime to see the work in the Cinema Gallery. The nearby Muñoz Waxman Gallery keeps its own schedule for exhibitions, concerts and talks. Check both calendars if you want to visit the two buildings in one afternoon."
+    ],
+    "visitContact": {
+      "address": "1050 Old Pecos Trail, Santa Fe, NM 87505",
+      "source": "https://www.ccasantafe.org/hours-directions/",
+      "phone": "+15059821338"
+    }
+  },
+  {
+    "id": "make-santa-fe",
+    "city": "santa-fe",
+    "category": "experience",
+    "name": "MAKE Santa Fe",
+    "locality": "All Trades Road",
+    "source": "https://makesantafe.org/",
+    "description": "Tour a community workshop or take a class in ceramics, woodworking or digital fabrication.",
+    "image": {
+      "src": "assets/santa-fe-make-santa-fe-b810c0bd97f2.webp",
+      "alt": "A laser cutter at MAKE Santa Fe traces a design on a sheet of wood.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://makesantafe.org/about-make-santa-fe/"
+      }
+    },
+    "detail": [
+      "MAKE Santa Fe brings a pottery studio, a woodshop and digital tools under one roof. Makers can move between hand tools and machines such as laser cutters and 3D printers as a project takes shape.",
+      "The calendar lists tours and introductory classes that welcome nonmembers. If you have a particular project in mind, check the class description for the skills you’ll learn and the training you’ll need to work independently."
+    ],
+    "visitContact": {
+      "address": "2879 All Trades Road, Santa Fe, NM 87507",
+      "source": "https://makesantafe.org/contact/",
+      "phone": "+15058193502"
+    }
+  },
+  {
+    "id": "artisan-santa-fe",
+    "city": "santa-fe",
+    "category": "experience",
+    "name": "Artisan Santa Fe",
+    "locality": "Cerrillos Road",
+    "source": "https://www.artisansantafe.com/",
+    "description": "Compare paints, papers and brushes at a Santa Fe art supply store dating to 1975.",
+    "image": {
+      "src": "assets/santa-fe-artisan-santa-fe-800635621011.webp",
+      "alt": "Rows of brushes, paints and drawing materials fill the bright aisles at Artisan Santa Fe.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.artisansantafe.com/"
+      }
+    },
+    "detail": [
+      "Artisan Santa Fe supplies artists on Cerrillos Road. A walk through the aisles offers a chance to test the weight of a sheet of paper or the feel of a brush before you take it back to the studio.",
+      "The shop also stretches canvases to order. Bring your measurements to discuss surfaces and stretcher bars with the staff, or look through the workshop calendar for a class during your stay."
+    ],
+    "visitContact": {
+      "address": "2601 Cerrillos Road, Santa Fe, NM 87505",
+      "source": "https://www.artisansantafe.com/contact-2/",
+      "phone": "+15059544179"
+    }
+  },
+  {
+    "id": "coyote-cafe",
+    "city": "santa-fe",
+    "category": "food",
+    "name": "Coyote Café",
+    "locality": "Downtown",
+    "source": "https://www.coyotecafe.com/",
+    "description": "Contemporary Southwestern cooking on Water Street, with a rooftop cantina upstairs.",
+    "detail": [
+      "Coyote Café opened in 1987, a short walk from the Plaza. The kitchen puts New Mexico ingredients to work in unexpected places, from smoked red chile butter on cornbread to green chile with citrus and prawns.",
+      "The café takes reservations for dinner. For a more casual meal, head upstairs to Coyote Cantina, where the rooftop tables look out over downtown. The cantina seats walk-ins."
+    ],
+    "image": {
+      "src": "assets/santa-fe-coyote-cafe-01cea101820d.webp",
+      "alt": "A red glass chandelier hangs over the dining room at Coyote Café, with the open kitchen to one side.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.coyotecafe.com/"
+      }
+    },
+    "visitContact": {
+      "address": "132 West Water Street, Santa Fe, NM 87501",
+      "phone": "+15059831615",
+      "source": "https://www.coyotecafe.com/"
+    }
+  },
+  {
+    "id": "solymar",
+    "city": "santa-fe",
+    "category": "food",
+    "name": "Solymar Coastal Kitchen",
+    "locality": "Downtown",
+    "source": "https://solymarsantafe.com/",
+    "description": "Seafood and seasonal dishes inside the Eldorado Hotel & Spa, near the Lensic.",
+    "detail": [
+      "Solymar takes its cues from the Mediterranean and the coasts of North and South America. The kitchen pairs seafood with citrus, olive oil and spices. Look for dishes such as hamachi crudo and grilled branzino on the seasonal menu.",
+      "The restaurant sits on West San Francisco Street, close to the Lensic Performing Arts Center. Check dinner reservations against your curtain time. The adjoining Agave Lounge serves cocktails and smaller plates."
+    ],
+    "image": {
+      "src": "assets/santa-fe-solymar-d60756c972de.webp",
+      "alt": "The covered entrance to the Eldorado Hotel & Spa, home to Solymar Coastal Kitchen.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://solymarsantafe.com/visit/"
+      }
+    },
+    "visitContact": {
+      "address": "309 West San Francisco Street, Santa Fe, NM 87501",
+      "phone": "+15059954530",
+      "source": "https://solymarsantafe.com/visit/"
+    }
+  },
+  {
+    "id": "paloma",
+    "city": "santa-fe",
+    "category": "food",
+    "name": "Paloma",
+    "locality": "Railyard",
+    "source": "https://palomasantafe.com/",
+    "description": "Mexican cooking, blue corn masa and agave spirits on South Guadalupe Street.",
+    "detail": [
+      "Paloma works with northern New Mexico growers and uses heirloom blue corn for its fresh masa. Tlayudas and quesadillas offer two ways to taste it. The bar pours mezcal, tequila and sotol.",
+      "Look for murals and illustrations by Jessie Baca and photographs by Gay Block in the restaurant. Paloma takes reservations and sets aside some tables for walk-ins, a useful option after visiting the Railyard galleries."
+    ],
+    "image": {
+      "src": "assets/santa-fe-paloma-8361f3a1e586.webp",
+      "alt": "Wooden chairs and rows of set tables in Paloma’s bright dining room.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://palomasantafe.com/"
+      }
+    },
+    "visitContact": {
+      "address": "401 South Guadalupe Street, Santa Fe, NM 87501",
+      "phone": "+15054678624",
+      "source": "https://palomasantafe.com/",
+      "phoneSource": "https://guide.michelin.com/us/en/new-mexico/santa-fe_2934394/restaurant/paloma"
+    }
+  },
+  {
+    "id": "skyfire",
+    "city": "santa-fe",
+    "category": "food",
+    "name": "SkyFire",
+    "locality": "Bishop’s Lodge",
+    "source": "https://auberge.com/bishops-lodge/dine/skyfire/",
+    "description": "A wood-fired grill and a mountain terrace at Bishop’s Lodge.",
+    "detail": [
+      "SkyFire draws on Mexican cooking at Bishop’s Lodge in the Sangre de Cristo foothills. A wood-fired grill gives the food a smoky edge, and the scent of piñon and cedar carries from the fireplaces into the dining spaces.",
+      "The restaurant serves breakfast and dinner, with lunch on weekdays and brunch on weekends. Ask about the terrace when the weather is warm. Allow time for the drive north from the Plaza."
+    ],
+    "image": {
+      "src": "assets/santa-fe-skyfire-5b4f1cee90bc.webp",
+      "alt": "A table beside an outdoor fireplace on the sunny terrace at SkyFire.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.visitsantafe.com/listing/skyfire-at-bishops-lodge-auberge-collection/2048/",
+        "notice": "Visit Santa Fe"
+      }
+    },
+    "visitContact": {
+      "address": "1297 Bishops Lodge Road, Santa Fe, NM 87506",
+      "phone": "+15053907682",
+      "source": "https://auberge.com/bishops-lodge/dine/skyfire/"
+    }
+  },
+  {
+    "id": "casa-chimayo",
+    "city": "santa-fe",
+    "category": "food",
+    "name": "Bella’s Casa Chimayó",
+    "locality": "West Water Street",
+    "source": "https://casachimayosantafe.com/",
+    "description": "New Mexican family recipes and Mexican specialties on West Water Street.",
+    "detail": [
+      "Casa Chimayó opened in 2011. The kitchen still serves posole, tamales and green chile stew alongside dishes such as cochinita pibil. The restaurant also pairs New Mexico lamb with mole.",
+      "Look for Bella’s Casa Chimayó on West Water Street, west of the Plaza. The restaurant serves lunch and dinner, with a break between services on some weekdays. Its website lists the current hours and takes reservations."
+    ],
+    "image": {
+      "src": "assets/santa-fe-casa-chimayo-ef7db485c42e.webp",
+      "alt": "A rack of lamb with mole and fresh herbs at Bella’s Casa Chimayó.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://casachimayosantafe.com/"
+      }
+    },
+    "visitContact": {
+      "address": "409 West Water Street, Santa Fe, NM 87501",
+      "phone": "+15054280391",
+      "source": "https://casachimayosantafe.com/"
+    }
+  },
+  {
+    "id": "bishops-lodge",
+    "city": "santa-fe",
+    "category": "lodging",
+    "name": "Bishop’s Lodge",
+    "locality": "Sangre de Cristo foothills",
+    "source": "https://auberge.com/bishops-lodge/",
+    "description": "Rooms, suites and casitas beside the Santa Fe National Forest.",
+    "detail": [
+      "Bishop’s Lodge occupies 317 acres in the foothills north of Santa Fe. The property includes guest rooms, suites and private casitas. A separate bunkhouse gives larger groups a place to stay together.",
+      "The lodge offers horseback rides, and the Basecamp team can help plan an outing. Leave time between an afternoon in the hills and dinner at SkyFire, where the terrace looks out toward the mountains."
+    ],
+    "image": {
+      "src": "assets/santa-fe-bishops-lodge-9936a95d9579.webp",
+      "alt": "A casita bedroom at Bishop’s Lodge with exposed beams, a corner fireplace and doors to the patio.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.visitsantafe.com/listing/bishops-lodge-auberge-collection/1882/",
+        "author": "INGALLS",
+        "notice": " · Visit Santa Fe"
+      }
+    },
+    "visitContact": {
+      "address": "1297 Bishops Lodge Road, Santa Fe, NM 87506",
+      "phone": "+15053902323",
+      "source": "https://auberge.com/bishops-lodge/contact-us/"
+    }
+  },
+  {
+    "id": "rancho-encantado",
+    "city": "santa-fe",
+    "category": "lodging",
+    "name": "Four Seasons Resort Rancho Encantado Santa Fe",
+    "locality": "Sangre de Cristo foothills",
+    "source": "https://www.fourseasons.com/en/santafe/",
+    "description": "A 57-acre resort with casitas, a spa and trails in the foothills north of Santa Fe.",
+    "detail": [
+      "Rancho Encantado spreads across 57 acres of ridges and arroyos in the Sangre de Cristo foothills. The resort’s casitas have outdoor space to sit and watch the light change over the hills.",
+      "A guided walk introduces the landscape and the property’s history as a guest ranch. The pool, spa and Terra restaurant make it easy to spend a day on site between trips into town for galleries and museums."
+    ],
+    "image": {
+      "src": "assets/santa-fe-rancho-encantado-28bfee5ee1dd.webp",
+      "alt": "Casitas among the trees below the mountains at Rancho Encantado.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.visitsantafe.com/listing/four-seasons-resort-rancho-encantado-santa-fe/233/"
+      }
+    },
+    "visitContact": {
+      "address": "198 State Road 592, Santa Fe, NM 87506",
+      "phone": "+15059465700",
+      "source": "https://www.fourseasons.com/en/santafe/"
+    }
+  },
+  {
+    "id": "ojo-santa-fe",
+    "city": "santa-fe",
+    "category": "lodging",
+    "name": "Ojo Santa Fe Spa Resort",
+    "locality": "La Cienega",
+    "source": "https://ojosparesorts.com/ojo-santa-fe/",
+    "description": "Garden rooms and casitas close to spring-fed soaking pools in the La Cienega valley.",
+    "detail": [
+      "Ojo Santa Fe sits south of the city on 77 acres. Garden rooms have a patio or balcony, and the one- and two-bedroom casitas add a fireplace and a sitting area. The resort also has walking trails and a seasonal saltwater pool.",
+      "Overnight stays include access to the shared soaking pools. Children under 13 can stay and dine at the resort, but the soaking pools, swimming pool and spa are for guests 13 and older."
+    ],
+    "image": {
+      "src": "assets/santa-fe-ojo-santa-fe-77363a31c04b.webp",
+      "alt": "Low casitas and adobe-colored chimneys among the trees at Ojo Santa Fe.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://ojosparesorts.com/ojo-santa-fe/stay/"
+      }
+    },
+    "visitContact": {
+      "address": "242 Los Pinos Road, Santa Fe, NM 87507",
+      "phone": "+18779778212",
+      "source": "https://ojosparesorts.com/ojo-santa-fe/stay/"
+    }
+  },
+  {
+    "id": "eldorado",
+    "city": "santa-fe",
+    "category": "lodging",
+    "name": "Eldorado Hotel & Spa",
+    "locality": "Downtown",
+    "source": "https://www.eldoradohotel.com/",
+    "description": "A downtown hotel with a rooftop pool and spa, a short walk from the Georgia O’Keeffe Museum.",
+    "detail": [
+      "Eldorado Hotel & Spa stands on West San Francisco Street, two blocks from the Plaza. From the hotel, you can walk to the Georgia O’Keeffe Museum and the Palace of the Governors in the same morning.",
+      "The hotel has a rooftop pool and lounge, and Nidah Spa offers treatments on site. For dinner, Solymar Coastal Kitchen serves seafood in the hotel. Agave Lounge has a separate menu of drinks and small plates."
+    ],
+    "image": {
+      "src": "assets/santa-fe-eldorado-e4e816fd8739.webp",
+      "alt": "Exposed beams, patterned floors and a large flower arrangement in the lobby of Eldorado Hotel & Spa.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.eldoradohotel.com/"
+      }
+    },
+    "visitContact": {
+      "address": "309 West San Francisco Street, Santa Fe, NM 87501",
+      "phone": "+15059884455",
+      "source": "https://www.eldoradohotel.com/experience/contact-us"
+    }
+  },
+  {
+    "id": "the-mystic",
+    "city": "santa-fe",
+    "category": "lodging",
+    "name": "The Mystic Santa Fe",
+    "locality": "Cerrillos Road",
+    "source": "https://themysticsantafe.com/",
+    "description": "A 24-room motel on the old Route 66 with live music and a bar.",
+    "detail": [
+      "The Mystic occupies a renovated roadside motel on Cerrillos Road. Wood beams, woven textiles and art give the rooms a distinctive look. The casita and some of the other rooms have kitchenettes.",
+      "The property hosts intimate concerts and other events. Check the calendar before choosing a night to stay, especially if you want to catch a performance after an afternoon in the galleries."
+    ],
+    "image": {
+      "src": "assets/santa-fe-the-mystic-18634630b691.webp",
+      "alt": "A bedroom in The Mystic’s casita with wood beams, patterned rugs and glass doors.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://themysticsantafe.com/santa-fe-motel-rooms/"
+      }
+    },
+    "visitContact": {
+      "address": "2810 Cerrillos Road, Santa Fe, NM 87507",
+      "phone": "+15054717663",
+      "source": "https://themysticsantafe.com/contact-the-mystic/"
+    }
+  },
+  {
+    "id": "las-palomas",
+    "city": "santa-fe",
+    "category": "lodging",
+    "name": "Las Palomas",
+    "locality": "West San Francisco Street",
+    "source": "https://www.laspalomas.com/",
+    "description": "An adobe inn with brick paths, shaded courtyards and individually furnished casitas.",
+    "detail": [
+      "At Las Palomas, brick paths connect adobe buildings and small courtyards west of the Plaza. Original art and handwoven rugs carry through the property. Some rooms and casitas have full kitchens or separate sitting areas.",
+      "The inn serves breakfast and keeps a coffee bar open through the day. Walk east on San Francisco Street to the Plaza or head toward the Railyard for an afternoon in the galleries."
+    ],
+    "image": {
+      "src": "assets/santa-fe-las-palomas-3e156b7b04af.webp",
+      "alt": "A turquoise door opens into a guest room with a beamed ceiling and woven rug at Las Palomas.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.laspalomas.com/photos"
+      }
+    },
+    "visitContact": {
+      "address": "460 West San Francisco Street, Santa Fe, NM 87501",
+      "phone": "+15059825560",
+      "source": "https://www.laspalomas.com/contact"
+    }
+  },
+  {
     "id": "house-of-fire",
     "city": "taos",
     "category": "gallery",
@@ -17,7 +718,17 @@
       "source": "https://livetaos.com/locations/house-of-fire-gallery/",
       "phoneSource": "https://www.instagram.com/houseoffiretaos/"
     },
-    "sourceLabel": "Gallery updates"
+    "sourceLabel": "Gallery updates",
+    "image": {
+      "src": "assets/taos-house-of-fire-723597b8d6f9.webp",
+      "alt": "White porcelain forms with blue and green tips rise from a plinth at HOUSE of FIRE in Taos.",
+      "caption": "The Conference of the Birds by Marta Brava. Photo by James Choi.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.instagram.com/houseoffiretaos/reel/Dg8yM3HvhQG/",
+        "notice": "The Conference of the Birds by Marta Brava. Photo by James Choi."
+      }
+    }
   },
   {
     "id": "rb-ravens-gallery",
@@ -29,12 +740,20 @@
     "description": "A Ranchos de Taos gallery specializing in historic Navajo weaving.",
     "detail": [
       "RB Ravens Gallery is in Ranchos de Taos and focuses on historic Navajo textiles. Its collection offers a chance to compare the designs, materials and periods represented in Southwestern weaving.",
-      "The gallery is on NM-68, near the historic plaza in Ranchos de Taos. Call ahead if you are interested in a particular textile or would like to confirm when to visit."
+      "Look for the gallery on NM-68 near the historic plaza in Ranchos de Taos. Call to arrange a visit, or stop in if you see the gate open."
     ],
     "visitContact": {
       "address": "4146 NM-68, Ranchos de Taos, NM 87557",
       "phone": "+15757587322",
-      "source": "https://taos.org/places/rb-ravens-gallery/"
+      "source": "https://www.rbravens.com/blank"
+    },
+    "image": {
+      "src": "assets/taos-rb-ravens-gallery-1679dfa97793.webp",
+      "alt": "A geometric weaving in cream, brown and gold from RB Ravens Gallery.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.rbravens.com/blank"
+      }
     }
   },
   {
@@ -53,6 +772,14 @@
       "address": "1335 Gusdorf Road, Suite I, Taos, NM 87571",
       "phone": "+15757511262",
       "source": "https://203fineart.com/locations/"
+    },
+    "image": {
+      "src": "assets/taos-203-fine-art-9ec2f68872c1.webp",
+      "alt": "The front steps of the main 203 Fine Art gallery on Gusdorf Road.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://203fineart.com/locations/"
+      }
     }
   },
   {
@@ -71,6 +798,14 @@
       "address": "131 Bent Street, Taos, NM 87571",
       "phone": "+15757510159",
       "source": "https://parsonsart.com/"
+    },
+    "image": {
+      "src": "assets/taos-parsons-gallery-group-7e3df7f32cbd.webp",
+      "alt": "The fireplace and art display in the historic Parsons Fine Art gallery.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://parsonsart.com/"
+      }
     }
   },
   {
@@ -89,6 +824,14 @@
       "address": "122 D Kit Carson Road, Taos, NM 87571",
       "phone": "+15757379200",
       "source": "https://parsonsart.com/"
+    },
+    "image": {
+      "src": "assets/taos-parsons-gallery-of-the-west-ff1647910749.webp",
+      "alt": "Paintings and sculpture inside Parsons Gallery of the West.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://parsonsart.com/"
+      }
     }
   },
   {
@@ -107,6 +850,14 @@
       "address": "108 Kit Carson Road, Suite J, Taos, NM 87571",
       "phone": "+15757706360",
       "source": "https://www.edsandovalgallery.com/contact"
+    },
+    "image": {
+      "src": "assets/taos-ed-sandoval-gallery-bde68f4f4e9b.webp",
+      "alt": "Room view with Ed Sandoval paintings hung on several walls.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.edsandovalgallery.com/"
+      }
     }
   },
   {
@@ -115,7 +866,7 @@
     "category": "gallery",
     "name": "Wilder Nightingale Fine Art",
     "locality": "Taos town",
-    "source": "https://wnightingale.com/",
+    "source": "https://www.newmexico.org/listing/wilder-nightingale-fine-art/5032/",
     "description": "Original art by Taos-area artists in a longtime downtown gallery.",
     "detail": [
       "Wilder Nightingale Fine Art presents original work by a roster of artists on Kit Carson Road. The gallery has worked with Taos collectors for decades and offers several approaches to the landscape and life of Northern New Mexico.",
@@ -124,8 +875,17 @@
     "visitContact": {
       "address": "119-A Kit Carson Road, Taos, NM 87571",
       "phone": "+15757583255",
-      "source": "https://wnightingale.com/"
-    }
+      "source": "https://www.newmexico.org/listing/wilder-nightingale-fine-art/5032/"
+    },
+    "image": {
+      "src": "assets/taos-wilder-nightingale-4bfa306ec0fb.webp",
+      "alt": "Blue columns and the Wilder Nightingale gallery entrance.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.newmexico.org/listing/wilder-nightingale-fine-art/5032/"
+      }
+    },
+    "sourceLabel": "View gallery information"
   },
   {
     "id": "michael-gorman-gallery",
@@ -143,6 +903,14 @@
       "address": "103 East Plaza, Suite B, Taos, NM 87571",
       "phone": "+15752246911",
       "source": "https://www.michaelgormangallery.com/"
+    },
+    "image": {
+      "src": "assets/taos-michael-gorman-gallery-e24e2a0a7535.webp",
+      "alt": "Michael Gorman in the doorway of his Taos Plaza gallery.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.michaelgormangallery.com/"
+      }
     }
   },
   {
@@ -181,7 +949,7 @@
     "description": "Northern New Mexican cooking in a former chapel, with a menu shaped by local ingredients.",
     "detail": [
       "The Love Apple serves dinner in the former Placitas Chapel in north Taos. The kitchen draws on Northern New Mexican home cooking and works with nearby growers and small producers, letting the season determine much of what reaches the table.",
-      "The small dining room suits a meal with time between courses. The restaurant posts a sample menu to give diners a sense of its cooking. It accepts cash and takes reservations by phone."
+      "The small dining room suits a meal with time between courses. The Love Apple takes cash only. Call for reservations and check the restaurant’s winter schedule before you go. It plans to reopen December 18, 2026, after a short break."
     ],
     "image": {
       "src": "assets/taos-the-love-apple-b5daf9b66ccd.webp",
@@ -379,9 +1147,9 @@
       }
     },
     "visitContact": {
-      "address": "116 Sutton Place, Taos Ski Valley, NM 87525",
+      "address": "107 Sutton Place, Taos Ski Valley, NM 87525",
       "phone": "+15757765335",
-      "source": "https://www.skitaos.com/contact",
+      "source": "https://taosskivalley.com/member/blake/",
       "phoneLabel": "Hotel desk",
       "phoneSource": "https://www.skitaos.com/stay"
     }
@@ -824,6 +1592,14 @@
       "address": "1011 Paseo de Peralta, Santa Fe, NM 87501",
       "phone": "+15059545700",
       "source": "https://gpgallery.com/"
+    },
+    "image": {
+      "src": "assets/santa-fe-gerald-peters-42c571bf0879.webp",
+      "alt": "Street view of the Gerald Peters Gallery building in Santa Fe.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://walterburkecatering.com/locations/"
+      }
     }
   },
   {
@@ -870,6 +1646,14 @@
       "address": "123 West Palace Avenue, Santa Fe, NM 87501",
       "phone": "+15059860440",
       "source": "https://legacygallery.com/location/manitou-galleries/"
+    },
+    "image": {
+      "src": "assets/santa-fe-manitou-galleries-614c7bd54f08.webp",
+      "alt": "Interior of Manitou Galleries on West Palace Avenue.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.santafe.org/listing/manitou-galleries-%28palace-avenue-location%29/122/"
+      }
     }
   },
   {
@@ -888,6 +1672,14 @@
       "address": "225 Canyon Road, Santa Fe, NM 87501",
       "phone": "+15059869833",
       "source": "https://legacygallery.com/location/legacy-gallery-santa-fe/"
+    },
+    "image": {
+      "src": "assets/santa-fe-legacy-gallery-cc0e65e006bc.webp",
+      "alt": "Sculptures flank the courtyard entrance to Legacy Gallery on Canyon Road.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://legacygallery.com/about/"
+      }
     }
   },
   {
@@ -906,6 +1698,14 @@
       "address": "130 Lincoln Avenue, Suite D, Santa Fe, NM 87501",
       "phone": "+14804403912",
       "source": "https://kinggalleries.com/location/"
+    },
+    "image": {
+      "src": "assets/santa-fe-king-galleries-e1791935c665.webp",
+      "alt": "Pottery displayed on white plinths at King Galleries in Santa Fe.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://kinggalleries.com/king-galleries-location/"
+      }
     }
   },
   {
@@ -924,6 +1724,16 @@
       "address": "142 Lincoln Avenue, Suite 102, Santa Fe, NM 87501",
       "phone": "+14802004290",
       "source": "https://www.faustgallery.com/santa-fe-location/"
+    },
+    "image": {
+      "src": "assets/santa-fe-faust-gallery-13114f628a65.webp",
+      "alt": "Sterling silver and coral earrings by James Little, shown by Faust Gallery.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.faustgallery.com/santa-fe-location/",
+        "notice": "Sterling silver and coral earrings by James Little, shown by Faust Gallery."
+      },
+      "caption": "Sterling silver and coral earrings by James Little, shown by Faust Gallery."
     }
   },
   {
@@ -1172,7 +1982,7 @@
     "description": "A modern American steakhouse with Northern New Mexico roots.",
     "detail": [
       "Market Steer Steakhouse serves steaks and modern American cooking in downtown Santa Fe. The restaurant pairs its menu with a wine list and a bar called the Tack Room.",
-      "The restaurant is on Washington Avenue, north of the Plaza. Check its menu and table availability in advance if you are planning a dinner around a special occasion."
+      "Find the restaurant on Washington Avenue, north of the Plaza. Market Steer asks guests to dress in business casual attire and welcomes children age seven and older. Reserve a table in advance for a special occasion."
     ],
     "visitContact": {
       "address": "213 Washington Avenue, Santa Fe, NM 87501",
@@ -1234,7 +2044,7 @@
     },
     "detail": [
       "Izanami is the Japanese izakaya at Ten Thousand Waves, on the hillside above Santa Fe. The menu is built around small plates, and the sake list gives a group plenty of room to explore different pairings.",
-      "Order a few plates at a time and let the meal follow the table’s appetite. It can be part of a day at the spa or a destination of its own. The restaurant is outside the center of town, so allow time for the drive."
+      "Reserve a table in advance, whether you plan to spend the day at the spa or come just for dinner. Order a few plates at a time and let the meal follow the table’s appetite. Allow time for the drive from downtown Santa Fe."
     ],
     "visitContact": {
       "address": "21 Ten Thousand Waves Way, Santa Fe, NM 87501",
@@ -1252,7 +2062,7 @@
     "description": "A Baca Railyard café for coffee, empanadas and a midday meal.",
     "detail": [
       "Cafecito serves coffee and food in the Baca section of the Railyard. Its kitchen draws on Argentine, Armenian and Italian cooking, with dishes such as empanadas alongside café staples.",
-      "The café is a daytime stop near shops and studios in the Baca Railyard. See the Trailhead site for current service and menus before visiting."
+      "The café is part of the Trailhead Compound, near shops and studios in the Baca Railyard. Check Cafecito’s menu and hours before your visit."
     ],
     "visitContact": {
       "address": "922 Shoofly Street, Santa Fe, NM 87505",
@@ -1524,7 +2334,7 @@
     },
     "visitContact": {
       "address": "210 Don Gaspar Avenue, Santa Fe, NM 87501",
-      "phone": "+18005295700",
+      "phone": "+15059835700",
       "source": "https://www.hotelstfrancis.com/"
     }
   },
@@ -1538,7 +2348,7 @@
     "description": "A downtown hotel on the former St. Vincent Hospital site.",
     "detail": [
       "Drury Plaza Hotel occupies the former St. Vincent Hospital site near downtown Santa Fe. The property gives guests a base between the Plaza and the galleries on Canyon Road. Its rooftop pool looks out toward the mountains.",
-      "The hotel includes breakfast and offers an evening reception. Those amenities can simplify a family or group visit, especially with different plans during the day. Check the hotel’s site for current rooftop and dining details."
+      "The hotel includes breakfast and an evening reception. During renovations, the hotel plans to keep the pool and spa closed through January 10, 2027, and the rooftop bar through March 1, 2027. Check the hotel’s update before you book."
     ],
     "image": {
       "src": "assets/santa-fe-drury-4e24bbcc8be1.webp",
@@ -1648,6 +2458,14 @@
       "address": "544 South Guadalupe Street, Santa Fe, NM 87501",
       "phone": "+15059549902",
       "source": "https://blueraingallery.com/contact"
+    },
+    "image": {
+      "src": "assets/santa-fe-blue-rain-ec968c25cc01.webp",
+      "alt": "Interior of Blue Rain Gallery’s Santa Fe location.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://blueraingallery.com/about"
+      }
     }
   },
   {
@@ -1666,6 +2484,14 @@
       "address": "550 South Guadalupe Street, Santa Fe, NM 87501",
       "phone": "+15059959902",
       "source": "https://evokecontemporary.com/contact/"
+    },
+    "image": {
+      "src": "assets/santa-fe-evoke-07a593519b4f.webp",
+      "alt": "Exterior of EVOKE Contemporary in the Santa Fe Railyard.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://evokecontemporary.com/contact/"
+      }
     }
   },
   {
@@ -1703,7 +2529,7 @@
     "id": "museum-indian-arts",
     "name": "Museum of Indian Arts & Culture",
     "locality": "Museum Hill",
-    "source": "https://www.miaclab.org/visit",
+    "source": "https://www.indianartsandculture.dca.nm.gov/visit/",
     "description": "Explore the arts and cultures of the Southwest in the museum’s galleries on Museum Hill.",
     "image": {
       "src": "assets/santa-fe-museum-indian-arts-6d48f58ef3f9.webp",
@@ -1720,7 +2546,7 @@
     "visitContact": {
       "address": "710 Camino Lejo, Santa Fe, NM 87505",
       "phone": "+15054761269",
-      "source": "https://www.miaclab.org/contact-us"
+      "source": "https://www.indianartsandculture.dca.nm.gov/about/contact/"
     }
   },
   {
@@ -1739,6 +2565,14 @@
       "address": "133 Bent Street, Taos, NM 87571",
       "phone": "+15056907871",
       "source": "https://www.momotaos.com/contact"
+    },
+    "image": {
+      "src": "assets/taos-momo-taos-7cc15a84edb3.webp",
+      "alt": "MoMo Taos storefront on Bent Street.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.momotaos.com/contact"
+      }
     }
   },
   {
@@ -1757,6 +2591,14 @@
       "address": "133 Kit Carson Road, Taos, NM 87571",
       "phone": "+15757583969",
       "source": "https://untitledfineartgallery.com/contacts/"
+    },
+    "image": {
+      "src": "assets/taos-untitled-fine-art-866a5dd34223.webp",
+      "alt": "Wood floors and white walls frame paintings and sculpture inside Untitled Fine Art.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://untitledfineartgallery.com/about-the-gallery/"
+      }
     }
   },
   {
@@ -1765,7 +2607,7 @@
     "category": "experience",
     "name": "Harwood Museum of Art",
     "locality": "Taos / Ledoux Street",
-    "source": "https://harwoodmuseum.org/visit/",
+    "source": "https://taos.org/places/harwood-museum/",
     "description": "See work from the Harwood’s collection and changing exhibitions in its Ledoux Street galleries.",
     "detail": [
       "The Harwood’s Ledoux Street galleries trace several generations of art in Taos. The collection brings work by Pueblo and Hispano artists into conversation with the Taos Society of Artists, the Taos Moderns and artists working in the region today.",
@@ -1784,7 +2626,8 @@
       "address": "238 Ledoux Street, Taos, NM 87571",
       "phone": "+15757589826",
       "source": "https://harwoodmuseum.org/about/contact-us/"
-    }
+    },
+    "sourceLabel": "View museum information"
   },
   {
     "id": "aji",
@@ -2033,10 +2876,10 @@
     "name": "192 at The Blake",
     "locality": "Taos Ski Valley",
     "source": "https://www.skitaos.com/dining?section=dinner",
-    "description": "A restaurant inside The Blake at Taos Ski Valley. Check the resort’s dining page for seasonal service.",
+    "description": "Northern Italian cooking near the lifts at Taos Ski Valley.",
     "detail": [
-      "Inside The Blake at Taos Ski Valley, 192 is a sit-down restaurant near the base of the lifts. The resort’s dining page shows small plates and charcuterie alongside more substantial food, and cocktails at the bar.",
-      "The location suits a meal at the end of a mountain day, especially if your group is staying in the village. The resort lists seasonal service for its restaurants, so check which meals 192 is serving before you go."
+      "At the base of the mountain, 192 serves Northern Italian food inside The Blake. Start with charcuterie to share, or settle in for dinner after a day on the slopes.",
+      "Check the resort’s seasonal dining schedule to see which meals the restaurant serves during your visit. The dining room is cashless, so bring a card."
     ],
     "image": {
       "src": "assets/taos-192-at-the-blake-1165e7fa21a7.webp",
@@ -2276,7 +3119,7 @@
     "description": "Spend time in mineral pools at Ojo Caliente. Check the resort’s current access and reservation policies.",
     "detail": [
       "Ojo Caliente’s mineral pools sit against a hillside in the village of Ojo Caliente. The pools vary in temperature and setting, so an afternoon can be as simple as moving between the water and a quiet place to sit.",
-      "The resort offers communal soaking and lists private options separately. Allow time for the drive from Taos and check the resort’s current hours, access and age policy before making plans."
+      "The resort welcomes walk-ins for communal day soaking. Reserve a private pool ahead of time. Allow time for the drive from Taos and check the resort’s current hours, access and age policy before making plans."
     ],
     "image": {
       "src": "assets/taos-ojo-caliente-day-soaking-acd6b1175df6.webp",
@@ -2337,6 +3180,15 @@
       "address": "132 Kit Carson Road, Taos, NM 87571",
       "phone": "+15757705733",
       "source": "https://davidanthonyfineart.com/contact/"
+    },
+    "image": {
+      "src": "assets/taos-david-anthony-fine-art-c24501f2ff07.webp",
+      "alt": "Red double doors with metal rings and decorative panels in a photograph from David Anthony Fine Art.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://davidanthonyfineart.com/"
+      },
+      "caption": "Detail from a photograph featured by David Anthony Fine Art."
     }
   },
   {
@@ -2355,6 +3207,14 @@
       "address": "1 Saint Francis Church Plaza, Ranchos de Taos, NM 87557",
       "phone": "+15757580504",
       "source": "https://chimayotrading.com/home/contact/"
+    },
+    "image": {
+      "src": "assets/taos-chimayo-trading-del-norte-4f37edd47182.webp",
+      "alt": "Framed paintings and textiles fill a room inside Chimayo Trading Del Norte.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://chimayotrading.com/press/taos-news-success-stories/"
+      }
     }
   },
   {
@@ -2362,17 +3222,26 @@
     "city": "taos",
     "category": "gallery",
     "name": "R.C. Gorman Navajo Gallery Taos",
-    "locality": "Taos town",
+    "locality": "Taos Plaza",
     "source": "https://rcgormannavajogallery.com/locations/",
-    "description": "A Ledoux Street gallery centered on the work of Diné artist R.C. Gorman.",
+    "description": "Prints and portraits by Diné artist R.C. Gorman at Hotel La Fonda on Taos Plaza.",
     "detail": [
-      "This Taos gallery is dedicated to the work of R.C. Gorman, whose portraits and figures became closely associated with the town. The collection includes prints as well as other formats through which he developed his subjects.",
-      "The gallery is on Ledoux Street, near the Harwood Museum. Contact its Taos space to ask which works are available to view or to learn about editions."
+      "The Taos gallery at Hotel La Fonda follows R.C. Gorman’s exploration of the human figure. Look at how the curve of a shoulder or the sweep of a blanket can carry a whole composition.",
+      "Find the gallery on the south side of Taos Plaza. Ask the staff to show you prints from different stages of Gorman’s career and explain the differences between editions."
     ],
     "visitContact": {
-      "address": "210 Ledoux Street, Taos, NM 87571",
+      "address": "104 South Plaza, Taos, NM 87571",
       "phone": "+15757582211",
-      "source": "https://rcgormannavajogallery.com/locations/"
+      "source": "https://rcgormannavajogallery.com/locations/",
+      "locationLabel": "Hotel La Fonda"
+    },
+    "image": {
+      "src": "assets/taos-r-c-gorman-navajo-gallery-taos-50f1cd20e3b9.webp",
+      "alt": "Covered walkway and entrance of the R.C. Gorman Navajo Gallery’s Taos location.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://rcgormannavajogallery.com/locations/"
+      }
     }
   },
   {
@@ -2381,16 +3250,24 @@
     "category": "gallery",
     "name": "Lake Object",
     "locality": "Taos town",
-    "source": "https://www.lakeobject.com/home",
-    "description": "An appointment-based Taos gallery for contemporary art and modern jewelry.",
+    "source": "https://www.lakeobject.com/",
+    "description": "Contemporary art and modern jewelry in an artist-run gallery on Bent Street.",
     "detail": [
-      "Lake Object brings contemporary art and modern jewelry together in Taos. Its selection makes room for wearable work and small objects alongside the gallery’s broader art program.",
-      "The gallery asks visitors to make an appointment. Call in advance to confirm where to go and discuss which work you would like to see."
+      "Julie Lake founded Lake Object in the Taos Historic District. She shows her stainless steel and ceramic pieces alongside work by other Taos artists, including Michelle Cooke and Zoe Zimmerman.",
+      "In the small gallery on Upper Bent Street, look at how light moves across metal, clay and photographs. Lake Object posts regular hours Thursday through Saturday and also welcomes visitors by appointment."
     ],
     "visitContact": {
       "address": "103C Bent Street, Taos, NM 87571",
       "phone": "+15752242184",
-      "source": "https://www.lakeobject.com/home"
+      "source": "https://www.lakeobject.com/"
+    },
+    "image": {
+      "src": "assets/taos-lake-object-a0b9dd4fd734.webp",
+      "alt": "Bent Street entrance to Lake Object, framed by adobe walls.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.lakeobject.com/"
+      }
     }
   },
   {
@@ -2410,6 +3287,15 @@
       "address": "207 Ledoux Street, Taos, NM 87571",
       "phone": "+15757587333",
       "source": "https://www.ingerjirby.com/"
+    },
+    "image": {
+      "src": "assets/taos-inger-jirby-gallery-0bae235e43fb.webp",
+      "alt": "Turquoise posts and a blue door at Inger Jirby Casitas beside the gallery.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://trip101.com/article/taos-long-term-rentals"
+      },
+      "caption": "The casitas next to Inger Jirby Gallery on Ledoux Street."
     }
   },
   {
@@ -2428,6 +3314,15 @@
       "address": "135 West Palace Avenue, Suite 104, Santa Fe, NM 87501",
       "phone": "+15052506450",
       "source": "https://divinewestgallery.com/pages/contact"
+    },
+    "image": {
+      "src": "assets/santa-fe-divine-west-gallery-3effdd5d4245.webp",
+      "alt": "A landscape painting above a sofa in a sunlit room styled by Divine West Gallery.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://divinewestgallery.com/"
+      },
+      "caption": "A painting from Divine West Gallery in a styled room."
     }
   },
   {
@@ -2446,6 +3341,15 @@
       "address": "129 West Palace Avenue, Santa Fe, NM 87501",
       "phone": "+15059161341",
       "source": "https://hechoamano.org/contact"
+    },
+    "image": {
+      "src": "assets/santa-fe-hecho-a-mano-32bcc5259230.webp",
+      "alt": "The entrance at 129 West Palace Avenue in a historic preservation survey.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.neh.gov/sites/default/files/inline-files/Attachment%20D.pdf#page=5"
+      },
+      "caption": "The West Palace Avenue storefront with its earlier Hecho Gallery sign."
     }
   },
   {
@@ -2464,6 +3368,14 @@
       "address": "435 South Guadalupe Street, Santa Fe, NM 87501",
       "phone": "+15059828111",
       "source": "https://zanebennettgallery.com/contact/"
+    },
+    "image": {
+      "src": "assets/santa-fe-zane-bennett-2e43dfcde9f5.webp",
+      "alt": "Long gallery room at Zane Bennett Contemporary Art.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://zanebennettgallery.com/contact/"
+      }
     }
   },
   {
@@ -2482,6 +3394,14 @@
       "address": "554 South Guadalupe Street, Santa Fe, NM 87501",
       "phone": "+15059898688",
       "source": "https://santaferailyard.org/tenant-directory/"
+    },
+    "image": {
+      "src": "assets/santa-fe-charlotte-jackson-5e9790e14249.webp",
+      "alt": "View of the Charlotte Jackson Fine Art gallery building.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.charlottejackson.com/"
+      }
     }
   },
   {
@@ -2500,6 +3420,14 @@
       "address": "1601 Paseo de Peralta, Santa Fe, NM 87501",
       "phone": "+15059841387",
       "source": "https://taimodern.com/about/"
+    },
+    "image": {
+      "src": "assets/santa-fe-tai-modern-ddd2ce3aafa5.webp",
+      "alt": "TAI Modern’s signed entrance at 1601 Paseo de Peralta.",
+      "storage": "neon",
+      "credit": {
+        "source": "https://taimodern.com/about/"
+      }
     }
   },
   {

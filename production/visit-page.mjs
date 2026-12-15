@@ -15,7 +15,7 @@ const practices = ['Landscape painting','Textiles','Ceramics','Painting','Printm
 export function renderVisit({ places, artists, editorial, path, query, demo, standalone, script, urls, media, esc }) {
   const venues = places.map(place => ({
     id:urls.place(place), kind:labels[place.category], type:'place', title:place.name,
-    city:place.city, area:place.locality, description:place.description, address:place.visitContact?.address,
+    city:place.city, area:place.locality, description:place.description, address:place.visitContact?.exhibitionsOnly ? undefined : place.visitContact?.address,
     image:place.image && (!standalone || place.image.storage!=='neon') ? '/'+place.image.src : null, alt:place.image?.alt, link:urls.place(place),
     planId: plannerStops[place.id],
   }));

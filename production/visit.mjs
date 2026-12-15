@@ -130,7 +130,7 @@ function details(item) {
   const actions=el('div',null,'visit-actions');
   if (item.link) actions.append(link(item.type==='work'?'View artwork':'View details',item.link,'text-link'));
   if (item.website?.startsWith('https://')) actions.append(link('Artist website',item.website,'text-link'));
-  if (item.type==='place'||item.type==='event') {
+  if ((item.type==='place' && item.address) || item.type==='event') {
     const map='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.address || (item.area || item.title)+', '+(item.city==='taos'?'Taos':'Santa Fe')+', NM');
     actions.append(link('Directions',map,'text-link'));
   }

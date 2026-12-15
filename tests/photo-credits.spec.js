@@ -6,7 +6,6 @@ const places = JSON.parse(await readFile(new URL('../production/content/places.j
 const catalog = createCatalog(places, { css: '/layout.css', script: '/interactions.mjs' });
 
 test('photo credits link every venue image to its listing and source', async ({ page }) => {
-  const photos = places.filter(place => place.image);
   const result = catalog.render('/photo-credits');
   expect(result.status).toBe(200);
   await page.route('https://catalog.test/**', route => {
@@ -24,8 +23,8 @@ test('photo credits link every venue image to its listing and source', async ({ 
     license: row.querySelector('.credit-license')?.getAttribute('href'),
     text: row.textContent,
   })));
-  expect(entries).toHaveLength(photos.length);
-  for (const { city, id, image: { credit, src } } of photos) {
+  expect(entries).toHaveLength(places.length);
+  for (const { city, id, image: { credit, src } } of places) {
     const row = entries.find(({ listing }) => listing.startsWith('/' + city + '/') && listing.endsWith('/' + id));
     expect(row.source).toBe(credit.source);
     expect(row.license).toBe(credit.licenseUrl);
@@ -39,7 +38,7 @@ test('photo credits link every venue image to its listing and source', async ({ 
   await expect(page.locator('#filter-empty')).toBeVisible();
   await expect(page.locator('.credit-city:visible')).toHaveCount(0);
   await filter.clear();
-  await expect(page.locator('.credit-listing:visible')).toHaveCount(photos.length);
+  await expect(page.locator('.credit-listing:visible')).toHaveCount(places.length);
 });
 
 test('approved portrait, event and weekly credits appear as plain text', () => {
