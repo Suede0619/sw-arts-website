@@ -26,3 +26,11 @@ export const visitMarkets={
     landmarks:[['sf-plaza','Santa Fe Plaza'],['sf-okeeffe','Georgia O’Keeffe Museum'],['sf-site','SITE SANTA FE']],
     origin:[35.6874,-105.9385]},
 };
+
+export function visitTitle(tab, city) {
+  const label = visitMarkets[city].name;
+  return {
+    now: 'Discover ' + label, art: 'Art & Artists in ' + label,
+    plan: 'Your ' + label + ' Itinerary', collection: 'My Collection',
+  }[tab];
+}

@@ -14,6 +14,12 @@ const nextDates=date=>new Date(new Date(date+'T12:00:00Z').valueOf()+86400000).t
 const nicePrice=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);
 
 export function createEditorialPages({esc,image,link,lead}) {
+  function editorialImage(row, detail = false) {
+    if (!row.image) return '';
+    const photo = image(row.image, row.imageAlt, { eager: detail });
+    const caption = row.imageCredit ? `<figcaption>${esc(row.imageCredit)}</figcaption>` : '';
+    return `<figure class="${detail ? 'place-detail-art' : 'weekly-image'}">${photo}${caption}</figure>`;
+  }
   const card=row=>`<article class="calendar-row">${row.image ? `<a class="calendar-image" href="${href(row)}" tabindex="-1" aria-hidden="true">${image(row.image,'')}</a>` : ''}
     <div><p class="calendar-date">${esc(dateLabel(row))}</p><h3><a href="${href(row)}">${esc(row.title)}</a></h3><p>${esc(row.venue)}</p>
     <p>${esc(row.summary)}</p></div></article>`;
@@ -22,7 +28,7 @@ export function createEditorialPages({esc,image,link,lead}) {
     const rows=editorial?.week?.filter(row=>row.city===city)||[];
     const pick=rows.find(row=>row.kind==='exhibition'&&row.image)||rows.find(row=>row.image);
     if (!pick) return '';
-    return `<section class="section full-section inset calendar-feature"><div class="section-heading"><h2>What’s on in ${cityNames[city]}</h2>
+    return `<section class="section full-section inset calendar-feature"><div class="section-heading"><h2>What’s On in ${cityNames[city]}</h2>
       ${link('/'+city+'/whats-on','See what’s on')}</div>${card(pick)}</section>`;
   }
   function calendar(city,editorial,query) {
@@ -37,21 +43,21 @@ export function createEditorialPages({esc,image,link,lead}) {
     const view=rows.filter(row=>!day || row.startDate<=day&&row.endDate>=day);
     const timed=view.filter(row=>row.kind!=='exhibition').sort((a,b)=>(a.startDate+a.startTime).localeCompare(b.startDate+b.startTime));
     const shows=view.filter(row=>row.kind==='exhibition');
-    return wrap(`${lead(city,'What’s on in '+cityNames[city],dates)}
+    return wrap(`${lead(city,'What’s On in '+cityNames[city],dates)}
       <nav class="tabs" aria-label="Calendar city"><a href="/taos/whats-on" ${city==='taos'?'aria-current="page" class="active"':''}>Taos</a>
       <a href="/santa-fe/whats-on" ${city==='santa-fe'?'aria-current="page" class="active"':''}>Santa Fe</a></nav>
       <div class="editorial-actions"><form method="get" action="${home}" class="calendar-filter"><label for="calendar-day">Date</label>
       <select name="day" id="calendar-day"><option value="">Next 7 days</option>${dayOptions.map(value=>
         `<option value="${value}" ${value===day?'selected':''}>${dateText(value)}</option>`).join('')}</select><button class="button secondary">Show</button></form>
-      ${link('/submit-event','Submit an event')}${link('/weekly','Weekly roundup')}</div>
+      ${link('/submit-event','Submit an Event')}${link('/weekly','Weekly roundup')}</div>
       <div class="calendar-list"><h2>Openings &amp; events</h2>${timed.length?timed.map(card).join(''):room+'No openings or events on these dates.</div>'}
       <h2>Exhibitions on view</h2>${shows.length?shows.map(card).join(''):room+'No exhibitions on these dates.</div>'}</div>`);
   }
   function detail(city,row,editorial) {
     const related=row.relatedId ? editorial.all?.find(item=>item.id===row.relatedId) : null;
     const openings=editorial.week?.filter(item=>item.relatedId===row.id)||[];
-    return wrap(`${lead(city,row.title,'','/'+city+'/whats-on','What’s on')}
-      <div class="place-detail-hero">${row.image ? `<div class="place-detail-art">${image(row.image,row.imageAlt,{eager:true})}</div>`:''}
+    return wrap(`${lead(city,row.title,'','/'+city+'/whats-on','What’s On')}
+      <div class="place-detail-hero">${editorialImage(row, true)}
       <div class="place-detail-copy"><span class="eyebrow">${kinds[row.kind]} · ${esc(row.venue)}</span>
       <p class="calendar-date">${esc(dateLabel(row))}</p>
       ${states[row.scheduleStatus] || row.ended ? `<p class="editorial-status">${esc(states[row.scheduleStatus] || 'Ended')}</p>` : ''}
@@ -68,10 +74,10 @@ export function createEditorialPages({esc,image,link,lead}) {
       ${Object.entries(cityNames).map(([city,name])=>{
         const rows=issue.events.filter(row=>row.city===city);
         return rows.length ? '<h2>'+name+'</h2>'+rows.map(card).join('') : '';
-      }).join('')}${issue.artist ? `<h2>Artist story</h2><div class="weekly-story">${issue.artist.image ? image(issue.artist.image,issue.artist.imageAlt) : ''}
+      }).join('')}${issue.artist ? `<h2>Artist story</h2><div class="weekly-story">${editorialImage(issue.artist)}
       <h3>${esc(issue.artist.title)}</h3><p>${esc(issue.artist.summary)}</p>${link('/'+issue.artist.city+'/artists/'+issue.artist.slug,'Meet the artist')}</div>` : ''}
       ${issue.sponsor ? `<aside class="weekly-sponsor"><p class="eyebrow">PAID SPONSORSHIP</p><h3>${esc(issue.sponsor.title)}</h3>
-      ${issue.sponsor.image ? image(issue.sponsor.image,issue.sponsor.imageAlt) : ''}<p>${esc(issue.sponsor.summary)}</p>${link(issue.sponsor.destination,'Visit the sponsor')}</aside>` : ''}</article>` :
+      ${editorialImage(issue.sponsor)}<p>${esc(issue.sponsor.summary)}</p>${link(issue.sponsor.destination,'Visit the sponsor')}</aside>` : ''}</article>` :
       editorial.issueList?.length ? `<ul class="weekly-article">${editorial.issueList.map(row=>`<li>${link('/weekly/'+row.issue_date,'Week of '+dateText(row.issue_date))}</li>`).join('')}</ul>` :
       '<p>The first roundup will appear here when it’s published.</p>';
     return wrap(`${lead('taos','ArtSouthwest Weekly','Exhibitions, openings and artists in Taos and Santa Fe.')}${body}
@@ -93,7 +99,7 @@ export function createEditorialPages({esc,image,link,lead}) {
       ${field('Link for readers','destination','type="url" required maxlength="480"')}`;
     const intro=sponsor ? 'One sponsor per issue. The price is '+nicePrice(editorial.sponsorPrice)+' after creative approval.' :
       'Share a public art event in Taos or Santa Fe. Anyone can submit. A curator checks the details before the listing appears.';
-    return wrap(`${lead('taos',sponsor?'Advertise in ArtSouthwest Weekly':'Submit an event',intro)}
+    return wrap(`${lead('taos',sponsor?'Advertise in ArtSouthwest Weekly':'Submit an Event',intro)}
       <form class="editorial-form" data-editorial-form="${category}" method="post" action="/api/editorial/submissions/${category}" enctype="multipart/form-data">
         <div class="editorial-fields">${field(sponsor?'Headline':'Title','title','required maxlength="'+(sponsor?85:130)+'"')}
         ${field('Contact email','contact','type="email" required maxlength="254" autocomplete="email"')}${sponsor?sponsorFields:field('Organizer','organizer','required maxlength="140"')+calendarFields}</div>
@@ -110,7 +116,7 @@ export function createEditorialPages({esc,image,link,lead}) {
       </form>`);
   }
   function sponsorshipStatus() {
-    return wrap(`${lead('taos','Sponsorship status','Keep this private link to return to your submission.')}
+    return wrap(`${lead('taos','Sponsorship Status','Keep this private link to return to your submission.')}
       <div class="editorial-form" data-sponsor-status><p role="status">Checking your submission.</p></div>`);
   }
   function signupSection(editorial) {

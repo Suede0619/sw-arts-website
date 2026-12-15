@@ -1,12 +1,26 @@
+import { renderPhotoCredits } from './photo-credits.mjs';
+import { renderAbout } from './about.mjs';
 import { renderVisit } from './visit-page.mjs';
-import { visitHref } from './visit-routing.mjs';
+import { visitHref, visitTitle, visitTab, visitCity } from './visit-routing.mjs';
 import { createEditorialPages } from './editorial.mjs';
 
 const cities = { taos: 'Taos', 'santa-fe': 'Santa Fe' };
-const categories = { gallery: 'Galleries', experience: 'Experiences', food: 'Eat', lodging: 'Stay' };
+const sections = {
+  art: 'Art & Artists', galleries: 'Galleries', experiences: 'Experiences',
+  'whats-on': 'What’s On', food: 'Dining', lodging: 'Lodging',
+};
+const routes = new Map([['galleries', 'gallery'], ['experiences', 'experience'], ['food', 'food'], ['lodging', 'lodging']]);
+const placeSections = Object.fromEntries([...routes].map(([view, category]) => [category, view]));
+const cityTitle = (view, city) => (view === 'artists' ? 'Artists' : sections[view]) + ' in ' + cities[city];
+const itineraryLabel = 'Create an Itinerary';
 const cityPattern = /^(taos|santa-fe)$/;
 const bookmark = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>';
-const mark = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 33h36M10 26a14 14 0 0128 0"/><circle cx="24" cy="23" r="3"/></svg>';
+export const mark = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" color="#8a4432" stroke="currentColor" class="sun-mark" viewBox="0 0 48 40" aria-hidden="true" stroke-linecap="round" stroke-width="2.8">
+  <path d="M3 29h42M12 35h24M10 29a14 14 0 0 1 28 0"/>
+  <path d="M17 29a7 7 0 0 1 14 0" fill="currentColor" stroke="none"/>
+  <path d="M24 3v6M12 6.5l2.8 5M4 16l4.3 2.5M36 6.5l-2.8 5M44 16l-4.3 2.5"/>
+</svg>`;
+const routeIcon = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6H18a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h10.5"/></svg>';
 const idPattern = /^[a-z0-9][a-z0-9-]*$/i;
 const galleryDayFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver',
   year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -51,7 +65,7 @@ function save(href, title, label, inline = false) {
 }
 
 function placeHref(place) {
-  return `/${place.city}/${place.category === 'food' || place.category === 'lodging' ? place.category : categories[place.category].toLowerCase()}/${place.id}`;
+  return `/${place.city}/${placeSections[place.category]}/${place.id}`;
 }
 
 function artistHref(artist) {
@@ -133,7 +147,7 @@ function galleryRow(place) {
 function askBand(city, mobileVisit) {
   const description=city==='taos'?'Build a Taos itinerary around galleries, museums and a meal.' :
     mobileVisit?'Build a Santa Fe itinerary around museums and local landmarks.':'Browse Santa Fe or plan a day trip to Taos.';
-  return `<div class="ask-band"><div><h3>Make a day of it</h3><p>${description}</p></div>${link(mobileVisit?visitHref('plan',city):'/plan', 'Plan a visit', 'button')}</div>`;
+  return `<div class="ask-band"><div><h3>Make a day of it</h3><p>${description}</p></div>${link(mobileVisit?visitHref('plan',city):'/plan', itineraryLabel, 'button')}</div>`;
 }
 
 function empty(title, description, href, label) {
@@ -141,8 +155,15 @@ function empty(title, description, href, label) {
 }
 
 function studioStudies() {
-  const studies = [['landscape', 'High desert light'], ['abstract', 'Color and surface'], ['ceramic', 'The hand and the vessel'], ['sage', 'Quiet horizons']];
-  return `<div class="art-grid home-art-grid">${studies.map(([file, title]) => `<article class="art-card"><div class="art-image">${image('/assets/' + file + '-study-card.webp', title, { width: 420, height: 470 })}</div><div class="art-meta"><h3>${esc(title)}</h3></div></article>`).join('')}</div>`;
+  const studies = [
+    ['landscape', 'Landscape', 'Late light on the high desert', 'Golden grasses and red hills below a blue mountain ridge'],
+    ['abstract', 'Abstraction', 'The edge where two colors meet', 'Terracotta, cream and ultramarine fields of color'],
+    ['ceramic', 'Ceramics', 'Light on burnished clay', 'A rounded dark vessel with a narrow opening'],
+    ['sage', 'Color Field', 'A horizon in shades of sage', 'Bands of sage and deep green with small touches of rose'],
+  ];
+  return `<div class="art-grid home-art-grid studies">${studies.map(([file, title, caption, alt]) => `<article class="art-card">
+    <div class="art-image">${image('/assets/' + file + '-study-card.webp', alt, { width: 420, height: 470 })}</div>
+    <div class="art-meta"><h3>${title}</h3><p>${caption}</p></div></article>`).join('')}</div>`;
 }
 
 const editorialPages = createEditorialPages({ esc,image,link,lead });
@@ -154,24 +175,34 @@ function editorialHome(city, places, artists, editorial, mobileVisit) {
   const choices = experiences.map(id => places.find(place => place.id === id)).filter(Boolean);
   const visitPlaceId = city === 'taos' ? 'couse-sharp-historic-site' : 'nm-museum-art';
   const visitPlace = places.find(place => place.id === visitPlaceId && place.image) || choices.find(place => place.image);
-  const canPlan=mobileVisit || city==='taos';
-  return `<section class="hero full-section"><div class="hero-copy"><span class="eyebrow">ART AND VISIT PLANNING, NEW MEXICO</span><h1>Art and artists<br>in <em>${label}.</em></h1>
-    <p>Discover artists, galleries and museums. Plan a visit around the work you want to see.</p>
-    <div class="hero-actions">${mobileVisit ? link(visitHref('now',city), 'Swipe to explore', 'button') + link('/' + city + '/art', 'Browse the catalog') :
-      link('/' + city + '/art', 'Discover the collection', 'button') + link('/' + city + '/experiences', 'Explore ' + label)}</div>
-    <div class="hero-bottom">${label.toUpperCase()}, NEW MEXICO</div></div><div class="hero-image">${image('/assets/gallery-hero.webp', 'Illustration of a sunlit adobe gallery', { width: 1536, height: 1024, eager: true })}
+  const other = city === 'taos' ? 'santa-fe' : 'taos';
+  const intro = city === 'taos'
+    ? 'Walk from the galleries of Taos Plaza to the museums of Ledoux Street. Choose a few stops and a place to linger over lunch.'
+    : 'Follow the galleries along Canyon Road or spend an afternoon with contemporary art in the Railyard. Find a table nearby for dinner.';
+  const plan = mobileVisit ? visitHref('plan', city) : '/plan';
+  return `<section class="hero full-section"><div class="hero-copy"><span class="eyebrow">Northern New Mexico</span><h1>Art &amp; Artists <br>in <em>${label}</em></h1>
+    <p>${intro}</p>
+    <div class="hero-actions">${link(plan, itineraryLabel, 'button')}
+      ${mobileVisit ? link(visitHref('now', city), 'Discover ' + label) : link('/' + city + '/galleries', 'Browse Galleries')}</div>
+    </div><div class="hero-image">${image('/assets/gallery-hero.webp', 'Illustration of a sunlit adobe gallery', { width: 1536, height: 1024, eager: true })}
     <div class="image-caption"><strong>Gallery illustration</strong></div></div></section>
-    <section class="full-section inset intro-strip"><p>A guide to art<br>and places to visit</p><div><span class="strip-mark" aria-hidden="true">◌</span><span><strong>${label}</strong>Explore the local catalog.</span></div><div><span class="strip-mark" aria-hidden="true">◌</span><span><strong>${city === 'taos' ? 'Santa Fe' : 'Taos'}</strong>${link(city === 'taos' ? '/santa-fe' : '/taos', 'Explore the other city')}</span></div></section>
-    <section class="section full-section inset">${sectionHeading(selected.length ? 'AVAILABLE WORK' : 'ARTSOUTHWEST ILLUSTRATIONS', selected.length ? 'Selected works' : 'Studies of the Southwest', '/' + city + '/art', 'Explore the catalog')}
-    ${selected.length ? `<div class="art-grid home-art-grid">${selected.map(artCard).join('')}</div>` : studioStudies()}${askBand(city,mobileVisit)}</section>
-    <section class="mission-block full-section full-bleed"><div><span class="eyebrow">OUR PURPOSE</span><h2>Helping artists sell<br>their work.</h2></div><div class="mission-copy"><p>ArtSouthwest introduces collectors to artists in Taos and Santa Fe. Get to know the work, find places to see art in person, and contact the artist or gallery when a piece catches your eye.</p>${link('/about', 'Get to know our purpose')}</div></section>
-    <section class="section full-section inset">${sectionHeading('EXPERIENCES', 'Experiences around ' + label, '/' + city + '/experiences', 'Explore experiences')}
+    <section class="section full-section inset home-collection">
+    ${selected.length ? sectionHeading('Available Art', 'Selected works in ' + label, '/' + city + '/art', 'All Art & Artists') :
+      sectionHeading('Art Categories', 'The Southwest in color, clay and light', '/' + city + '/galleries', 'Galleries in ' + label)}
+    ${selected.length ? `<div class="art-grid home-art-grid">${selected.map(artCard).join('')}</div>` :
+      `<p class="study-note">Four ArtSouthwest illustrations trace the shapes and colors of the region across different forms of art.</p>${studioStudies()}`}</section>
+    <section class="mission-block full-section full-bleed"><div><span class="eyebrow">Our Purpose</span><h2>What a single sale can make possible</h2></div>
+      <div class="mission-copy"><p>For a printmaker, a sale might cover the paper for a new edition. For a potter, it might pay for the next firing. We bring visitors and collectors closer to the artists of Taos and Santa Fe so more artists can earn a living in the communities they call home.</p>${link('/about', 'Why we built ArtSouthwest')}</div></section>
+    <section class="section full-section inset">${sectionHeading('Local Guide', 'Experiences in ' + label, '/' + city + '/experiences', 'All Experiences')}
     <div class="experience-grid">${choices.map(experienceCard).join('')}</div></section>
     ${editorialPages.cityFeature(city,editorial)}
     ${editorialPages.signupSection(editorial)}
-    <section class="journal full-section full-bleed">${visitPlace ? placeVisual(visitPlace, 'journal-image') : ''}<div class="journal-copy"><span class="eyebrow">VISIT PLANNING</span><h2>Your ${label} visit</h2><p>Save galleries, museums and places to eat and stay. Check hours and access before you go.</p>${canPlan?link(visitHref('plan',city),'Start your '+label+' plan'):link('/santa-fe/food','Find a table in Santa Fe')}</div></section>
-    <section class="section full-section inset">${sectionHeading('ARTISTS', 'Artists in ' + label, '/' + city + '/artists', 'Artist profiles')}
-    ${artists.length ? `<div class="artist-grid">${artists.slice(0, 3).map(artistCard).join('')}</div>` : `<p class="muted">New artist profiles appear here after editorial review.</p>`}</section>`;
+    <section class="journal full-section full-bleed">${visitPlace ? placeVisual(visitPlace, 'journal-image') : ''}<div class="journal-copy"><span class="eyebrow">Visit Planning</span><h2>A day in ${label}</h2><p>Save the places you want to visit. Choose your starting point and see how much fits into an afternoon.</p>${link(plan, itineraryLabel)}</div></section>
+    ${artists.length ? `<section class="section full-section inset">${sectionHeading('Artist Profiles', 'Artists in ' + label, '/' + city + '/artists', 'All Artists')}
+    <div class="artist-grid">${artists.slice(0, 3).map(artistCard).join('')}</div></section>` : ''}
+    <aside class="next-city full-section inset"><div><span class="eyebrow">Another day in New Mexico</span>
+      <h2>${other === 'santa-fe' ? 'From the Plaza to the Railyard' : 'On foot through historic Taos'}</h2></div>
+      ${link('/' + other, 'Explore ' + cities[other])}</aside>`;
 }
 
 function filter(label) {
@@ -182,7 +213,7 @@ function artPage(city, view, artists, mobileVisit) {
   const isArtists = view === 'artists';
   const works = artists.flatMap(artist => artist.availableWorks);
   const cards = isArtists ? artists.map(artistCard) : works.map(artCard);
-  return `<section class="full-section inset bottom-space">${lead(city, isArtists ? 'Artists in ' + cities[city] : 'Art and artists', 'Explore the collection and meet the artists behind the work.')}
+  return `<section class="full-section inset bottom-space">${lead(city, cityTitle(view, city), 'Explore the collection and meet the artists behind the work.')}
     <nav class="tabs" aria-label="Art catalog"><a href="/${city}/art" ${isArtists ? '' : 'class="active" aria-current="page"'}>Works</a><a href="/${city}/artists" ${isArtists ? 'class="active" aria-current="page"' : ''}>Artists</a></nav>
     ${cards.length ? filter(isArtists ? 'Find an artist' : 'Find a work or medium') + `<div class="${isArtists ? 'artist-grid' : 'art-grid'}">${cards.join('')}</div>` : empty(isArtists ? 'Artist profiles are coming' : 'The collection is taking shape', 'Look for new work as artists join the catalog.', '/' + city + '/galleries', 'Browse galleries')}${askBand(city,mobileVisit)}</section>`;
 }
@@ -198,14 +229,14 @@ function listingPage(city, category, places, now, mobileVisit) {
   const label = cities[city];
   if (category === 'gallery') {
     const featured = dailyGallery(places, now);
-    return `<section class="full-section inset bottom-space">${lead(city, label + ' galleries', 'Find galleries by neighborhood and explore their programs.')}
+    return `<section class="full-section inset bottom-space">${lead(city, cityTitle('galleries', city), 'Find galleries by neighborhood and explore their programs.')}
     ${featured ? `<div class="gallery-spotlight">${placeVisual(featured, 'image-block', { eager: true })}<div class="spotlight-copy"><span class="eyebrow">${esc(featured.locality)}</span><h2>${esc(featured.name)}</h2><p>${esc(featured.description)}</p>${link(placeHref(featured), 'Explore the gallery')}</div></div>` : ''}
     ${filter('Find a gallery')}${places.map(galleryRow).join('')}${askBand(city,mobileVisit)}</section>`;
   }
-  if (category === 'experience') return `<section class="full-section inset bottom-space">${lead(city, label + ' experiences', 'Museums, studio visits and places to spend time outdoors.')}${filter('Find an experience or neighborhood')}<div class="experience-grid">${places.map(experienceCard).join('')}</div>${askBand(city,mobileVisit)}</section>`;
+  if (category === 'experience') return `<section class="full-section inset bottom-space">${lead(city, cityTitle('experiences', city), 'Museums, studio visits and places to spend time outdoors.')}${filter('Find an experience or neighborhood')}<div class="experience-grid">${places.map(experienceCard).join('')}</div>${askBand(city,mobileVisit)}</section>`;
   const staying = category === 'lodging';
-  return `<section class="full-section inset bottom-space">${lead(city, staying ? 'Places to stay' : 'Places to eat', (staying ? 'Distinctive stays' : 'Restaurants and cafés') + ' in and around ' + label + '.')}
-    <nav class="tabs" aria-label="Eat and stay"><a href="/${city}/food" ${staying ? '' : 'class="active" aria-current="page"'}>Eat</a><a href="/${city}/lodging" ${staying ? 'class="active" aria-current="page"' : ''}>Stay</a></nav>
+  return `<section class="full-section inset bottom-space">${lead(city, cityTitle(placeSections[category], city), (staying ? 'Distinctive stays' : 'Restaurants and cafés') + ' in and around ' + label + '.')}
+    <nav class="tabs" aria-label="Dining and lodging"><a href="/${city}/food" ${staying ? '' : 'class="active" aria-current="page"'}>Dining</a><a href="/${city}/lodging" ${staying ? 'class="active" aria-current="page"' : ''}>Lodging</a></nav>
     ${filter(staying ? 'Find a stay or neighborhood' : 'Find a restaurant or neighborhood')}<div class="hospitality-grid">${places.map(hospitalityCard).join('')}</div>${askBand(city,mobileVisit)}</section>`;
 }
 
@@ -217,7 +248,7 @@ function detailPlace(place) {
   const visitDetails = contact ? `<p class="visit-contact">${esc(contact.address)}${contact.locationLabel ? ' (' + esc(contact.locationLabel) + ')' : ''}<br>
     ${contact.phone ? link('tel:' + contact.phone, contact.phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3'), 'visit-contact-link') :
       link('mailto:' + contact.email, contact.email, 'visit-contact-link')}${contact.phoneLabel ? ' (' + esc(contact.phoneLabel) + ')' : ''}</p>` : '';
-  return `<section class="full-section inset bottom-space">${lead(place.city, place.name, '', href.slice(0, href.lastIndexOf('/')), categories[place.category])}
+  return `<section class="full-section inset bottom-space">${lead(place.city, place.name, '', href.slice(0, href.lastIndexOf('/')), sections[placeSections[place.category]])}
     <div class="place-detail-hero">${visual}<div class="place-detail-copy"><span class="eyebrow">${esc(place.locality)}</span>${copy}${visitDetails}
     <div class="listing-actions">${place.publicPhone && !contact ? link('tel:' + place.publicPhone, 'Call ' + place.name, 'button') :
       link(place.source, place.sourceLabel || 'Visit the official site', 'button', { newTab: place.category !== 'gallery' })}${save(href, place.name, place.locality, true)}</div></div></div></section>`;
@@ -227,7 +258,9 @@ function detailArtist(artist) {
   const city = artist.market;
   const contact = external(artist.contactLink) || external(artist.website);
   return `<section class="full-section inset bottom-space">${lead(city, artist.name, artist.city, '/' + city + '/artists', 'Artists')}
-    <div class="journal artist-story">${media(artist.portrait) ? `<div class="journal-image">${image(media(artist.portrait), artist.portrait.alt || artist.name, { width: 900, height: 650 })}</div>` : ''}
+    <div class="journal artist-story">${media(artist.portrait) ? `<figure class="artist-portrait-detail">
+      <div class="journal-image">${image(media(artist.portrait), artist.portrait.alt || artist.name, { width: 900, height: 650 })}</div>
+      ${artist.portrait.credit ? `<figcaption>${esc(artist.portrait.credit)}</figcaption>` : ''}</figure>` : ''}
     <div class="journal-copy"><h2>About the artist</h2><p>${esc(artist.bio)}</p>${contact ? link(contact, 'Contact the artist') : ''}</div></div>
     <div class="section">${sectionHeading('', 'Available work')}${artist.availableWorks.length ? `<div class="art-grid">${artist.availableWorks.map(artCard).join('')}</div>` : '<p class="muted">Check back for available work.</p>'}</div></section>`;
 }
@@ -283,40 +316,44 @@ function planner() {
     ${link('/santa-fe', 'Browse Santa Fe', 'text-link')}</aside></div></section>`;
 }
 
-function headLinks(city, editorial) {
-  return `<a href="/${city}/art">Art &amp; artists</a><a href="/${city}/galleries">Galleries</a><a href="/${city}/experiences">Experiences</a>${editorial?`<a href="/${city}/whats-on">What’s on</a>`:''}<a href="/${city}/food">Eat &amp; stay</a>`;
+function headLinks(city, editorial, current) {
+  return Object.entries(sections)
+    .filter(([view]) => view !== 'whats-on' || editorial)
+    .map(([view, label]) => `<a href="/${city}/${view}"${view === current ? ' aria-current="location" class="active"' : ''}>${esc(label)}</a>`)
+    .join('');
 }
 
 function photoCredits(places) {
-  const entries = places.filter(place => place.image?.credit).map(place => {
-    const { author, title, source, license, licenseUrl } = place.image.credit;
-    return `<dt>${link(placeHref(place), place.name, 'credit-listing')}</dt>
-      <dd>${link(source, title || 'Source photograph', 'credit-source', { newTab: true })} by ${esc(author)} · ${link(licenseUrl, license, 'credit-license', { newTab: true })}</dd>`;
-  });
-  return `<section class="full-section inset bottom-space"><article class="prose">
-    <h1>Photo credits</h1><p>These images may be resized or cropped for display.</p>
-    <dl class="photo-credits-list">${entries.join('')}</dl></article></section>`;
+  return renderPhotoCredits(places, { cities, esc, filter, link, placeHref });
 }
 
-function shell({ city, title, content, css, script, hero, artistOrigin, editorial, mobileVisit }) {
+function shell({ city, view, title, content, css, script, icon, hero, artistOrigin, editorial, mobileVisit }) {
+  const current = view === 'artists' ? 'art' : view;
+  const nav = headLinks(city, editorial, current);
+  const suffix = view === 'artists' || Object.hasOwn(sections, view) ? '/' + view : '';
+  const plan = mobileVisit ? visitHref('plan', city) : '/plan';
+  const saved = mobileVisit ? visitHref('collection', city) + '#saved' : '/saved';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="description" content="A guide to artists, art and places to visit in Taos and Santa Fe."><meta name="theme-color" content="#f6f2eb">
-    <title>${esc(title)} | ArtSouthwest</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="${css}">
+    <meta name="description" content="A curated guide to the art, galleries and places worth a visit in Taos and Santa Fe."><meta name="theme-color" content="#f6f2eb">
+    <title>${esc(title)} | ArtSouthwest</title><link rel="icon" href="${icon}" type="image/svg+xml"><link rel="stylesheet" href="${css}">
     ${hero ? '<link rel="preload" as="image" href="/assets/gallery-hero.webp">' : ''}</head><body><div class="site-frame">
     <a class="skip-link" href="#main">Skip to content</a><header class="site-header full-section">
     <a class="wordmark" href="/" aria-label="ArtSouthwest home">${mark}<span>ArtSouthwest</span></a>
-    <nav class="desktop-nav" aria-label="Main navigation">${headLinks(city, editorial)}</nav><div class="header-actions">
-    <details class="region-menu"><summary class="region-button">${cities[city]}</summary><nav aria-label="Choose a city"><a href="/taos">Taos</a><a href="/santa-fe">Santa Fe</a></nav></details>
-    <a class="plan-link" href="/saved" aria-label="Open your saved plan">${bookmark}<span class="plan-label">Your plan</span><span id="plan-count">0</span></a>
-    <details class="mobile-menu"><summary class="menu-button" aria-label="Open navigation">☰</summary><nav aria-label="Mobile navigation">${mobileVisit?link(visitHref('now',city),'Swipe to explore'):''}${headLinks(city, editorial)}${link(mobileVisit?visitHref('plan',city):'/plan','Plan a visit')}</nav></details></div></header>
+    <nav class="desktop-nav" aria-label="Main navigation">${nav}</nav><div class="header-actions">
+    <details class="region-menu" name="navigation"><summary class="region-button"><span>Explore</span> ${cities[city]}</summary>
+      <nav aria-label="Choose a city">${Object.entries(cities).map(([key, label]) => `<a href="/${key}${suffix}"${city === key ? ' aria-current="true"' : ''}>${label}</a>`).join('')}</nav></details>
+    <a class="plan-link" href="${saved}" aria-label="Your Plan" aria-describedby="plan-count">${bookmark}<span class="plan-label">Your Plan</span><span id="plan-count">0</span></a>
+    <details class="mobile-menu" name="navigation"><summary class="menu-button" aria-label="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
+      <nav aria-label="Mobile navigation">${nav}${mobileVisit ? link(visitHref('now',city),'Discover ' + cities[city], 'discover-link') : ''}${link(plan, itineraryLabel, 'planner-link')}</nav></details></div></header>
     <main id="main" tabindex="-1">${content}</main>
-    <footer class="site-footer full-section"><div class="footer-top"><a href="/" class="footer-brand">ArtSouthwest</a><p>Art, artists and places to visit<br>in Taos and Santa Fe.</p><div><a href="/about">Our purpose</a><a href="${esc(artistOrigin)}/?campaign=taos-artists">Artist submissions</a><a href="/photo-credits">Photo credits</a></div></div></footer>
-    <a class="concierge-launch" href="${esc(mobileVisit?visitHref('now',city):'/plan')}"><span class="assistant-symbol" aria-hidden="true">✳</span> ${mobileVisit?'Swipe to explore':'Plan a visit'}</a><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
+    <footer class="site-footer full-section"><div class="footer-top"><a href="/" class="footer-brand">ArtSouthwest</a>
+      <p>A curated guide to the best art, dining and places to stay in Taos and Santa Fe.</p>
+      <div><a href="/about">Our Purpose</a>${link(artistOrigin + '/?campaign=taos-artists', 'Artist Submissions', 'artist-submissions', { newTab: true })}<a href="/photo-credits">Photo Credits</a></div></div></footer>
+    <a class="concierge-launch" href="${plan}"${hero ? ' hidden' : ''}>${routeIcon}${itineraryLabel}</a><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
     <script type="module" src="${script}"></script></body></html>`;
 }
 
 export function createCatalog(places, assets) {
-  const routes = new Map([['galleries', 'gallery'], ['experiences', 'experience'], ['food', 'food'], ['lodging', 'lodging']]);
   const placeLookup = new Map(places.map(place => [placeHref(place), place]));
   const usesPublications = path => /^\/(?:$|discover$|plan$|saved$|(?:taos|santa-fe)(?:\/?$|\/(?:art|artists)(?:\/|$)))/.test(path);
   return {
@@ -330,21 +367,22 @@ export function createCatalog(places, assets) {
       let content, title = cities[city], hero = false;
       if (!rawCity || (cityPattern.test(rawCity) && !view)) {
         hero = true;
+        title = cityTitle('art', city);
         content = editorialHome(city, cityPlaces, artists, editorial,mobileVisit);
       } else if (editorial && cityPattern.test(rawCity) && view === 'whats-on' && parts.length <= 3) {
         const row=editorial.all?.find(item=>item.city===city && item.id===slug);
-        if (!slug) { title='What’s on in '+title; content=editorialPages.calendar(city,editorial,query); }
+        if (!slug) { title=cityTitle(view,city); content=editorialPages.calendar(city,editorial,query); }
         else if (row) { title=row.title; content=editorialPages.detail(city,row,editorial); }
       } else if (editorial && (path==='/weekly' || rawCity==='weekly' && editorial.issue)) {
         title='ArtSouthwest Weekly'; content=editorialPages.weekly(editorial,Boolean(view));
       } else if (editorial && (path==='/submit-event' || path==='/advertise')) {
-        title=path==='/submit-event'?'Submit an event':'Advertise';
+        title=path==='/submit-event'?'Submit an Event':editorial.sponsorEnabled?'Advertise in ArtSouthwest Weekly':'Advertising';
         content=editorialPages.submission(path==='/submit-event'?'calendar':'sponsor',editorial);
       } else if (editorial && path==='/advertise/status') {
-        title='Sponsorship status'; content=editorialPages.sponsorshipStatus();
+        title='Sponsorship Status'; content=editorialPages.sponsorshipStatus();
       } else if (cityPattern.test(rawCity)) {
         if ((view === 'art' || view === 'artists') && !slug) {
-          title = view === 'art' ? 'Art in ' + title : 'Artists in ' + title;
+          title = cityTitle(view, city);
           content = artPage(city, view, artists,mobileVisit);
         } else if (view === 'artists' && slug && parts.length <= 4) {
           const artist = artists.find(item => item.slug === slug);
@@ -353,30 +391,31 @@ export function createCatalog(places, assets) {
           else if (artist && !workId) { title = artist.name; content = detailArtist(artist); }
         } else if (routes.has(view) && !slug) {
           const category = routes.get(view);
-          title = categories[category] + ' in ' + title;
+          title = cityTitle(view, city);
           content = listingPage(city, category, cityPlaces.filter(place => place.category === category), now,mobileVisit);
         } else {
           const place = placeLookup.get(path);
           if (place) { title = place.name; content = detailPlace(place); }
         }
       } else if (mobileVisit && (path === '/discover' || path === '/plan' || path === '/saved') && !query.has('classic')) {
-        title = path === '/discover' ? 'Discover art and places' : path === '/plan' ? 'Your itinerary' : 'My collection';
+        title = visitTitle(visitTab(path, query), visitCity(query.get('city')));
         content = renderVisit({ places, artists:buildArtists(published), editorial, path,query, demo:mobileDemo, standalone:standaloneVisit,
           script:assets.visitScript, urls:{ place:placeHref, work:workHref, artist:artistHref }, media, esc });
       } else if (path === '/plan') {
         title = 'Plan a day in Taos'; content = planner();
       } else if (path === '/saved') {
-        title = 'Saved selections'; content = `<section class="full-section inset bottom-space">${lead('taos', title, 'Your selections stay in this browser.')}<div id="saved-selections" class="plan-list"><p class="muted">Save a work or place to find it here.</p></div></section>`;
+        title = 'Your Plan'; content = `<section class="full-section inset bottom-space">${lead('taos', title, 'Your selections stay in this browser.')}<div id="saved-selections" class="plan-list"><p class="muted">Save a work or place to find it here.</p></div></section>`;
       } else if (path === '/about') {
-        title = 'Our purpose'; content = `<section class="full-section inset bottom-space"><article class="prose"><h1>Our purpose</h1><p>ArtSouthwest helps local artists sell their work. The catalog pairs artists and galleries with places to visit in Taos and Santa Fe. Collectors can get to know the work, plan a visit and contact the artist or gallery.</p></article></section>`;
+        title = 'Our Purpose';
+        content = renderAbout({ title, artistOrigin, link });
       } else if (rawCity === 'photo-credits' && !view) {
-        title = 'Photo credits'; content = photoCredits(places);
+        title = 'Photo Credits'; content = photoCredits(places);
       }
       const status = content ? 200 : 404;
       if (!content) {
         title = 'Page unavailable'; content = `<section class="full-section inset bottom-space">${lead(city, title, 'This listing may have been removed or moved.')}${link('/' + city, 'Browse ' + cities[city], 'button')}</section>`;
       }
-      return { status, html: shell({ city, title, content, ...assets, hero, artistOrigin, editorial,mobileVisit }) };
+      return { status, html: shell({ city, view: cityPattern.test(rawCity) ? view : undefined, title, content, ...assets, hero, artistOrigin, editorial,mobileVisit }) };
     },
   };
 }

@@ -1,0 +1,29 @@
+.purpose-essay {
+  max-width: 84rem;
+  padding-block: clamp(2.75rem, 6vw, 6rem);
+}
+.purpose-essay > header,
+.purpose-essay > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1.25rem clamp(2rem, 5vw, 5rem);
+  padding-bottom: clamp(2rem, 4vw, 4rem);
+}
+.purpose-essay .eyebrow { color: var(--clay); margin-bottom: .85rem; }
+.purpose-essay h1 { font-size: clamp(3rem, 5vw, 4.75rem); letter-spacing: -.04em; }
+.purpose-essay h2 { font-size: clamp(1.85rem, 2.75vw, 2.6rem); text-wrap: balance; }
+.purpose-essay p { font-size: clamp(1.05rem, 1.4vw, 1.175rem); line-height: 1.75; text-wrap: pretty; }
+.purpose-essay header p { color: var(--forest); font: clamp(1.35rem, 2.1vw, 1.85rem)/1.48 var(--serif); }
+.purpose-essay p + p { margin-top: 1em; }
+.purpose-essay > section,
+.purpose-essay > nav {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(2rem, 4vw, 4rem);
+}
+.purpose-essay .essay-link { text-decoration: underline; text-decoration-color: var(--clay); text-underline-offset: .2em; }
+.purpose-essay .essay-link:hover { color: var(--clay); }
+.purpose-essay > nav { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+@media (max-width: 48rem) {
+  .purpose-essay > header,
+  .purpose-essay > section { grid-template-columns: minmax(0, 1fr); }
+}

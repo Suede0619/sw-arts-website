@@ -1,7 +1,7 @@
 import { localNow, dayAfter, routeView, travel } from './visit-map.mjs';
 import { demoRoute } from './visit-demo.mjs';
 import { collections } from './visit-collection.mjs';
-import { visitCity, visitHref, visitMarkets, visitTab } from './visit-routing.mjs';
+import { visitCity, visitHref, visitMarkets, visitTab, visitTitle } from './visit-routing.mjs';
 import { visitEvents } from './visit-events.mjs';
 
 const root = document.querySelector('[data-visit-app]');
@@ -13,11 +13,16 @@ const data = JSON.parse(root.querySelector('#visit-data').textContent);
 const standaloneBase=data.standalone ? new URL('.',location.href) : null;
 const paths = new RegExp('^/(?:taos|santa-fe)/(?:artists|galleries|experiences|food|lodging|whats-on)/[a-z0-9-]+(?:/[a-z0-9-]+)?$', 'i');
 const deviceKey = 'asw-visit-device-v1';
-const modern = read(deviceKey,{});
-const legacy = Object.fromEntries(read('asw-saved-v2',[]).filter?.(item=>paths.test(item?.href)).map(item=>[item.href,'saved']) || []);
+function deviceState() {
+  const modern = read(deviceKey, {});
+  const saved = read('asw-saved-v2', []);
+  const legacy = Object.fromEntries((Array.isArray(saved) ? saved : [])
+    .filter(item => paths.test(item?.href)).map(item => [item.href, 'saved']));
+  return { decisions: { ...legacy, ...modern.decisions }, plans: modern.plans || read('asw-itineraries-v1', []) };
+}
 const indexed = new Map([...data.venues,...data.events,...data.works,...data.profiles].map(item=>[item.id,item]));
-const device = { decisions:{ ...legacy,...modern.decisions }, plans:modern.plans || read('asw-itineraries-v1',[]) };
-let decisions = device.decisions, plans=device.plans, version=0;
+let { decisions, plans } = deviceState();
+let version = 0;
 let session = { user:null, signInAvailable:false, demo:data.demo };
 let tab = root.dataset.visitDefault;
 let city = visitCity(root.dataset.visitCity), artSection='Art', locationPoint, flipped, activeDay='Today';
@@ -55,6 +60,7 @@ function link(label,href,className) {
 }
 function announce(message) { status.textContent=message; }
 function heading(title,description) {
+  document.title = title + ' | ArtSouthwest';
   view.replaceChildren(el('h1',title));
   if (description) view.append(el('p',description,'visit-muted'));
 }
@@ -173,6 +179,10 @@ function apply(change) {
   if (!session.user) {
     const next=changed({decisions,plans},change);
     const persisted=store(deviceKey,next);
+    if (persisted && change.choice && change.choice[1] !== 'saved') {
+      const saved = read('asw-saved-v2', []);
+      if (Array.isArray(saved)) store('asw-saved-v2', saved.filter(item => item?.href !== change.choice[0]));
+    }
     if (!persisted && !change.choice) return Promise.reject(new Error('This browser couldn’t save the change.'));
     decisions=next.decisions; plans=next.plans; return Promise.resolve(persisted);
   }
@@ -195,12 +205,13 @@ function apply(change) {
   });
   return syncing;
 }
-async function decision(id,value) {
+async function decision(id,value,animation) {
   try {
     const persisted=await apply({choice:[id,value]});
-    if (value==='saved') announce(persisted===false?'Saved for this visit only.':'Saved to My collection.');
+    if (value==='saved') announce(persisted===false?'Saved for this visit only.':'Saved to My Collection.');
     if (value==='passed') announce(persisted===false?'Passed for this visit only.':'Passed.');
   } catch(error) { announce(error.message); }
+  await animation;
   draw();
 }
 async function loadSession() {
@@ -210,8 +221,7 @@ async function loadSession() {
       const result=await request('/visit-app/state');
       decisions=result.state.decisions;plans=result.state.plans;version=result.version;
     } else {
-      const saved=read(deviceKey,device);
-      decisions=saved.decisions;plans=saved.plans;
+      ({ decisions, plans } = deviceState());
     }
     headerAccount.textContent=session.user?'Account':'Sign in';
     headerAccount.hidden=!session.user && !session.signInAvailable;
@@ -222,7 +232,7 @@ function showSignIn() {
   const content=el('div');
   if (session.user) {
     content.append(el('p','Your account keeps your choices and named plans across devices.'));
-    const guest=read(deviceKey,device);
+    const guest = deviceState();
     if (guest.plans.length || Object.keys(guest.decisions).length) {
       content.append(button('Import saves from this device',async ()=>{
         try { await apply({import:guest});draw();announce('Device saves imported.');dialog.close(); }
@@ -369,8 +379,8 @@ function drawDeck(kind) {
     current.style.setProperty('--visit-drag',direction*110+'%');
     current.style.setProperty('--visit-angle',direction*12+'deg');
     flipped=null;pinned=null;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) await new Promise(done=>setTimeout(done,165));
-    try {await decision(card.id,state);}
+    const animation = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : new Promise(done=>setTimeout(done,165));
+    try {await decision(card.id,state,animation);}
     finally {actionPending=false;view.querySelector('.visit-flip')?.focus({preventScroll:true});}
   };
   const pass=button('Pass',()=>choose('passed')), save=button('Save',()=>choose('saved'),'button');
@@ -543,7 +553,7 @@ function removeLocation(plan) {
   return {...safe,origin:'Your original starting point'};
 }
 function drawPlan() {
-  heading('Your itinerary','Plan a day in '+visitMarkets[city].name+' around art, places and your available time.');
+  heading(visitTitle(tab, city),'Plan a day in '+visitMarkets[city].name+' around art, places and your available time.');
   view.append(citySelect(),planForm());
   if (!today) return;
   const actions=el('div',null,'visit-actions');
@@ -576,7 +586,7 @@ function drawPlan() {
   view.append(form);
 }
 function drawArt() {
-  heading('Art and artists','Browse approved artwork and find artists to visit.');
+  heading(visitTitle(tab, city),'Browse approved artwork and find artists to visit.');
   view.append(citySelect());
   const tabs=el('div',null,'visit-actions');
   for(const section of ['Art','Artists']) {
@@ -603,7 +613,7 @@ function draw() {
   }
   if(tab==='plan') drawPlan();
   if(tab==='now') {
-    heading('What’s on now','Swipe right to save or left to pass. Tap a card for details.');
+    heading(visitTitle(tab, city),'Swipe right to save or left to pass. Tap a card for details.');
     const controls=el('div',null,'visit-discovery-controls');
     controls.append(citySelect(),link('See the calendar','/'+city+'/whats-on','text-link'));
     view.append(controls);drawDeck('now');

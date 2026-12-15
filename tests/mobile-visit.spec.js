@@ -53,7 +53,7 @@ async function preview(page,{published=[],artCheckout=false,events=[exampleEvent
 test('phone homepage opens the swipe deck and a touch drag previews and records both choices',async({page})=>{
   await preview(page);
   await page.goto('https://visit.test/');
-  const entry=page.locator('.hero-actions').getByRole('link',{name:'Swipe to explore'});
+  const entry=page.locator('.hero-actions').getByRole('link',{name:'Discover Taos'});
   await expect(entry).toBeInViewport();
   await entry.click();
   await expect(page).toHaveURL('https://visit.test/discover');
@@ -90,10 +90,10 @@ test('Santa Fe discovery stays in the selected city through navigation and plann
   const santaFeEvent={...exampleEvent,id:'santa-fe-opening',city:'santa-fe',title:'Santa Fe opening'};
   await preview(page,{events:[exampleEvent,santaFeEvent],onPlan:input=>requests.push(input)});
   await page.goto('https://visit.test/santa-fe/galleries');
-  await expect(page.locator('.ask-band').getByRole('link',{name:'Plan a visit'})).toHaveAttribute('href','/plan?city=santa-fe');
+  await expect(page.locator('.ask-band').getByRole('link',{name:'Create an Itinerary'})).toHaveAttribute('href','/plan?city=santa-fe');
   await page.goto('https://visit.test/santa-fe');
-  await expect(page.getByRole('link',{name:'Start your Santa Fe plan'})).toHaveAttribute('href','/plan?city=santa-fe');
-  await page.locator('.hero-actions').getByRole('link',{name:'Swipe to explore'}).click();
+  await expect(page.locator('.hero-actions').getByRole('link',{name:'Create an Itinerary'})).toHaveAttribute('href','/plan?city=santa-fe');
+  await page.locator('.hero-actions').getByRole('link',{name:'Discover Santa Fe'}).click();
   await expect(page).toHaveURL('https://visit.test/discover?city=santa-fe');
   await expect(page.getByRole('heading',{name:santaFeEvent.title})).toBeVisible();
   await expect(page.getByRole('link',{name:'See the calendar'})).toHaveAttribute('href','https://visit.test/santa-fe/whats-on');
@@ -105,7 +105,7 @@ test('Santa Fe discovery stays in the selected city through navigation and plann
   expect(requests[0]).toMatchObject({city:'santa-fe',start:'sf-plaza'});
   await page.getByLabel('Name this itinerary').fill('Santa Fe art day');
   await page.getByRole('button',{name:'Save itinerary'}).click();
-  await page.getByRole('link',{name:'My collection'}).click();
+  await page.getByRole('link',{name:'My Collection'}).click();
   await page.getByRole('button',{name:'Saved',exact:true}).click();
   await page.getByRole('button',{name:'Open plan'}).click();
   await expect(page.getByRole('combobox',{name:'Starting point'})).toHaveValue('sf-plaza');
@@ -170,7 +170,7 @@ test('phone decks flip, pass by keyboard and return a card to the top',async({pa
   await page.getByRole('button',{name:'Put back on top'}).click();
   await expect(deck.getByRole('heading',{name:'Example opening'})).toBeVisible();
   await deck.getByRole('button',{name:'Save',exact:true}).click();
-  await page.getByRole('link',{name:'My collection'}).click();
+  await page.getByRole('link',{name:'My Collection'}).click();
   await page.getByRole('button',{name:'Saved',exact:true}).click();
   await expect(page.getByRole('button',{name:'Example opening'})).toBeVisible();
   expect(await page.locator('html').evaluate(node=>node.scrollWidth)).toBeLessThanOrEqual(375);
@@ -191,7 +191,7 @@ test('phone plan keeps the map and day tabs linked and reopens a named route',as
   await expect(page.getByRole('button',{name:'Today',exact:true})).toHaveAttribute('aria-pressed','true');
   await page.getByLabel('Name this itinerary').fill('Taos with a friend');
   await page.getByRole('button',{name:'Save itinerary',exact:true}).click();
-  await page.getByRole('link',{name:'My collection'}).click();
+  await page.getByRole('link',{name:'My Collection'}).click();
   await page.reload();
   await page.getByRole('button',{name:'Saved',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Taos with a friend'})).toBeVisible();
@@ -215,7 +215,52 @@ test('concierge refines a typed plan and demo checkout records a fictional purch
   await page.getByRole('button',{name:'See details'}).click();
   await page.getByRole('button',{name:'Demo checkout'}).click();
   await page.getByRole('button',{name:'Add demo purchase'}).click();
-  await page.getByRole('link',{name:'My collection'}).click();
+  await page.getByRole('link',{name:'My Collection'}).click();
   await page.getByRole('button',{name:'Purchases',exact:true}).click();
   await expect(page.getByText(/High Desert Study.*Demo purchase/)).toBeVisible();
+});
+
+test('catalog navigation, city headings and tab titles stay aligned', async ({ page }) => {
+  await preview(page);
+  const sections = { art:'Art & Artists', galleries:'Galleries', experiences:'Experiences',
+    'whats-on':'What’s On', food:'Dining', lodging:'Lodging' };
+  for (const [city, name, width] of [['taos','Taos',1440], ['santa-fe','Santa Fe',320]]) {
+    await page.setViewportSize({width,height:830});
+    await page.goto('https://visit.test/' + city);
+    await expect(page.locator('.region-button')).toHaveText('Explore ' + name);
+    await expect(page.locator('.artist-submissions')).toHaveAttribute('target','_blank');
+    const header = page.locator('.site-header');
+    expect(await header.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.locator('.hero-actions').getByRole('link',{name:'Create an Itinerary'}).click();
+    await expect(page.locator('#visit-view h1')).toHaveText('Your ' + name + ' Itinerary');
+    await expect(page.getByRole('combobox',{name:'Explore a city'})).toHaveValue(city);
+    await expect(page.locator('select[name=interest]')).toHaveCSS('padding-right','40px');
+    for (const [view,label] of Object.entries(sections)) {
+      await page.goto('https://visit.test/' + city + '/' + view);
+      const heading = label + ' in ' + name;
+      await expect(page.locator('h1')).toHaveText(heading);
+      await expect(page).toHaveTitle(heading + ' | ArtSouthwest');
+      if (width < 700) await header.locator('.menu-button').click();
+      await expect(header.locator('nav:visible a.active')).toHaveText(label);
+      await header.locator('.region-button').click();
+      await expect(header.locator('.region-menu a').last()).toHaveAttribute('href','/santa-fe/' + view);
+      await page.keyboard.press('Escape');
+      await expect(header.locator('details[open]')).toHaveCount(0);
+    }
+  }
+});
+
+test('Your Plan counts guest saves from the deck and catalog and opens the saved list', async ({page}) => {
+  await preview(page);
+  await page.goto('https://visit.test/discover');
+  await page.locator('.visit-deck').getByRole('button',{name:'Save',exact:true}).click();
+  await page.getByRole('link',{name:'Catalog',exact:true}).click();
+  await expect(page.locator('#plan-count')).toHaveText('1');
+  await page.locator('.place-card [data-save]').first().click();
+  await expect(page.locator('#plan-count')).toHaveText('2');
+  await page.locator('.plan-link').click();
+  await expect(page.getByRole('button',{name:'Remove',exact:true})).toHaveCount(2);
+  await page.getByRole('button',{name:'Remove',exact:true}).first().click();
+  await page.getByRole('link',{name:'Catalog',exact:true}).click();
+  await expect(page.locator('#plan-count')).toHaveText('1');
 });

@@ -165,7 +165,10 @@
     "image": {
       "src": "assets/taos-suchness-042c1d4e6863.webp",
       "alt": "Seared scallops and green vegetables on a plate from SUCHNESS Dining Room.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.suchnessdiningroom.com/"
+      }
     }
   },
   {
@@ -183,7 +186,10 @@
     "image": {
       "src": "assets/taos-the-love-apple-b5daf9b66ccd.webp",
       "alt": "Two dinner plates on a white tablecloth at The Love Apple.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://taosdining.com/eateries/the-love-apple/"
+      }
     },
     "visitContact": {
       "address": "803 Paseo del Pueblo Norte, Taos, NM 87571",
@@ -206,7 +212,10 @@
     "image": {
       "src": "assets/taos-medley-14a07b4f8efe.webp",
       "alt": "Three dishes on a wood table at medley.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.medleytaos.com/"
+      }
     },
     "visitContact": {
       "address": "100 NM-150, El Prado, NM 87529",
@@ -229,7 +238,10 @@
     "image": {
       "src": "assets/taos-juliette-32b49efb1872.webp",
       "alt": "Shared plates on a table at Juliette.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.restaurantjuliette.com/"
+      }
     },
     "visitContact": {
       "address": "233 Paseo del Pueblo Sur, Taos, NM 87571",
@@ -254,7 +266,11 @@
     "image": {
       "src": "assets/taos-aceq-4c168217faa9.webp",
       "alt": "The dining room at ACEQ in Arroyo Seco.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://aceqrestaurant.com/food-drink",
+        "notice": "Photo by Cals Vision"
+      }
     },
     "visitContact": {
       "address": "480 NM-150, Arroyo Seco, NM 87514",
@@ -282,7 +298,10 @@
     "image": {
       "src": "assets/taos-dawn-butterfly-2c4f3dfcdcbc.webp",
       "alt": "A plated dish on a patterned table at Dawn Butterfly.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.dawnbutterfly.com/restaurant"
+      }
     }
   },
   {
@@ -300,7 +319,10 @@
     "image": {
       "src": "assets/taos-hotel-willa-7118e85710fb.webp",
       "alt": "A guest room at Hotel Willa with terracotta walls and a wood ceiling.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.hotelwilla.com/stay/rooms"
+      }
     },
     "visitContact": {
       "address": "233 Paseo del Pueblo Sur, Taos, NM 87571",
@@ -324,7 +346,10 @@
     "image": {
       "src": "assets/taos-el-monte-sagrado-8f615572bb79.webp",
       "alt": "The bedroom and kiva fireplace in El Monte Sagrado’s Painted Horse Casita.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.elmontesagrado.com/stay"
+      }
     },
     "visitContact": {
       "address": "317 Kit Carson Road, Taos, NM 87571",
@@ -348,7 +373,10 @@
     "image": {
       "src": "assets/taos-the-blake-1edcbd9caa13.webp",
       "alt": "The Blake beneath snowy slopes at Taos Ski Valley.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.skitaos.com/stay"
+      }
     },
     "visitContact": {
       "address": "116 Sutton Place, Taos Ski Valley, NM 87525",
@@ -373,7 +401,10 @@
     "image": {
       "src": "assets/taos-palacio-de-marquesa-6a0690dd4b3f.webp",
       "alt": "A guest room at Palacio de Marquesa with a fireplace and armchairs.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.marquesataos.com/stay"
+      }
     },
     "visitContact": {
       "address": "405 Cordoba Lane, Taos, NM 87571",
@@ -396,7 +427,10 @@
     "image": {
       "src": "assets/taos-casa-gallina-4037beebed9f.webp",
       "alt": "The Barred Rock Adobe kitchen at Casa Gallina.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://casagallina.net/project_category/casitas/"
+      }
     },
     "visitContact": {
       "address": "609 and 613 Callejon Road, Taos, NM 87571",
@@ -420,7 +454,10 @@
     "image": {
       "src": "assets/taos-hacienda-del-sol-50969d31f5bb.webp",
       "alt": "An adobe fireplace in a guest accommodation at Hacienda del Sol.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.taoshaciendadelsol.com/rooms"
+      }
     },
     "visitContact": {
       "address": "109 Mabel Dodge Lane, Taos, NM 87571",
@@ -443,7 +480,10 @@
     "image": {
       "src": "assets/taos-la-do-a-luz-0137a79d5e60.webp",
       "alt": "The adobe facade and red entrance at La Doña Luz Inn.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.ladonaluz.com/"
+      }
     },
     "visitContact": {
       "address": "206 Des Georges Lane, Taos, NM 87571",
@@ -467,7 +507,10 @@
     "image": {
       "src": "assets/taos-mabel-dodge-luhan-house-4e48b46333df.webp",
       "alt": "Shade trees in the courtyard at Mabel Dodge Luhan House.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.mabeldodgeluhan.com/accommodations/"
+      }
     },
     "visitContact": {
       "address": "240 Morada Lane, Taos, NM 87571",
@@ -520,7 +563,10 @@
     "image": {
       "src": "assets/taos-rio-grande-gorge-overlook-and-west-rim-walk-154a03d261a3.webp",
       "alt": "The steel arch of the Rio Grande Gorge Bridge spanning the canyon at sunset.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://taos.org/explore/landmarks/gorge-bridge/"
+      }
     },
     "visitContact": {
       "address": "Rio Grande Gorge Rest Area, U.S. 64, west side of the bridge, west of Taos, NM",
@@ -551,7 +597,10 @@
     "image": {
       "src": "assets/taos-earthship-biotecture-f61f4689dcfe.webp",
       "alt": "Curved walls and recessed doors at the Earthship Visitor Center.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://earthship.com/visit/"
+      }
     }
   },
   {
@@ -663,7 +712,11 @@
     "image": {
       "src": "assets/taos-taos-pueblo-fcf1a0619d85.webp",
       "alt": "Taos Pueblo’s multistory adobe buildings beneath a bright summer sky.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://taospueblo.com/",
+        "notice": "Photo by Jerome"
+      }
     },
     "visitContact": {
       "address": "120 Veterans Highway, Taos, NM 87571",
@@ -687,7 +740,10 @@
     "image": {
       "src": "assets/taos-couse-sharp-historic-site-8df49a2c1adf.webp",
       "alt": "The Couse home, studio and garden on Kit Carson Road.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://couse-sharp.org/"
+      }
     },
     "visitContact": {
       "address": "146 Kit Carson Road, Taos, NM 87571",
@@ -716,7 +772,10 @@
     "image": {
       "src": "assets/taos-dh-lawrence-ranch-33720b038c69.webp",
       "alt": "The wood cabin among trees at the D.H. Lawrence Ranch.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://dhlawrenceranch.unm.edu/d.h.-lawrence-ranch/index.html"
+      }
     }
   },
   {
@@ -878,7 +937,11 @@
     "image": {
       "src": "assets/santa-fe-okeeffe-museum-b55ae92eb645.webp",
       "alt": "The adobe exterior of the Georgia O’Keeffe Museum on Johnson Street.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.okeeffemuseum.org/events/first-friday-19/",
+        "notice": "© Kristian Breeze"
+      }
     },
     "detail": [
       "The Georgia O’Keeffe Museum on Johnson Street follows the artist through her life and work. Changing installations draw on the collection to show how she handled color, scale and form across different subjects and periods.",
@@ -901,7 +964,10 @@
     "image": {
       "src": "assets/santa-fe-nm-museum-art-cc27bd3ba3d3.webp",
       "alt": "Adobe walls and a vine-covered pergola frame a sculpture garden at the New Mexico Museum of Art.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.nmartmuseum.dca.nm.gov/rentals/"
+      }
     },
     "detail": [
       "The New Mexico Museum of Art opened beside Santa Fe Plaza in 1917. Its Pueblo Revival building and courtyard form part of the visit. Inside, exhibitions draw on a collection that has grown alongside the region’s modern art history.",
@@ -925,7 +991,10 @@
       "src": "assets/santa-fe-santa-fe-botanical-f49898a05112.webp",
       "alt": "Purple flowers and layered plantings at Santa Fe Botanical Garden under a sunset sky.",
       "storage": "neon",
-      "position": "lower"
+      "position": "lower",
+      "credit": {
+        "source": "https://visitsfbg.org/visit/"
+      }
     },
     "detail": [
       "The Santa Fe Botanical Garden on Museum Hill works with the conditions of the high desert. Native plants grow alongside species suited to the same climate. Paths lead through the orchard and across an arroyo to the Ojos y Manos garden.",
@@ -948,7 +1017,10 @@
     "image": {
       "src": "assets/santa-fe-nm-history-aa25546d9eec.webp",
       "alt": "A donkey carries firewood along the Palace of the Governors in falling snow.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.nmhistorymuseum.dca.nm.gov/"
+      }
     },
     "detail": [
       "The New Mexico History Museum and the Palace of the Governors tell the region’s history through objects, documents and changing exhibitions. The Palace dates to the early Spanish colonial period and still faces the north side of Santa Fe Plaza.",
@@ -971,7 +1043,10 @@
     "image": {
       "src": "assets/santa-fe-vladem-aff4601f079d.webp",
       "alt": "Vladem Contemporary’s angular building in the Santa Fe Railyard.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.nmartmuseum.dca.nm.gov/"
+      }
     },
     "detail": [
       "Vladem Contemporary is the New Mexico Museum of Art’s Railyard venue for contemporary work. The museum adapted a former brick warehouse and added new gallery space. The new galleries have room for large installations as well as smaller works.",
@@ -994,7 +1069,10 @@
     "image": {
       "src": "assets/santa-fe-site-santa-fe-f3292d10b414.webp",
       "alt": "The folded metal exterior of SITE SANTA FE in the Railyard.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.sitesantafe.org/en/plan-your-visit/"
+      }
     },
     "detail": [
       "SITE SANTA FE presents contemporary art in the Railyard. The folded exterior cladding designed by SHoP Architects gives the building a distinct presence among the district’s former rail and warehouse spaces.",
@@ -1017,7 +1095,10 @@
     "image": {
       "src": "assets/santa-fe-farmers-market-e1b451a8e2fd.webp",
       "alt": "Red and green tomatoes at the Santa Fe Farmers’ Market.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://santafefarmersmarket.com/"
+      }
     },
     "detail": [
       "Northern New Mexico growers and producers bring their harvests to the Santa Fe Farmers’ Market in the Railyard. What you see changes through the year, from early greens to late-summer tomatoes and chile.",
@@ -1040,7 +1121,10 @@
     "image": {
       "src": "assets/santa-fe-meow-wolf-37090d13070f.webp",
       "alt": "A visitor framed by the glowing refrigerator doorway at House of Eternal Return.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://meowwolf.com/visit/santa-fe"
+      }
     },
     "detail": [
       "House of Eternal Return begins inside an apparently ordinary house. Meow Wolf turns that familiar setting into a network of rooms, passages and installations. Visitors can follow clues about the fictional family or explore at their own pace.",
@@ -1072,7 +1156,10 @@
     "image": {
       "src": "assets/santa-fe-horno-4b0c523ce6a0.webp",
       "alt": "The dining room at Horno, with exposed beams and wood floors.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.hornorestaurant.com/about"
+      }
     }
   },
   {
@@ -1095,7 +1182,10 @@
     "image": {
       "src": "assets/santa-fe-market-steer-f8087ab11a68.webp",
       "alt": "White tablecloths and a lit chandelier in Market Steer Steakhouse’s main dining room.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.marketsteersteakhouse.com/"
+      }
     }
   },
   {
@@ -1109,7 +1199,11 @@
     "image": {
       "src": "assets/santa-fe-la-choza-81e8df0614c6.webp",
       "alt": "Guests in La Choza’s dining room beneath colorful ceiling decorations.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.lachozasf.com/",
+        "notice": "© Corrie Photography 2013"
+      }
     },
     "detail": [
       "La Choza has served New Mexican food in the Railyard area since 1983. The Shed’s sister restaurant has its own following for dishes built around red and green chile, from enchiladas to bowls of stew.",
@@ -1133,7 +1227,10 @@
       "src": "assets/santa-fe-izanami-9eb0e045f48f.webp",
       "alt": "Izanami’s warmly lit entrance beneath a blue evening sky.",
       "storage": "neon",
-      "position": "lower"
+      "position": "lower",
+      "credit": {
+        "source": "https://tenthousandwaves.com/food"
+      }
     },
     "detail": [
       "Izanami is the Japanese izakaya at Ten Thousand Waves, on the hillside above Santa Fe. The menu is built around small plates, and the sake list gives a group plenty of room to explore different pairings.",
@@ -1165,7 +1262,10 @@
     "image": {
       "src": "assets/santa-fe-cafecito-e531a2c42a24.webp",
       "alt": "The outdoor patio at Cafecito in the Baca Railyard.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.cafecitosantafe.com/"
+      }
     }
   },
   {
@@ -1188,7 +1288,10 @@
     "image": {
       "src": "assets/santa-fe-dolina-cbd1a979174c.webp",
       "alt": "The pastry counter inside Dolina Bakery & Café.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.dolinasantafe.com/contact/"
+      }
     }
   },
   {
@@ -1202,7 +1305,10 @@
     "image": {
       "src": "assets/santa-fe-josephs-d800717f2e0c.webp",
       "alt": "The wood-beamed dining room at Joseph’s Culinary Pub.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.josephsculinarypub.com/"
+      }
     },
     "detail": [
       "Chef Joseph Wrede, who ran Joseph’s Table in Taos, serves dinner at Joseph’s Culinary Pub on Agua Fria Street in Santa Fe. The kitchen combines Southwestern ingredients with ideas drawn from other cooking traditions.",
@@ -1229,7 +1335,10 @@
     "image": {
       "src": "assets/santa-fe-la-fonda-2d755544aebb.webp",
       "alt": "La Fonda on the Plaza, with adobe walls and illuminated windows at dusk.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://lafondasantafe.com/"
+      }
     },
     "visitContact": {
       "address": "100 East San Francisco Street, Santa Fe, NM 87501",
@@ -1252,7 +1361,10 @@
     "image": {
       "src": "assets/santa-fe-el-rey-be1999dd409d.webp",
       "alt": "A Patio King guest room at El Rey Court with exposed beams and red chairs.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://elreycourt.com/hotel/rooms"
+      }
     },
     "visitContact": {
       "address": "1862 Cerrillos Road, Santa Fe, NM 87505",
@@ -1275,7 +1387,10 @@
     "image": {
       "src": "assets/santa-fe-five-graces-56931250729a.webp",
       "alt": "A Five Graces guest suite with carved woodwork, patterned tile and a kiva fireplace.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://fivegraces.com/"
+      }
     },
     "visitContact": {
       "address": "150 East De Vargas Street, Santa Fe, NM 87501",
@@ -1298,7 +1413,10 @@
     "image": {
       "src": "assets/santa-fe-anasazi-4b06a99fcbcd.webp",
       "alt": "The entrance to the Rosewood Inn of the Anasazi, framed by greenery.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.rosewoodhotels.com/en/inn-of-the-anasazi-santa-fe"
+      }
     },
     "visitContact": {
       "address": "113 Washington Avenue, Santa Fe, NM 87501",
@@ -1321,7 +1439,10 @@
     "image": {
       "src": "assets/santa-fe-hotel-santa-fe-e4fe772d82bb.webp",
       "alt": "The lounge at Hotel Santa Fe with an adobe fireplace, pottery and woven rugs.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.hotelsantafe.com/"
+      }
     },
     "visitContact": {
       "address": "1501 Paseo de Peralta, Santa Fe, NM 87501",
@@ -1344,7 +1465,10 @@
     "image": {
       "src": "assets/santa-fe-inn-alameda-308eee45bcc2.webp",
       "alt": "A suite at Inn on the Alameda with a kiva fireplace and a door to the patio.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.innonthealameda.com/stay"
+      }
     },
     "visitContact": {
       "address": "303 East Alameda Street, Santa Fe, NM 87501",
@@ -1367,7 +1491,10 @@
     "image": {
       "src": "assets/santa-fe-turquoise-bear-a40f4c85cdf1.webp",
       "alt": "The adobe exterior of the Inn of the Turquoise Bear beside a garden path.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.turquoisebear.com/"
+      }
     },
     "visitContact": {
       "address": "342 East Buena Vista Street, Santa Fe, NM 87505",
@@ -1390,7 +1517,10 @@
     "image": {
       "src": "assets/santa-fe-hotel-st-francis-6734a8a43e7b.webp",
       "alt": "The entrance of Hotel St. Francis with snow on the trees.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.hotelstfrancis.com/"
+      }
     },
     "visitContact": {
       "address": "210 Don Gaspar Avenue, Santa Fe, NM 87501",
@@ -1413,7 +1543,10 @@
     "image": {
       "src": "assets/santa-fe-drury-4e24bbcc8be1.webp",
       "alt": "The landscaped garden beside the Drury Plaza Hotel’s historic brick building.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.druryplazahotelsantafe.com/gallery"
+      }
     },
     "visitContact": {
       "address": "828 Paseo de Peralta, Santa Fe, NM 87501",
@@ -1436,7 +1569,10 @@
     "image": {
       "src": "assets/santa-fe-ten-thousand-waves-7b252f631e08.webp",
       "alt": "Wood-framed screens and a tokonoma alcove in the Bessou lodging at Ten Thousand Waves.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://tenthousandwaves.com/lodging/rooms/emperor/bessou"
+      }
     },
     "visitContact": {
       "address": "21 Ten Thousand Waves Way, Santa Fe, NM 87501",
@@ -1464,7 +1600,10 @@
     "image": {
       "src": "assets/taos-lamberts-of-taos-aed0f254e57a.webp",
       "alt": "The warmly lit wooden bar at Lambert’s of Taos.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.lambertsoftaos.com/"
+      }
     }
   },
   {
@@ -1482,7 +1621,10 @@
     "image": {
       "src": "assets/taos-taos-inn-a3da676de28a.webp",
       "alt": "The historic Taos Inn and its blue sign with Taos Mountain beyond.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://taosskivalley.com/member/historic-taos-inn/"
+      }
     },
     "visitContact": {
       "address": "125 Paseo del Pueblo Norte, Taos, NM 87571",
@@ -1566,7 +1708,10 @@
     "image": {
       "src": "assets/santa-fe-museum-indian-arts-6d48f58ef3f9.webp",
       "alt": "The exterior of the Museum of Indian Arts & Culture on Museum Hill.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.indianartsandculture.dca.nm.gov/"
+      }
     },
     "detail": [
       "The Museum of Indian Arts & Culture presents the histories and living cultures of Indigenous peoples of the Southwest. On Museum Hill, its exhibitions bring pottery, textiles, jewelry and other works together with the perspectives of the communities that made them.",
@@ -1629,7 +1774,11 @@
     "image": {
       "src": "assets/taos-harwood-museum-of-art-35b061f43743.webp",
       "alt": "The octagonal Agnes Martin Gallery at the Harwood Museum of Art.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://harwoodmuseum.org/wp-content/uploads/Agnes-Martin-by-Brad-Trone-1-FOR-WEBSITE.jpg",
+        "notice": "© Brad Trone"
+      }
     },
     "visitContact": {
       "address": "238 Ledoux Street, Taos, NM 87571",
@@ -1658,7 +1807,10 @@
     "image": {
       "src": "assets/taos-aji-724d4bc0721f.webp",
       "alt": "Tables and track lighting in the dining room at Aji Restaurant.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.opentable.com/r/aji-restaurant-taos"
+      }
     }
   },
   {
@@ -1682,7 +1834,10 @@
     "image": {
       "src": "assets/taos-orlandos-4e495e6694a5.webp",
       "alt": "Plates of New Mexican food with chile and beans at Orlando’s New Mexican Café.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.orlandosnmcafe.00systemcreations.com/"
+      }
     }
   },
   {
@@ -1705,7 +1860,10 @@
     "image": {
       "src": "assets/taos-the-stakeout-240aeef9301e.webp",
       "alt": "A row of windows looks out from the dining space at The Stakeout.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://stakeout.squarespace.com/ourvenue"
+      }
     }
   },
   {
@@ -1723,7 +1881,10 @@
     "image": {
       "src": "assets/taos-luna-mystica-e84da39f2234.webp",
       "alt": "A vintage silver trailer and its deck at Hotel Luna Mystica.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://hotellunamystica.com/"
+      }
     },
     "visitContact": {
       "address": "25 ABC Mesa Road, El Prado, NM 87529",
@@ -1743,7 +1904,10 @@
     "image": {
       "src": "assets/santa-fe-wheelwright-ea07a11d8a39.webp",
       "alt": "The adobe entry and courtyard of the Wheelwright Museum on Museum Hill.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://wheelwright.org/"
+      }
     },
     "detail": [
       "The Wheelwright Museum on Museum Hill presents Native American art through focused exhibitions. Its jewelry collection offers a way to follow materials, techniques and individual makers across generations.",
@@ -1766,7 +1930,11 @@
     "image": {
       "src": "assets/santa-fe-santacafe-411ab30bce7c.webp",
       "alt": "A sculpture surrounded by greenery and shaded tables at Santacafé.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.santacafe.com/about",
+        "notice": "Photo by Douglas Merriam"
+      }
     },
     "detail": [
       "Santacafé serves contemporary American food in downtown Santa Fe. Its courtyard is a particular draw in warm weather, when a meal outside can offer a pause between the Plaza and the surrounding streets.",
@@ -1798,7 +1966,11 @@
     "image": {
       "src": "assets/santa-fe-rio-chama-adb45a039883.webp",
       "alt": "A set table by a wood-framed window at Rio Chama Prime Steakhouse.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.riochamasantafe.com/gallery",
+        "notice": "Photo by John Pietsch"
+      }
     }
   },
   {
@@ -1821,7 +1993,10 @@
     "image": {
       "src": "assets/santa-fe-santa-fe-teahouse-02e60d5e6f40.webp",
       "alt": "A long table set on the leafy patio at Santa Fe Teahouse & Bistro.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.santafeteahouse.com/"
+      }
     }
   },
   {
@@ -1839,7 +2014,10 @@
     "image": {
       "src": "assets/taos-corner-office-ab386768e5a5.webp",
       "alt": "Escargots from the Corner Office kitchen.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.cornerofficetaos.com/menus"
+      }
     },
     "visitContact": {
       "address": "122 Paseo del Pueblo Sur, Suite C (upstairs), Taos, NM 87571",
@@ -1863,7 +2041,10 @@
     "image": {
       "src": "assets/taos-192-at-the-blake-1165e7fa21a7.webp",
       "alt": "Two brunch plates at 192 at The Blake.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.skitaos.com/dining"
+      }
     },
     "visitContact": {
       "address": "116 Sutton Place, Taos Ski Valley, NM 87525",
@@ -1886,7 +2067,10 @@
     "image": {
       "src": "assets/taos-tiwa-kitchen-9bd256c5d3e3.webp",
       "alt": "The adobe exterior of Tiwa Kitchen with mountains behind it.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.tiwakitchen.com/"
+      }
     },
     "visitContact": {
       "address": "328 Veterans Highway, Taos, NM 87571",
@@ -1910,7 +2094,11 @@
       "src": "assets/taos-doc-martins-4a07c1809230.webp",
       "alt": "A plated entrée from Doc Martin’s at the Taos Inn.",
       "storage": "neon",
-      "position": "lower"
+      "position": "lower",
+      "credit": {
+        "source": "https://taosinn.com/",
+        "notice": "© 2026 REN Creativ"
+      }
     },
     "visitContact": {
       "address": "125 Paseo del Pueblo Norte, Taos, NM 87571",
@@ -1933,7 +2121,11 @@
     "image": {
       "src": "assets/taos-la-luna-e1f5bc1b504f.webp",
       "alt": "A roasted poblano with corn, beans and squash from La Luna.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.newmexicomagazine.org/blog/post/la-luna-indigenous-cuisine-taos/",
+        "notice": "Photo courtesy of La Luna at La Fonda"
+      }
     },
     "visitContact": {
       "address": "108 South Plaza, Taos, NM 87571",
@@ -1956,7 +2148,10 @@
     "image": {
       "src": "assets/taos-la-cueva-3a34b8e0b83d.webp",
       "alt": "The entrance to La Cueva Café in historic Casa Baca.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.lacuevacafe.com/"
+      }
     },
     "visitContact": {
       "address": "135 Paseo del Pueblo Sur, Taos, NM 87571",
@@ -1979,7 +2174,10 @@
     "image": {
       "src": "assets/taos-millicent-rogers-museum-e1b0a621dd0b.webp",
       "alt": "The Millicent Rogers Museum entrance and the landscape beyond.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.millicentrogers.org/pages/renting-the-museum"
+      }
     },
     "visitContact": {
       "address": "1504 Millicent Rogers Road, El Prado, NM 87529",
@@ -2002,7 +2200,10 @@
     "image": {
       "src": "assets/taos-nm-river-adventures-racecourse-half-day-5a8c17ed0e0b.webp",
       "alt": "A New Mexico River Adventures raft cutting through whitewater on the Racecourse.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.newmexicoriveradventures.com/"
+      }
     },
     "visitContact": {
       "address": "2273 NM-68, Embudo, NM 87531",
@@ -2026,7 +2227,10 @@
     "image": {
       "src": "assets/taos-taos-ski-valley-mountain-day-9ac098b8120b.webp",
       "alt": "A skier on a snowy slope at Taos Ski Valley.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.skitaos.com/"
+      }
     },
     "visitContact": {
       "address": "116 Sutton Place, Taos Ski Valley, NM 87525",
@@ -2051,7 +2255,10 @@
     "image": {
       "src": "assets/taos-taos-art-museum-at-fechin-house-c9588bcf35eb.webp",
       "alt": "The front of the Fechin House seen from Paseo del Pueblo Norte.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.taosartmuseum.org/fechin-house.html"
+      }
     },
     "visitContact": {
       "address": "227 Paseo del Pueblo Norte, Taos, NM 87571",
@@ -2074,7 +2281,10 @@
     "image": {
       "src": "assets/taos-ojo-caliente-day-soaking-acd6b1175df6.webp",
       "alt": "A mineral pool at Ojo Caliente beside a stone terrace.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://ojosparesorts.com/ojo-caliente/soak/"
+      }
     },
     "visitContact": {
       "address": "50 Los Baños Drive, Ojo Caliente, NM 87549",
@@ -2098,7 +2308,10 @@
     "image": {
       "src": "assets/taos-taos-center-for-the-arts-b45b82d788a0.webp",
       "alt": "The auditorium at Taos Center for the Arts from near the stage.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://tcataos.org/about/"
+      }
     },
     "visitContact": {
       "address": "145 Paseo del Pueblo Norte, Taos, NM 87571",
@@ -2329,7 +2542,11 @@
     "image": {
       "src": "assets/santa-fe-geronimo-ba63bc1181ef.webp",
       "alt": "White-tablecloth tables and high-backed wooden chairs in Geronimo’s dining room.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.geronimorestaurant.com/",
+        "notice": "© Kate Russell"
+      }
     },
     "detail": [
       "Geronimo serves dinner in the Borrego House, an eighteenth-century adobe on Canyon Road. Thick walls, wood beams and kiva fireplaces give the room a character that fits its setting among the galleries.",
@@ -2361,7 +2578,11 @@
     "image": {
       "src": "assets/santa-fe-the-compound-30a2e545067d.webp",
       "alt": "A plated lamb dish with vegetables at The Compound Restaurant.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://compoundrestaurant.com/",
+        "notice": "© Gabriella Marks"
+      }
     }
   },
   {
@@ -2375,7 +2596,10 @@
     "image": {
       "src": "assets/santa-fe-the-shed-6ece2232ae5e.webp",
       "alt": "Enchiladas, beans and garnishes on a table at The Shed.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://sfshed.com/"
+      }
     },
     "detail": [
       "The Shed serves Northern New Mexican food just off Santa Fe Plaza. The family restaurant is known for red chile enchiladas and blue corn specialties, with green chile stew for another expression of the same regional cooking.",
@@ -2398,7 +2622,10 @@
     "image": {
       "src": "assets/santa-fe-sazon-13c081f5064a.webp",
       "alt": "A set table framed by colorful paintings in Sazón’s dining room.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://sazonsantafe.com/"
+      }
     },
     "detail": [
       "At Sazón, Mexico City-born chef Fernando Olea brings several mole traditions into a single restaurant. His cooking moves between traditional Mexican preparations and his own interpretations, with sauces that can change the character of a dish from the first taste.",
@@ -2422,7 +2649,10 @@
     "image": {
       "src": "assets/santa-fe-pasquals-f184cb5aed5d.webp",
       "alt": "Guests sit beneath painted murals and hanging decorations at Café Pasqual’s.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://pasquals.com/"
+      }
     },
     "detail": [
       "Café Pasqual’s has occupied a downtown corner since 1979. The kitchen draws on Mexican and New Mexican cooking, with an emphasis on how it sources produce and other ingredients. The colorful room has the energy of a neighborhood café.",
@@ -2446,7 +2676,10 @@
       "src": "assets/santa-fe-paper-dosa-776bc0140cf5.webp",
       "alt": "An overhead spread of dosa, chutneys and accompaniments from Paper Dosa.",
       "storage": "neon",
-      "position": "bottom"
+      "position": "bottom",
+      "credit": {
+        "source": "https://www.paper-dosa.com/menu"
+      }
     },
     "detail": [
       "Paper Dosa serves South Indian food on West Cordova Road. The dosa, a thin fermented rice-and-lentil crêpe, is the center of the menu. Its crisp edges make a good contrast to spiced fillings, chutneys and sambar.",
@@ -2469,7 +2702,11 @@
     "image": {
       "src": "assets/santa-fe-la-boca-4d4807212495.webp",
       "alt": "An overhead view of small plates shared at a La Boca table.",
-      "storage": "neon"
+      "storage": "neon",
+      "credit": {
+        "source": "https://www.labocasantafe.com/",
+        "notice": "©Douglas Merriam"
+      }
     },
     "detail": [
       "At La Boca, chef James Campbell Caruso draws on Spanish cooking and works with locally sourced ingredients. Tapas set the pace. The wine list includes a range of Spanish sherries, from dry fino to sweet Pedro Ximénez.",

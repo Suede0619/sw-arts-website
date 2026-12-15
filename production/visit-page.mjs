@@ -1,7 +1,7 @@
-import { visitCity, visitHref, visitTab } from './visit-routing.mjs';
+import { visitCity, visitHref, visitTab, visitTitle } from './visit-routing.mjs';
 import { visitEvents } from './visit-events.mjs';
 
-const labels = { gallery:'Gallery', experience:'Experience', food:'Eat', lodging:'Stay' };
+const labels = { gallery:'Gallery', experience:'Experience', food:'Dining', lodging:'Lodging' };
 const plannerStops = {
   'harwood-museum-of-art':'harwood', 'couse-sharp-historic-site':'couse-sharp',
   'taos-art-museum-at-fechin-house':'fechin', 'wilder-nightingale':'wilder',
@@ -58,7 +58,7 @@ export function renderVisit({ places, artists, editorial, path, query, demo, sta
   const serialized = JSON.stringify({ venues, events, works, profiles, demo, standalone }).replace(/</g,'\\u003c');
   const city=visitCity(query.get('city'));
   const selected=visitTab(path,query);
-  const title={now:'What’s on now',art:'Art and artists',plan:'Your itinerary',collection:'My collection'}[selected];
+  const title = visitTitle(selected, city);
   const cityName=city==='santa-fe' ? 'Santa Fe' : 'Taos';
   const inCity=rows=>rows.filter(row=>row.city===city);
   const first=selected==='now' ? inCity(events)[0] || inCity(venues).find(venue=>venue.image) || inCity(venues)[0] :
@@ -67,7 +67,7 @@ export function renderVisit({ places, artists, editorial, path, query, demo, sta
   return `<section class="visit-shell" data-visit-app data-visit-default="${selected}" data-visit-city="${city}">
     <div class="visit-top"><a href="/" class="visit-brand">ArtSouthwest</a><div><a data-visit-catalog href="/${city}">Catalog</a><button type="button" data-visit-account hidden>Sign in</button></div></div>
     <div id="visit-view" class="visit-view" tabindex="-1">
-      <h1>${title}</h1>
+      <h1>${esc(title)}</h1>
       ${first ? `<p>${cityName} · Swipe right to save or left to pass.</p><article class="visit-card" data-kind="${esc(first.type)}">
         ${first.image ? `<img src="${esc(first.image)}" alt="${esc(first.alt || first.title)}" decoding="async">` : ''}
         <div class="visit-card-body"><p class="eyebrow">${esc(first.kind)}</p><h2>${esc(first.title)}</h2><p>${esc(first.area)}</p>
@@ -79,7 +79,7 @@ export function renderVisit({ places, artists, editorial, path, query, demo, sta
       ${tabLink('plan','Plan')}
       <button type="button" class="visit-mic" aria-label="Open concierge" data-visit-concierge><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v4m-3 0h6"/></svg></button>
       ${tabLink('art','Art')}
-      ${tabLink('collection','My collection<span data-visit-count hidden></span>')}
+      ${tabLink('collection','My Collection<span data-visit-count hidden></span>')}
     </nav>
     <p class="visit-status" role="status" aria-live="polite"></p>
     <dialog class="visit-dialog" aria-labelledby="visit-dialog-title">

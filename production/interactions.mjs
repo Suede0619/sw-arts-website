@@ -1,4 +1,5 @@
 const savedKey = 'asw-saved-v2';
+const deviceKey = 'asw-visit-device-v1';
 const legacy = location.hash.match(/^#\/(taos|santa-fe)(?:\/(artists|galleries|experiences|food|lodging)(?:\/([a-z\d-]+)(?:\/([a-z\d-]+))?)?)?\/?$/i);
 if (legacy) location.replace('/' + legacy.slice(1).filter(Boolean).join('/'));
 if (location.hash === '#/plan') location.replace('/plan');
@@ -15,11 +16,14 @@ function isPublicPath(value) {
   return typeof value === 'string' && /^\/(taos|santa-fe)\/(artists|galleries|experiences|food|lodging)\/[a-z0-9-]+(?:\/[a-z0-9-]+)?$/i.test(value);
 }
 
-let saved = [];
-try {
-  const value = JSON.parse(localStorage.getItem(savedKey) || '[]');
-  if (Array.isArray(value)) saved = value.filter(item => item && isPublicPath(item.href) && typeof item.title === 'string').slice(0, 50);
-} catch {}
+function readSaved() {
+  try {
+    const value = JSON.parse(localStorage.getItem(savedKey) || '[]');
+    if (Array.isArray(value)) return value.filter(item => item && isPublicPath(item.href) && typeof item.title === 'string').slice(0, 50);
+  } catch {}
+  return [];
+}
+let saved = readSaved();
 
 const toast = document.querySelector('#toast');
 let toastTimer;
@@ -53,11 +57,29 @@ function savedView() {
   }));
 }
 
+// Guest visitors can save from either the catalog or the discovery cards.
 const buttons = [...document.querySelectorAll('[data-save]')];
+const usesCollection = document.querySelector('.plan-link')?.hash === '#saved';
+function savedPaths() {
+  const paths = new Set(saved.map(item => item.href));
+  if (usesCollection) {
+    try {
+      const device = JSON.parse(localStorage.getItem(deviceKey));
+      for (const [path, choice] of Object.entries(device?.decisions || {})) {
+        if (isPublicPath(path) || /^\/(taos|santa-fe)\/whats-on\/[a-z0-9-]+$/i.test(path)) {
+          if (choice === 'saved') paths.add(path);
+          else paths.delete(path);
+        }
+      }
+    } catch {}
+  }
+  return paths;
+}
 function updateButtons() {
-  document.querySelector('#plan-count').textContent = saved.length;
+  const paths = savedPaths();
+  document.querySelector('#plan-count').textContent = paths.size > 99 ? '99+' : paths.size;
   for (const button of buttons) {
-    const active = saved.some(item => item.href === button.dataset.save);
+    const active = paths.has(button.dataset.save);
     button.setAttribute('aria-pressed', String(active));
     button.setAttribute('aria-label', (active ? 'Remove ' : 'Save ') + button.dataset.title + (active ? ' from your plan' : ' to your plan'));
     button.classList.toggle('saved', active);
@@ -65,10 +87,18 @@ function updateButtons() {
 }
 
 function toggle(item) {
-  const exists = saved.some(savedItem => savedItem.href === item.href);
+  const exists = savedPaths().has(item.href);
   if (!exists && saved.length >= 50) return announce('Remove an item to save another.');
   saved = exists ? saved.filter(savedItem => savedItem.href !== item.href) : [...saved, item];
-  try { localStorage.setItem(savedKey, JSON.stringify(saved)); } catch {}
+  try {
+    localStorage.setItem(savedKey, JSON.stringify(saved));
+    const device = usesCollection && JSON.parse(localStorage.getItem(deviceKey));
+    if (device?.decisions) {
+      if (exists) delete device.decisions[item.href];
+      else device.decisions[item.href] = 'saved';
+      localStorage.setItem(deviceKey, JSON.stringify(device));
+    }
+  } catch {}
   updateButtons();
   savedView();
   announce(exists ? 'Removed from your plan.' : 'Saved to your plan.');
@@ -80,6 +110,12 @@ for (const button of buttons) {
 }
 updateButtons();
 savedView();
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  saved = readSaved();
+  updateButtons();
+  savedView();
+});
 
 const filter = document.querySelector('[data-catalog-filter]');
 const filterItems = [...document.querySelectorAll('[data-filter-item]')];
@@ -292,6 +328,21 @@ if (itinerary) {
   });
   showSavedPlans();
 }
+
+// Keep a single itinerary action visible as the hero scrolls out of view.
+const heroActions = document.querySelector('.hero-actions');
+const launcher = document.querySelector('.concierge-launch');
+if (heroActions && launcher && 'IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    launcher.hidden = entry.boundingClientRect.bottom > 0;
+  }).observe(heroActions);
+}
+
+document.addEventListener('click', event => {
+  for (const menu of document.querySelectorAll('.header-actions details[open]')) {
+    if (!menu.contains(event.target)) menu.open = false;
+  }
+});
 
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;

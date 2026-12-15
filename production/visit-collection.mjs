@@ -5,6 +5,7 @@ const priceInCents=value=>value ? Math.round(Number(value)*100) : null;
 export function collections(ui, state) {
   const {el,button,field,choices,labeled,link,open,dialog,view,heading,image,announce,request,money,indexed,details,store,read,openStripe}=ui;
   let market={mine:[],others:[],offers:[]}, loaded, pending, section='Overview', filter='All';
+  if (location.hash === '#saved') section = 'Saved';
   if (['#stripe-success','#stripe-canceled'].includes(location.hash)) section='Purchases';
   let demoPurchases=read('asw-visit-demo-purchases',[]);
   const badge=document.querySelector('[data-visit-count]');
@@ -55,7 +56,7 @@ export function collections(ui, state) {
         }
         demoPurchases=next;
       }
-      dialog.close();announce('Demo purchase added to My collection.');state.refresh();
+      dialog.close();announce('Demo purchase added to My Collection.');state.refresh();
     },'button');
     box.append(buy);open('Demo checkout',box);
   }
@@ -287,7 +288,7 @@ export function collections(ui, state) {
     } catch(error) { panel.replaceChildren(el('p',error.message)); }
   }
   function draw() {
-    heading('My collection','Saved art, places, plans and artwork you own.');
+    heading('My Collection','Saved art, places, plans and artwork you own.');
     if(state.session().user && loaded!==state.session().user.id) {
       view.append(el('p','Loading your collection…','visit-muted'));
       load().then(()=>{if(loaded)state.refresh();}).catch(error=>announce(error.message));return;

@@ -1,3 +1,4 @@
+import { mark } from '../production/site.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
@@ -32,10 +33,13 @@ for (const listing of places) {
     assert.ok(listing.image.alt);
     assert.ok(listing.image.position === undefined || ['lower','bottom'].includes(listing.image.position));
     const credit = listing.image.credit;
-    if (credit) {
-      assert.ok(credit.author && credit.license);
-      assert.equal(new URL(credit.source).protocol, 'https:');
-      assert.equal(new URL(credit.licenseUrl).protocol, 'https:');
+    assert.ok(credit?.source, 'Missing image source for ' + listing.id);
+    for (const href of [credit.source, credit.licenseUrl].filter(Boolean)) {
+      const url = new URL(href);
+      assert.ok(url.protocol === 'https:' && !url.username && !url.password, 'Invalid credit URL for ' + listing.id);
+    }
+    if (credit.license || credit.licenseUrl) {
+      assert.ok(credit.author && credit.license && credit.licenseUrl, 'Incomplete image license for ' + listing.id);
     }
     if (listing.image.storage === 'neon') {
       assert.match(listing.image.src, /^assets\/[a-z0-9-]+-[a-f0-9]{12}\.webp$/);
@@ -54,7 +58,8 @@ const designStyles = await readFile(new URL('../dist/styles.css', import.meta.ur
 const readableStyles = designStyles.replace(/(\bfont(?:-size)?:\s*)(\d+(?:\.\d+)?)px\b/g,
   (rule, declaration, size) => Number(size) < 14 ? declaration + '14px' : rule);
 const css = readableStyles + '\n' +
-  await readFile(new URL('layout.css', source), 'utf8') + '\n' + await readFile(new URL('visit.css', source), 'utf8');
+  await readFile(new URL('layout.css', source), 'utf8') + '\n' + await readFile(new URL('about.css', source), 'utf8') + '\n' +
+  await readFile(new URL('photo-credits.css', source), 'utf8') + '\n' + await readFile(new URL('visit.css', source), 'utf8');
 const js = await readFile(new URL('interactions.mjs', source), 'utf8');
 
 async function versionedAsset(body, extension) {
@@ -75,8 +80,8 @@ const visitCode = (await readFile(new URL('visit.mjs', source), 'utf8'))
   .replace('./visit-demo.mjs', relativeAsset(visitDemo)).replace('./visit-routing.mjs', relativeAsset(visitRouting))
   .replace('./visit-events.mjs', relativeAsset(visitEventModule));
 const visitScript = await versionedAsset(visitCode, 'mjs');
-const assets = { visitScript, css: await versionedAsset(css, 'css'), script: await versionedAsset(js, 'mjs') };
-const prototypeImages = ['favicon.svg','gallery-hero.webp','landscape-study-card.webp',
+const assets = { visitScript, icon: await versionedAsset(mark, 'svg'), css: await versionedAsset(css, 'css'), script: await versionedAsset(js, 'mjs') };
+const prototypeImages = ['gallery-hero.webp','landscape-study-card.webp',
   'abstract-study-card.webp','ceramic-study-card.webp','sage-study-card.webp'];
 for (const file of prototypeImages) {
   await cp(new URL('../dist/assets/' + file, import.meta.url), new URL('assets/' + file, publicRoot));
@@ -85,7 +90,7 @@ for (const {image} of places) if (image && image.storage !== 'neon') {
   await cp(new URL(image.src, source), new URL(image.src, publicRoot));
 }
 await writeFile(new URL('venue-photos.json', output), JSON.stringify(storedPhotos));
-for (const file of ['site.mjs','editorial.mjs','visit-page.mjs','visit-routing.mjs','visit-events.mjs']) await cp(new URL(file, source), new URL(file, output));
+for (const file of ['site.mjs','about.mjs','photo-credits.mjs','editorial.mjs','visit-page.mjs','visit-routing.mjs','visit-events.mjs']) await cp(new URL(file, source), new URL(file, output));
 await writeFile(new URL('catalog-renderer.mjs', output),
   'import { createCatalog } from "./site.mjs";\n' +
   'export const catalog = createCatalog(' + JSON.stringify(places) + ', ' + JSON.stringify(assets) + ');\n');
