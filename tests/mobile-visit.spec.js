@@ -135,7 +135,7 @@ test('approved artist gallery links to accessible artwork and a guest can start 
     checkoutPayload=route.request().postDataJSON();
     return route.fulfill({json:{url:'https://checkout.stripe.com/test_art_fixture'}});
   });
-  await page.route(api+'/return/'+order,route=>route.fulfill({json:{state:'paid',reference:'49D76FBF',amount:18000,workId}}));
+  await page.route(api+'/return/'+order,route=>route.fulfill({json:{state:'paid',reference:'49D76FBF',title:work.title,amount:18000,workId}}));
   await page.route('https://checkout.stripe.com/test_art_fixture',route=>route.fulfill({body:'Fictional Stripe page'}));
   await page.goto(profile);
   await expect(page.getByText(artist.bio)).toBeVisible();
@@ -150,7 +150,13 @@ test('approved artist gallery links to accessible artwork and a guest can start 
   await expect(page).toHaveURL('https://checkout.stripe.com/test_art_fixture');
   expect(checkoutPayload).toEqual({artist:artist.slug,work:workId,amount:18000});
   await page.goto(profile+'/'+workId+'?order='+order+'&checkout=returned');
-  await expect(page.locator('[data-art-checkout]').getByRole('status')).toContainText('Sandbox payment confirmed.');
+  await expect(page.locator('[data-art-checkout]').getByRole('status')).toContainText('Test payment confirmed.');
+  const receipt=page.getByRole('region',{name:'Order receipt'});
+  await expect(receipt).toContainText('49D76FBF');
+  await expect(receipt).toContainText('$180.00');
+  await expect(receipt).toContainText(work.title);
+  await expect(receipt).toContainText('No real charge');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   await expect(page.getByRole('button',{name:/Continue to Stripe sandbox/})).toHaveCount(0);
   await page.goto(profile+'/'+soldId);
   await expect(page.getByText('Sold in sandbox')).toBeVisible();

@@ -285,9 +285,22 @@ function detailWork(work, places, artCheckout) {
     ${work.year ? `<div><dt>Year</dt><dd>${esc(work.year)}</dd></div>` : ''}${work.edition ? `<div><dt>Edition</dt><dd>${esc(work.edition)}</dd></div>` : ''}
     ${work.galleryName ? `<div><dt>Representing gallery</dt><dd>${esc(work.galleryName)}</dd></div>` : ''}</dl>
     ${canCheckout ? `<div class="art-checkout" data-art-checkout data-artist="${esc(artist.slug)}" data-work="${esc(work.id)}"${sold?' data-sold':''}>
-      <p role="status" data-checkout-status></p>
-      <div data-checkout-action hidden><p>Stripe sandbox checkout uses test payment details. Shipping and tax are excluded.</p>
-        <button class="button" type="button" data-checkout-button>Continue to Stripe sandbox</button></div>
+      <p role="status" data-checkout-status tabindex="-1"></p>
+      <section data-order-receipt hidden aria-label="Order receipt">
+        <h2>Your receipt</h2>
+        <dl>
+          <div><dt>Artwork</dt><dd data-receipt-title></dd></div>
+          <div><dt>Artist</dt><dd>${esc(artist.name)}</dd></div>
+          <div><dt>Order</dt><dd data-receipt-id></dd></div>
+          <div><dt>Test payment</dt><dd data-receipt-price></dd></div>
+        </dl>
+        <p>No real charge was made. This test order has no shipping, tax or physical delivery.</p>
+        ${link('/'+artist.market+'/art', 'Explore more art')}
+      </section>
+      <div data-checkout-action hidden><p>Use Stripe test details only. This purchase simulates payment without shipping, tax or physical delivery.</p>
+        <button class="button" type="button" data-checkout-button>Continue to Stripe sandbox</button>
+        <button class="text-link" type="button" data-release-order hidden>Release this reservation</button>
+      </div>
     </div>` : ''}
     <div class="listing-actions">${sold ? link(artistHref(artist), 'See more from this artist') :
       gallery ? link(placeHref(gallery), 'View the gallery', 'button') : contact ? link(contact, 'Ask about this work', canCheckout?'text-link':'button') : ''}

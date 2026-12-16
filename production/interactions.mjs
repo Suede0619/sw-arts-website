@@ -416,6 +416,8 @@ if (artCheckout) {
   const status=artCheckout.querySelector('[data-checkout-status]');
   const action=artCheckout.querySelector('[data-checkout-action]');
   const button=artCheckout.querySelector('[data-checkout-button]');
+  const release=artCheckout.querySelector('[data-release-order]');
+  const receipt=artCheckout.querySelector('[data-order-receipt]');
   const params=new URLSearchParams(location.search);
   const order=params.get('order');
   const returned=params.get('checkout');
@@ -430,29 +432,61 @@ if (artCheckout) {
     if(!res.ok) throw new Error(data.message || 'Checkout is unavailable. Try again.');
     return data;
   }
-  async function prepare() {
+  async function prepare(attempt=0) {
     if(order && ['returned','canceled'].includes(returned)) {
       const result=await call('/return/'+encodeURIComponent(order));
       if (result.workId!==work) throw new Error('This purchase reference belongs to a different artwork.');
       if(result.state==='paid') {
-        status.textContent='Sandbox payment confirmed. Order '+result.reference+'.';
+        action.hidden=true;
+        status.textContent='Test payment confirmed.';
+        receipt.querySelector('[data-receipt-title]').textContent=result.title || document.querySelector('h1').textContent;
+        receipt.querySelector('[data-receipt-id]').textContent=result.reference;
+        receipt.querySelector('[data-receipt-price]').textContent=usd.format(result.amount/100);
+        receipt.hidden=false;
+        status.focus();
+        return;
+      }
+      if(result.state==='reserved' && returned==='returned') {
+        status.textContent='Checking your test payment with Stripe…';
+        if(attempt<4) {
+          await new Promise(resolve=>setTimeout(resolve,1500));
+          return prepare(attempt+1);
+        }
+        status.textContent='Stripe is still processing your test payment. Refresh this page to check again.';
         return;
       }
       status.textContent=result.state==='expired' ? 'The sandbox checkout expired.' :
-        returned==='canceled' ? 'You returned without completing checkout. You can resume below.' :
-          'Your test payment is still being checked. Reload this page for the latest status.';
+        'You returned without paying. Resume checkout or release this work for another buyer.';
     }
     if (artCheckout.hasAttribute('data-sold')) return;
     const offer=await call('/availability/'+encodeURIComponent(artist)+'/'+encodeURIComponent(work));
+    if (offer.state==='reserved') status.textContent='Another collector has this work reserved. Please check back later.';
+    if (offer.state==='sold') status.textContent='This work has sold in the sandbox.';
     if(!['ready','resume'].includes(offer.state)) return;
     amount=offer.amount;
+    release.hidden=!(offer.state==='resume' && order && returned==='canceled');
     button.textContent=(offer.state==='resume' ? 'Resume Stripe sandbox checkout' : 'Continue to Stripe sandbox')+
       ' · '+usd.format(amount/100);
     action.hidden=false;
   }
   prepare().catch(error=>{status.textContent=error.message;});
+  release.addEventListener('click',async ()=>{
+    button.disabled=release.disabled=true;
+    try {
+      const result=await call('/release/'+encodeURIComponent(order),{});
+      if (result.state==='expired') {
+        action.hidden=true;
+        status.textContent='Reservation released. No charge was made.';
+        return;
+      }
+      await prepare();
+    } catch (error) {
+      status.textContent=error.message;
+      button.disabled=release.disabled=false;
+    }
+  });
   button.addEventListener('click',async ()=>{
-    button.disabled=true;
+    button.disabled=release.disabled=true;
     status.textContent='Opening Stripe sandbox…';
     try {
       const result=await call('/checkout',{artist,work,amount});
@@ -463,7 +497,7 @@ if (artCheckout) {
       location.assign(url.href);
     } catch (error) {
       status.textContent=error.message;
-      button.disabled=false;
+      button.disabled=release.disabled=false;
     }
   });
 }
