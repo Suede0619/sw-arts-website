@@ -1,13 +1,13 @@
 .purpose-essay {
   max-width: 84rem;
-  padding-block: clamp(2.75rem, 6vw, 6rem);
+  padding-block: clamp(2.0625rem, 4.5vw, 4.5rem);
 }
 .purpose-essay > header,
 .purpose-essay > section {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: 1.25rem clamp(2rem, 5vw, 5rem);
-  padding-bottom: clamp(2rem, 4vw, 4rem);
+  padding-bottom: clamp(1.5rem, 3vw, 3rem);
 }
 .purpose-essay .eyebrow { color: var(--clay); margin-bottom: .85rem; }
 .purpose-essay h1 { font-size: clamp(3rem, 5vw, 4.75rem); letter-spacing: -.04em; }
@@ -18,7 +18,7 @@
 .purpose-essay > section,
 .purpose-essay > nav {
   border-top: 1px solid var(--line);
-  padding-top: clamp(2rem, 4vw, 4rem);
+  padding-top: clamp(1.5rem, 3vw, 3rem);
 }
 .purpose-essay .essay-link { text-decoration: underline; text-decoration-color: var(--clay); text-underline-offset: .2em; }
 .purpose-essay .essay-link:hover { color: var(--clay); }

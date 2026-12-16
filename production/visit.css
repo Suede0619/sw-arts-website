@@ -1,21 +1,23 @@
-.visit-shell { max-width: 760px; margin-inline: auto; padding: 0 clamp(1rem,4vw,2rem) 7rem; }
+.visit-shell { max-width: 760px; margin-inline: auto; padding: 0 clamp(1rem,4vw,2rem) 5.25rem; }
 .site-frame:has(.visit-shell) > .site-header, .site-frame:has(.visit-shell) > .concierge-launch { display: none; }
 .visit-top { display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: 1rem; border-bottom: 1px solid var(--line); }
 .visit-top > div { display:flex; gap:.75rem; align-items:center; }
-.visit-top [data-visit-catalog] { display:inline-flex; align-items:center; min-height:44px; color:var(--forest); text-decoration:underline; text-underline-offset:.2em; }
+.visit-top [data-visit-catalog] { display:inline-flex; align-items:center; min-height:33px; color:var(--forest); text-decoration:underline; text-underline-offset:.2em; }
 .visit-brand { font-family: var(--serif); font-size: 1.5rem; }
 .visit-view h1 { font-size: clamp(2.4rem,8vw,4rem); line-height: 1.1; margin: 1.4rem 0 .6rem; }
 .visit-view h2 { font-size: 1.45rem; margin: 1.25rem 0 .55rem; }
 .visit-view p, .visit-dialog p { line-height: 1.5; margin-block: .55rem; }
-.visit-top button,.visit-view button,.visit-dialog button,.visit-tabs a,.visit-tabs button { min-height: 44px; }
-.visit-view button:not(.button),.visit-top button,.visit-dialog button:not(.button) { padding: .45rem .75rem; border: 1px solid var(--line); background: var(--white); color: var(--ink); border-radius: .5rem; }
-.visit-view :is(input,select,textarea),.visit-dialog :is(input,select,textarea) { width: 100%; min-width: 0; min-height: 44px; padding: .55rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--white); }
+.visit-top button,.visit-view button,.visit-dialog button,.visit-tabs a,.visit-tabs button { min-height: 33px; }
+.visit-view button:not(.button),.visit-top button,.visit-dialog button:not(.button) { padding: .3375rem .75rem; border: 1px solid var(--line); background: var(--white); color: var(--ink); }
+.visit-view :is(input,select,textarea),.visit-dialog :is(input,select,textarea) { width: 100%; min-width: 0; min-height: 33px; padding: .4125rem .55rem; border: 1px solid var(--line); background: var(--white); }
+/* Align native date and time pickers with neighboring text fields. */
+:is(.visit-view,.visit-dialog) input:is([type=date],[type=time]) { block-size: max(33px, calc(1.2em + .825rem + 2px)); }
 .visit-view input[type=checkbox],.visit-dialog input[type=checkbox] { width: auto; min-height: auto; }
 .visit-view form,.visit-dialog form:not([method=dialog]) { display: grid; gap: .75rem; }
 .visit-view label,.visit-dialog label { display: grid; gap: .25rem; }
 .visit-view fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-.visit-view summary { min-height: 44px; padding: .6rem .25rem; cursor: pointer; }
-.visit-view .button,.visit-dialog .button { justify-content: center; padding: .65rem 1rem; border-radius: .5rem; }
+.visit-view summary { min-height: 33px; line-height: 1.2; padding: .45rem .25rem; cursor: pointer; }
+.visit-view .button,.visit-dialog .button { justify-content: center; padding: .4875rem 1rem; }
 .visit-actions { display: flex; align-items: start; gap: .5rem; flex-wrap: wrap; }
 .visit-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .visit-view > label:has(select[name=city]) { margin-bottom: .75rem; }
@@ -28,17 +30,17 @@
   .visit-top .visit-brand { font-size: 1.25rem; }
 }
 .visit-actions { align-items: center; margin-block: .6rem; }
-.visit-actions a { padding-block: .65rem; }
-.visit-tabs { position: fixed; z-index: 28; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%,760px); display: grid; grid-template-columns: 1fr 1fr 55px 1fr 1.55fr; gap: 2px; align-items: center; border: 1px solid var(--line); background: var(--paper); padding: .55rem .25rem max(.55rem, env(safe-area-inset-bottom)); box-shadow: 0 -6px 25px #292d2914; }
-.visit-tabs a { display: grid; align-content: center; text-align: center; padding: .15rem; line-height: 1.15; font-size: .9rem; border-radius: .5rem; }
+.visit-actions a { padding-block: .4875rem; }
+.visit-tabs { position: fixed; z-index: 28; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%,760px); display: grid; grid-template-columns: 1fr 1fr 43px 1fr 1.55fr; gap: 2px; align-items: center; border: 1px solid var(--line); background: var(--paper); padding: .4125rem .25rem max(.4125rem, env(safe-area-inset-bottom)); box-shadow: 0 -6px 25px #292d2914; }
+.visit-tabs a { display: grid; align-content: center; text-align: center; padding: .1125rem .15rem; line-height: 1.15; font-size: .9rem; }
 .visit-tabs a[aria-current=page],.visit-view button[aria-pressed=true] { color: var(--forest); background: #e0e8df; font-weight: 700; }
-.visit-tabs .visit-mic { display: grid; place-items: center; min-height: 49px; width: 49px; color: white; background: var(--forest); border: 0; border-radius: 50%; }
+.visit-tabs .visit-mic { display: grid; place-items: center; min-height: 37px; width: 37px; justify-self: center; color: white; background: var(--forest); border: 0; padding: 0; }
 .visit-mic svg { width: 23px; stroke: currentColor; fill: none; stroke-width: 1.5; }
 .visit-status { min-height: 1.5rem; color: var(--forest); }
 .visit-discovery-controls { display:flex; align-items:end; justify-content:space-between; gap:.75rem; margin-block:.85rem; }
 .visit-discovery-controls label { min-width:min(50%,11rem); }
 .visit-discovery-controls a { margin-bottom:.25rem; }
-.visit-deck { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; overflow-x:clip; padding-bottom:.6rem; overflow-clip-margin:6px; }
+.visit-deck { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; overflow-x:clip; padding-bottom:.45rem; overflow-clip-margin:6px; }
 .visit-deck .visit-card { grid-column: 1 / -1; position: relative; touch-action: pan-y; margin-top:.25rem;
   box-shadow:0 4px 0 -1px var(--wash),0 7px 0 -2px var(--line);
   transform: translateX(var(--visit-drag,0)) rotate(var(--visit-angle,0deg)); transition: transform .16s ease, opacity .16s ease; }
@@ -48,7 +50,7 @@
 .visit-card > img { width: 100%; display: block; height: clamp(155px,48vw,290px); object-fit: cover; background: var(--wash); }
 .visit-deck .visit-card > img { height:clamp(150px,32dvh,290px); cursor:grab; }
 .visit-card[data-kind=work] > img { object-fit: contain; }
-.visit-card > div,.visit-panel,.visit-stop { padding: .9rem; }
+.visit-card > div,.visit-panel,.visit-stop { padding: .675rem .9rem; }
 .visit-card-body h2 { margin:.3rem 0; }
 .visit-card-body > p { margin-block:.25rem; }
 .visit-card button.visit-flip { display: block; width: 100%; text-align: left; margin: .6rem 0 0; }
@@ -56,7 +58,7 @@
 .visit-deck-count { color: var(--muted); font-variant-numeric: tabular-nums; }
 .visit-stacks { display: flex; gap: .3rem; }
 .visit-stacks button { box-shadow: 0 3px 0 var(--wash),0 5px 0 var(--line); }
-.visit-stamp { position: absolute; z-index: 1; inset: .75rem auto auto .75rem; padding: .3rem .6rem; background: var(--white); color: var(--forest); border: 2px solid currentColor; border-radius: .35rem; font-weight: 700; }
+.visit-stamp { position: absolute; z-index: 1; inset: .75rem auto auto .75rem; padding: .225rem .6rem; background: var(--white); color: var(--forest); border: 2px solid currentColor; border-radius: .35rem; font-weight: 700; }
 .visit-stamp[data-direction=passed] { inset-inline:auto .75rem; color:var(--clay); }
 @media (max-width: 500px) {
   .visit-top { min-height:56px; }
@@ -69,19 +71,19 @@
 }
 .visit-timeline { display: grid; gap: .55rem; list-style: none; padding: 0; }
 .visit-stop { padding-left: 1rem; border-left: 4px solid var(--forest); }
-.visit-time-line { color: var(--clay); border-top: 1px dashed currentColor; padding: .4rem 0; }
+.visit-time-line { color: var(--clay); border-top: 1px dashed currentColor; padding: .3rem 0; }
 .visit-map { display: block; width: 100%; min-height: 190px; border: 1px solid var(--line); border-radius: .75rem; background: #e9e9dc; }
 .visit-map [role=button] { cursor: pointer; }
 .visit-map text { font: 700 12px system-ui; pointer-events: none; }
 .visit-map circle { fill: var(--forest); stroke: var(--white); stroke-width: 2; }
 .visit-map polyline { fill: none; stroke: var(--forest); stroke-width: 3; stroke-dasharray: 5 4; }
-.visit-dialog { border: 1px solid var(--line); border-radius: .9rem; padding: 0 1rem 1rem; width: min(calc(100% - 1rem),620px); max-height: min(85dvh,700px); overflow: auto; background: var(--paper); }
+.visit-dialog { border: 1px solid var(--line); border-radius: .9rem; padding: 0 1rem .75rem; width: min(calc(100% - 1rem),620px); max-height: min(85dvh,700px); overflow: auto; background: var(--paper); }
 .visit-dialog::backdrop { background: #292d2975; }
-.visit-dialog header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: .75rem; background: var(--paper); padding: .6rem 0; }
+.visit-dialog header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: .75rem; background: var(--paper); padding: .45rem 0; }
 .visit-dialog h2 { margin: 0; font-size: 1.4rem; }
 .visit-dialog-notice,.visit-muted { color: var(--muted); }
 .visit-chat { display: grid; gap: .5rem; max-height: 45dvh; overflow: auto; margin-block: .6rem; }
-.visit-chat p { padding: .5rem .75rem; border-radius: .65rem; margin: 0; background: var(--white); }
+.visit-chat p { padding: .375rem .75rem; border-radius: .65rem; margin: 0; background: var(--white); }
 .visit-chat p[data-person="you"] { background: #e0e8df; margin-left: 1.5rem; }
 .visit-recording { display: flex; align-items: center; gap: .75rem; }
 .visit-recording meter { min-width: 5rem; }
@@ -90,7 +92,7 @@
 .visit-card-list .visit-card h3 { margin: 0; }
 .visit-message { border-inline-start: 3px solid var(--line); padding-inline-start: .6rem; overflow-wrap: anywhere; }
 .visit-panel + .visit-panel { margin-top: .6rem; }
-.visit-plain { padding-block: .5rem; }
+.visit-plain { padding-block: .375rem; }
 .visit-dialog .visit-detail-image { width: 100%; max-height: 290px; object-fit: contain; }
 .visit-shell :focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
 @media (max-width: 500px) { .visit-dialog { margin: auto auto 0; } }

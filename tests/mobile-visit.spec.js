@@ -241,10 +241,18 @@ test('catalog navigation, city headings and tab titles stay aligned', async ({ p
     await expect(page.locator('#visit-view h1')).toHaveText('Your ' + name + ' Itinerary');
     await expect(page.getByRole('combobox',{name:'Explore a city'})).toHaveValue(city);
     await expect(page.locator('select[name=interest]')).toHaveCSS('padding-right','40px');
+    for (const field of ['select[name=interest]', 'input[type=date]', 'input[type=time]', 'form button.button', '.visit-mic']) {
+      const control = page.locator('.visit-shell').locator(field).first();
+      await expect(control).toHaveCSS('border-radius', '0px');
+      const height = await control.evaluate(el => el.getBoundingClientRect().height);
+      expect(height).toBeGreaterThanOrEqual(32);
+      expect(height).toBeLessThanOrEqual(38);
+    }
     for (const [view,label] of Object.entries(sections)) {
       await page.goto('https://visit.test/' + city + '/' + view);
       const heading = label + ' in ' + name;
       await expect(page.locator('h1')).toHaveText(heading);
+      if (view === 'galleries') expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await expect(page).toHaveTitle(heading + ' | ArtSouthwest');
       if (width < 700) await header.locator('.menu-button').click();
       await expect(header.locator('nav:visible a.active')).toHaveText(label);
