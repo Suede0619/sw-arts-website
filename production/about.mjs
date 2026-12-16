@@ -44,7 +44,7 @@ export function renderAbout({ title, artistOrigin, link }) {
       <h2>Living with a work</h2>
       <div>
         <p>Buying a first piece can begin with a very ordinary question. Will it fit above the table where I have breakfast? A collector looking from far away might ask to see the edge of a canvas or the back of a frame. We want people to know whom to ask, what the work costs and what it will take to bring it home. A conversation with the seller can settle the practical questions about availability and delivery while you decide how you feel about the piece.</p>
-        <p>We owe artists the same clarity. Artists can submit work for free. Our invitation explains the 20% commission on completed artwork sales through ArtSouthwest. While we test online checkout, buyers can contact the artist or gallery directly.</p>
+        <p>We owe artists the same clarity. Artists can submit work for free. They can review the listing terms before uploading a photo of each piece. While we test online checkout, buyers can contact the artist or gallery directly.</p>
         <p>Think again of that sliver of linen. You might see it every morning at breakfast. You might leave the painting in Taos and notice a line of light on the hills all the way home. Either way, you know the artist’s name. Our hope is that you’ll look for their next painting, and that the last one helped pay for the time to make it.</p>
       </div>
     </section>

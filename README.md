@@ -43,7 +43,7 @@ The prototype connects no model API, Stripe, card entry, seller enrollment, emai
 
 The six demo studies use generated images and fictional sizes and prices. They offer no physical work for sale and carry no attribution to living artists. Real artist and venue records remain candidates without participation agreements. Their October 19, 2026 source observations need refreshing. See [ASSETS.md](ASSETS.md) for image provenance.
 
-The direct-artist production proposal takes zero platform commission, with a separately funded processing policy. Gallery/estate/resale arrangements differ. The preview requests no search indexing.
+The original zero-commission proposal is historical. The live artist form explains the commission and delisting terms at the artwork upload step. The preview requests no search indexing.
 
 ## Local preview
 

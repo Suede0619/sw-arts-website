@@ -10,7 +10,7 @@ Public documents and website copy are anonymous and unattributed. Omit project-p
 
 Follow the [ART writing guide](https://github.com/Suede0619/taosarts/blob/main/WRITING-GUIDE.md) for copy, headings and documentation. Keep original generation prompts as source records.
 
-Purpose: help artists sell art so they can remain in Taos. Preserve a beautiful, welcoming experience, collector confidence, free core artist discovery. The current artist invitation discloses 20% on completed artwork sales through ArtSouthwest. Seller authority, fee basis, processing, delivery and refund terms need approval before enabling checkout.
+Purpose: help artists sell art so they can remain in Taos. Preserve a beautiful, welcoming experience, collector confidence, free core artist discovery. The artist form discloses a 20% commission on any sale while listed and 90 days’ notice for delisting before each artwork upload. Seller authority, fee basis, processing, delivery and refund terms need approval before enabling checkout.
 
 Read README.md, ASSETS.md and the ArtSouthwest documents at `../PROJECT-BASELINE.md` and `../website-spec/` when available. Shared repository rules remain at `../../AGENTS.md`. Audo Copenhagen #11 is the provisional reference, adapted originally. Final design approval is pending prototype review.
 
