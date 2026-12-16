@@ -9,7 +9,7 @@
 .photo-credits .filter-bar { align-items: center; margin-bottom: 2rem; }
 .photo-credits .filter-field { flex: 1 1 22rem; max-width: 30rem; }
 .photo-credits .filter-field input { width: 100%; }
-.photo-credits [data-filter-count] { align-self: flex-end; padding-block: .65rem; }
+.photo-credits [data-filter-count] { align-self: flex-end; padding-block: .4875rem; }
 .credit-cities {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
@@ -18,14 +18,14 @@
 .credit-city:not(:has([data-filter-item]:not([hidden]))) { display: none; }
 .credit-city h2 { color: var(--forest); }
 .credit-city dl { margin-bottom: 0; }
-.credit-city dl > div { padding: 1.2rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.credit-city dl > div { padding: .9rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .credit-city dt { margin: 0; font: 1.4rem/1.3 var(--serif); }
 .credit-city dd { margin-block-start: .25rem; }
 .credit-city .credit-listing { text-decoration: none; }
 .credit-city .credit-listing:hover { text-decoration: underline; }
 .credit-city a:hover { color: var(--clay); }
 .credit-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
-.credit-links a { padding-block: .25rem; color: var(--clay); }
+.credit-links a { padding-block: .1875rem; color: var(--clay); }
 @media (max-width: 48rem) {
   .photo-credits .page-lead { grid-template-columns: minmax(0, 1fr); }
   .photo-credits .filter-bar { gap: .5rem; }
@@ -34,7 +34,7 @@
 .artist-portrait-detail, .weekly-image { margin: 0; min-width: 0; }
 .artist-portrait-detail { display: grid; grid-template-rows: 1fr auto; }
 .artist-portrait-detail figcaption, .weekly-image figcaption, .place-detail-art figcaption {
-  padding: .5rem .75rem;
+  padding: .375rem .75rem;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
