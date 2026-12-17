@@ -221,6 +221,7 @@ test('artwork details put the title beside the art and offer a private purchase 
   await expect(trail).not.toContainText('ArtSouthwest');
   await expect(page.locator('.object-price')).toHaveText('$1,500.00');
   await expect(page.locator('[data-art-checkout]')).toHaveCount(0);
+  await expect(page.locator('[data-inquiry-toggle]')).toHaveCSS('font-weight', '400');
   const box=sel=>page.locator(sel).boundingBox();
   for (const width of [1566,768,390,320]) {
     await page.setViewportSize({width,height:880});
@@ -307,6 +308,7 @@ test('phone plan keeps the map and day tabs linked and reopens a named route',as
   await page.getByRole('button',{name:'2. Wilder Nightingale Fine Art'}).click();
   await page.getByRole('button',{name:'Move to tomorrow'}).click();
   await expect(page.getByRole('button',{name:'Tomorrow',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByRole('button',{name:'Tomorrow',exact:true})).toHaveCSS('font-weight', '400');
   await page.getByRole('button',{name:'1. Wilder Nightingale Fine Art'}).click();
   await page.getByRole('button',{name:'Do it today'}).click();
   await expect(page.getByRole('button',{name:'Today',exact:true})).toHaveAttribute('aria-pressed','true');
@@ -349,11 +351,13 @@ test('catalog navigation, city headings and tab titles stay aligned', async ({ p
     await page.setViewportSize({width,height:830});
     await page.goto('https://visit.test/' + city);
     await expect(page.locator('.region-button')).toHaveText('Explore ' + name);
+    await expect(page.locator('.region-button')).toHaveCSS('font-weight', '400');
     await expect(page.locator('.artist-submissions')).toHaveAttribute('target','_blank');
     const header = page.locator('.site-header');
     expect(await header.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await page.locator('.hero-actions').getByRole('link',{name:'Create an Itinerary'}).click();
     await expect(page.locator('#visit-view h1')).toHaveText('Your ' + name + ' Itinerary');
+    await expect(page.locator('.visit-tabs [aria-current=page]')).toHaveCSS('font-weight', '400');
     await expect(page.getByRole('combobox',{name:'Explore a city'})).toHaveValue(city);
     await expect(page.locator('select[name=interest]')).toHaveCSS('padding-right','40px');
     for (const field of ['select[name=interest]', 'input[type=date]', 'input[type=time]', 'form button.button', '.visit-mic']) {
