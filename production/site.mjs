@@ -56,8 +56,12 @@ function sectionHeading(label, title, href, cta) {
   return `<div class="section-heading"><div>${label ? `<span class="eyebrow">${esc(label)}</span>` : ''}<h2>${esc(title)}</h2></div>${href ? link(href, cta) : ''}</div>`;
 }
 
+function breadcrumb(city, parent, parentLabel) {
+  return `<div class="breadcrumb"><a href="/" class="sun-brand">${wordmark}</a><span>/</span><a href="/${city}">${cities[city]}</a>${parent ? `<span>/</span><a href="${parent}">${esc(parentLabel)}</a>` : ''}</div>`;
+}
+
 function lead(city, title, copy, parent, parentLabel) {
-  return `<div class="page-lead"><div class="breadcrumb"><a href="/" class="sun-brand">${wordmark}</a><span>/</span><a href="/${city}">${cities[city]}</a>${parent ? `<span>/</span><a href="${parent}">${esc(parentLabel)}</a>` : ''}</div>
+  return `<div class="page-lead">${breadcrumb(city, parent, parentLabel)}
     <div class="page-lead-row"><div><h1>${esc(title)}</h1>${copy ? `<p>${esc(copy)}</p>` : ''}</div></div></div>`;
 }
 
@@ -269,25 +273,52 @@ function artworkFigure(photo, title, large=false) {
     ${photo.credit ? `<figcaption>${esc(photo.credit)}</figcaption>` : ''}</figure>`;
 }
 
-function detailWork(work, places, artCheckout) {
+function purchaseInquiry(contact, gallery) {
+  return `<form class="purchase-inquiry" id="purchase-inquiry" data-purchase-inquiry method="post" hidden>
+    <p>We’ll call you about availability and how to buy this work. A request doesn’t reserve the piece.</p>
+    <div class="inquiry-fields">
+      <label>Name<input name="name" autocomplete="name" maxlength="120" required></label>
+      <label>Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="32" required></label>
+    </div>
+    <label class="inquiry-consent"><input type="checkbox" name="consent" required> You may call me about this artwork.</label>
+    <div class="inquiry-actions"><button class="button" type="submit">Request a call</button>
+      ${gallery ? link(placeHref(gallery), 'View the gallery') : contact ? link(contact, 'Contact the artist') : ''}</div>
+    <p role="alert" data-inquiry-error></p>
+  </form>`;
+}
+
+function purchaseOptions(work, places, artCheckout, purchasePreview) {
   const artist = work.artist;
-  const gallery = work.seller==='gallery' && places.find(place=>place.category==='gallery' &&
+  const sold = work.availability === 'sold';
+  const amount = price(work);
+  const direct = work.seller === 'artist';
+  const checkout = artCheckout && direct && amount && !purchasePreview;
+  const gallery = !direct && places.find(place => place.category === 'gallery' &&
     place.name.toLowerCase().trim() === String(work.galleryName || '').toLowerCase().trim());
-  const contact = work.seller==='artist' ? external(artist.contactLink) || external(artist.website) : '';
-  const dims = work.dimensions;
-  const size = dims ? [dims.height, dims.width, dims.depth].filter(Boolean).join(' × ') + ' ' + dims.unit : '';
-  const [first, ...alternates] = work.images;
-  const canCheckout=artCheckout && work.seller==='artist' && price(work);
-  const sold=work.availability==='sold';
-  return `<section class="full-section inset bottom-space">${lead(artist.market, work.title, '', artistHref(artist), artist.name)}
-    <div class="catalog-detail">${artworkFigure(first,work.title,true)}<div class="object-copy">
-    <p>${link(artistHref(artist), artist.name)}</p>${sold ? `<p class="object-price">${work.sandboxSale?'Sold in sandbox':'Sold'}</p>` :
-      price(work) ? `<p class="object-price">${esc(price(work))}</p>` : ''}
-    <dl class="facts-table"><div><dt>Medium</dt><dd>${esc(work.medium)}</dd></div>${size ? `<div><dt>Dimensions</dt><dd>${esc(size)}</dd></div>` : ''}
-    ${work.year ? `<div><dt>Year</dt><dd>${esc(work.year)}</dd></div>` : ''}${work.edition ? `<div><dt>Edition</dt><dd>${esc(work.edition)}</dd></div>` : ''}
-    ${work.galleryName ? `<div><dt>Representing gallery</dt><dd>${esc(work.galleryName)}</dd></div>` : ''}</dl>
-    ${canCheckout ? `<div class="art-checkout" data-art-checkout data-artist="${esc(artist.slug)}" data-work="${esc(work.id)}"${sold?' data-sold':''}>
+  const contact = direct ? external(artist.contactLink) || external(artist.website) : '';
+  const label = sold ? (work.sandboxSale ? 'Sold in sandbox' : 'Sold') : amount;
+  let action;
+  if (sold) {
+    action = link(artistHref(artist), 'See more from this artist');
+  } else if (purchasePreview) {
+    const title = direct && amount ? 'Purchase now' : 'Inquire to purchase';
+    action = purchasePreview.published ?
+      `<a class="purchase-button" href="${workHref(work)}#purchase" rel="noreferrer" target="_blank">${title}</a>` :
+      `<button type="button" class="purchase-button" disabled>${title}</button>`;
+  } else {
+    action = `${checkout ? '<button class="purchase-button" type="button" data-checkout-action data-checkout-button hidden>Purchase now</button>' : ''}
+      <button type="button" class="purchase-button" data-inquiry-toggle aria-controls="purchase-inquiry" aria-expanded="false"${checkout ? ' hidden' : ''}>Inquire to purchase</button>`;
+  }
+  return `<div id="purchase" class="art-checkout" data-artist="${esc(artist.slug)}" data-work="${esc(work.id)}"${checkout ? ' data-art-checkout' : ''}${sold ? ' data-sold' : ''}>
+    <div class="work-buy-row">
+      ${label ? `<p class="object-price">${esc(label)}</p>` : ''}
+      ${action}
+      ${save(workHref(work), work.title, artist.name, true)}
+    </div>
+    ${purchasePreview && !sold ? `<p class="purchase-note">${purchasePreview.published ? 'Opens the published listing in the test catalog.' : 'Checkout opens after publication.'}</p>` : ''}
+    ${checkout ? `<p class="purchase-note sandbox-note">Stripe sandbox. Test payments only. No shipping or tax.</p>
       <p role="status" data-checkout-status tabindex="-1"></p>
+      <button class="text-link" type="button" data-release-order hidden>Release this reservation</button>
       <section data-order-receipt hidden aria-label="Order receipt">
         <h2>Your receipt</h2>
         <dl>
@@ -299,14 +330,34 @@ function detailWork(work, places, artCheckout) {
         <p>No real charge was made. This test order has no shipping, tax or physical delivery.</p>
         ${link('/'+artist.market+'/art', 'Explore more art')}
       </section>
-      <div data-checkout-action hidden><p>Use Stripe test details only. This purchase simulates payment without shipping, tax or physical delivery.</p>
-        <button class="button" type="button" data-checkout-button>Continue to Stripe sandbox</button>
-        <button class="text-link" type="button" data-release-order hidden>Release this reservation</button>
+    ` : ''}
+    ${!sold && !purchasePreview ? purchaseInquiry(contact, gallery) : ''}
+    ${!sold && !purchasePreview ? '<p role="status" data-inquiry-status tabindex="-1"></p>' : ''}
+  </div>`;
+}
+
+function detailWork(work, places, artCheckout, purchasePreview) {
+  const artist = work.artist;
+  const dims = work.dimensions;
+  const size = dims ? [dims.height, dims.width, dims.depth].filter(Boolean).join(' × ') + ' ' + dims.unit : '';
+  const [first, ...alternates] = work.images;
+  return `<section class="full-section inset bottom-space work-detail">
+    <div class="page-lead">${breadcrumb(artist.market, artistHref(artist), artist.name)}</div>
+    <div class="catalog-detail">
+      ${artworkFigure(first,work.title,true)}
+      <div class="object-copy">
+        <h1>${esc(work.title)}</h1>
+        ${link(artistHref(artist), artist.name, 'work-artist')}
+        <dl class="facts-table">
+          <div><dt>Medium</dt><dd>${esc(work.medium)}</dd></div>
+          ${size ? `<div><dt>Dimensions</dt><dd>${esc(size)}</dd></div>` : ''}
+          ${work.year ? `<div><dt>Year</dt><dd>${esc(work.year)}</dd></div>` : ''}
+          ${work.edition ? `<div><dt>Edition</dt><dd>${esc(work.edition)}</dd></div>` : ''}
+          ${work.galleryName ? `<div><dt>Representing gallery</dt><dd>${esc(work.galleryName)}</dd></div>` : ''}
+        </dl>
+        ${purchaseOptions(work, places, artCheckout, purchasePreview)}
       </div>
-    </div>` : ''}
-    <div class="listing-actions">${sold ? link(artistHref(artist), 'See more from this artist') :
-      gallery ? link(placeHref(gallery), 'View the gallery', 'button') : contact ? link(contact, 'Ask about this work', canCheckout?'text-link':'button') : ''}
-      ${save(workHref(work), work.title, artist.name, true)}</div></div></div>
+    </div>
     <div class="detail-story"><h2>About this work</h2><p>${esc(work.story)}</p></div>
     ${alternates.some(photo=>media(photo)) ? `<section class="artwork-views"><h2>More views</h2><div class="art-grid">
       ${alternates.filter(photo => media(photo)).map(photo => artworkFigure(photo,work.title)).join('')}</div></section>` : ''}</section>`;
@@ -370,7 +421,7 @@ export function createCatalog(places, assets) {
   const usesPublications = path => /^\/(?:$|discover$|plan$|saved$|(?:taos|santa-fe)(?:\/?$|\/(?:art|artists)(?:\/|$)))/.test(path);
   return {
     usesPublications,
-    render(path, published = [], { artistOrigin = 'https://artist.artsouthwest.com', editorial, mobileVisit = false, mobileDemo = false, standaloneVisit = false, artCheckout = false, query = new URLSearchParams(), now = new Date() } = {}) {
+    render(path, published = [], { artistOrigin = 'https://artist.artsouthwest.com', editorial, mobileVisit = false, mobileDemo = false, standaloneVisit = false, artCheckout = false, purchasePreview = null, query = new URLSearchParams(), now = new Date() } = {}) {
       const parts = path.split('/').filter(Boolean);
       const [rawCity, view, slug, workId] = parts;
       const city = cityPattern.test(rawCity) ? rawCity : 'taos';
@@ -399,7 +450,7 @@ export function createCatalog(places, assets) {
         } else if (view === 'artists' && slug && parts.length <= 4) {
           const artist = artists.find(item => item.slug === slug);
           const work = artist && workId && artist.works.find(item => item.id === workId);
-          if (work) { title = work.title; content = detailWork(work, places, artCheckout); }
+          if (work) { title = work.title; content = detailWork(work, places, artCheckout, purchasePreview); }
           else if (artist && !workId) { title = artist.name; content = detailArtist(artist); }
         } else if (routes.has(view) && !slug) {
           const category = routes.get(view);
