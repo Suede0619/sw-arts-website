@@ -135,7 +135,9 @@ test('approved artist gallery links to accessible artwork and a guest can start 
     checkoutPayload=route.request().postDataJSON();
     return route.fulfill({json:{url:'https://checkout.stripe.com/test_art_fixture'}});
   });
-  await page.route(api+'/return/'+order,route=>route.fulfill({json:{state:'paid',reference:'49D76FBF',title:work.title,amount:18000,workId}}));
+  await page.route(api+'/return/'+order,route=>route.fulfill({json:{
+    state:'paid',reference:'49D76FBF',title:work.title,amount:18000,tax:1437,total:19437,workId,
+  }}));
   await page.route('https://checkout.stripe.com/test_art_fixture',route=>route.fulfill({body:'Fictional Stripe page'}));
   await page.goto(profile);
   await expect(page.getByText(artist.bio)).toBeVisible();
@@ -148,6 +150,7 @@ test('approved artist gallery links to accessible artwork and a guest can start 
   await expect(page.getByText('Fictional studio')).toBeVisible();
   await expect(page.locator('.object-price')).toHaveText('$180.00');
   await expect(page.locator('.sandbox-note')).toBeVisible();
+  await expect(page.locator('.sandbox-note')).toContainText('adds any applicable tax');
   await expect(page.getByRole('button',{name:'Inquire to purchase'})).toHaveCount(0);
   await page.getByRole('button',{name:'Purchase now'}).click();
   await expect(page).toHaveURL('https://checkout.stripe.com/test_art_fixture');
@@ -156,7 +159,9 @@ test('approved artist gallery links to accessible artwork and a guest can start 
   await expect(page.locator('[data-art-checkout]').getByRole('status')).toContainText('Test payment confirmed.');
   const receipt=page.getByRole('region',{name:'Order receipt'});
   await expect(receipt).toContainText('49D76FBF');
-  await expect(receipt).toContainText('$180.00');
+  await expect(receipt.locator('[data-receipt-price]')).toHaveText('$180.00');
+  await expect(receipt.locator('[data-receipt-tax]')).toHaveText('$14.37');
+  await expect(receipt.locator('[data-receipt-total]')).toHaveText('$194.37');
   await expect(receipt).toContainText(work.title);
   await expect(receipt).toContainText('No real charge');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
@@ -164,6 +169,31 @@ test('approved artist gallery links to accessible artwork and a guest can start 
   await page.goto(profile+'/'+soldId);
   await expect(page.getByText('Sold in sandbox')).toBeVisible();
   await expect(page.getByRole('button',{name:/Purchase now/})).toHaveCount(0);
+});
+
+test('a signed-in collector sees the full test payment and tax in purchase history',async({page})=>{
+  await preview(page,{artCheckout:true});
+  const fixtures={
+    session:{user:{id:'collector'},artStripe:true},
+    state:{state:{decisions:{},plans:[]},version:1},
+    works:{mine:[],others:[]},offers:[],
+    'art-stripe/orders':[
+      {title:'Blue horizon',state:'paid',amount:100,tax:8,total:108},
+      {title:'Lost canyon',state:'paid',amount:200,tax:0,total:200},
+      {title:'Morning shadow',state:'reserved',amount:300},
+    ],
+  };
+  for(const [name,json] of Object.entries(fixtures)){
+    await page.route('https://visit.test/api/visit-app/'+name,route=>route.fulfill({json}));
+  }
+  await page.goto('https://visit.test/saved#stripe-success');
+  const history=page.locator('#visit-view');
+  await expect(history).toContainText('Blue horizon · $1.08 · Paid in sandbox');
+  await expect(history).toContainText('Artwork $1.00 · Tax $0.08');
+  await expect(history).toContainText('Artwork $2.00 · Tax $0.00');
+  await expect(history).toContainText('Morning shadow · $3.00 · Awaiting payment');
+  await expect(history).not.toContainText(/commission|No purchases yet|unavailable/i);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
 
 test('artwork details put the title beside the art and offer a private purchase inquiry below the facts', async ({page}) => {

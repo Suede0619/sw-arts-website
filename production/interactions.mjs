@@ -486,7 +486,10 @@ if (artCheckout) {
         status.textContent='Test payment confirmed.';
         receipt.querySelector('[data-receipt-title]').textContent=result.title || document.querySelector('h1').textContent;
         receipt.querySelector('[data-receipt-id]').textContent=result.reference;
-        receipt.querySelector('[data-receipt-price]').textContent=usd.format(result.amount/100);
+        const money=cents=>Number.isSafeInteger(cents) ? usd.format(cents/100) : 'Unavailable';
+        receipt.querySelector('[data-receipt-price]').textContent=money(result.amount);
+        receipt.querySelector('[data-receipt-tax]').textContent=money(result.tax);
+        receipt.querySelector('[data-receipt-total]').textContent=money(result.total);
         receipt.hidden=false;
         status.focus();
         return;

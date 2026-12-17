@@ -316,7 +316,7 @@ function purchaseOptions(work, places, artCheckout, purchasePreview) {
       ${save(workHref(work), work.title, artist.name, true)}
     </div>
     ${purchasePreview && !sold ? `<p class="purchase-note">${purchasePreview.published ? 'Opens the published listing in the test catalog.' : 'Checkout opens after publication.'}</p>` : ''}
-    ${checkout ? `<p class="purchase-note sandbox-note">Stripe sandbox. Test payments only. No shipping or tax.</p>
+    ${checkout ? `<p class="purchase-note sandbox-note">Stripe sandbox. Test payments only. Checkout adds any applicable tax to the artwork price. No delivery.</p>
       <p role="status" data-checkout-status tabindex="-1"></p>
       <button class="text-link" type="button" data-release-order hidden>Release this reservation</button>
       <section data-order-receipt hidden aria-label="Order receipt">
@@ -325,9 +325,11 @@ function purchaseOptions(work, places, artCheckout, purchasePreview) {
           <div><dt>Artwork</dt><dd data-receipt-title></dd></div>
           <div><dt>Artist</dt><dd>${esc(artist.name)}</dd></div>
           <div><dt>Order</dt><dd data-receipt-id></dd></div>
-          <div><dt>Test payment</dt><dd data-receipt-price></dd></div>
+          <div><dt>Artwork price</dt><dd data-receipt-price></dd></div>
+          <div><dt>Tax</dt><dd data-receipt-tax></dd></div>
+          <div><dt>Test payment</dt><dd data-receipt-total></dd></div>
         </dl>
-        <p>No real charge was made. This test order has no shipping, tax or physical delivery.</p>
+        <p>No real charge or delivery. This receipt records a test purchase.</p>
         ${link('/'+artist.market+'/art', 'Explore more art')}
       </section>
     ` : ''}

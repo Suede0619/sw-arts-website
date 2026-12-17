@@ -282,8 +282,10 @@ export function collections(ui, state) {
       panel.replaceChildren(el('h3','Stripe sandbox orders'));
       if (!rows.length) panel.append(el('p','No Stripe sandbox orders yet.'));
       for(const row of rows) {
-        panel.append(el('p',row.title+' · '+money(row.amount)+' · '+orderLabel[row.state],'visit-panel'));
-        if(row.state==='paid') panel.append(el('p','Artist '+money(row.artist)+' · ArtSouthwest commission '+money(row.fee),'visit-muted'));
+        const paid=row.state==='paid';
+        const amount=paid ? money(row.total) || 'Total unavailable' : money(row.amount);
+        panel.append(el('p',row.title+' · '+amount+' · '+orderLabel[row.state],'visit-panel'));
+        if(paid) panel.append(el('p','Artwork '+money(row.amount)+' · Tax '+(money(row.tax)||'unavailable'),'visit-muted'));
       }
     } catch(error) { panel.replaceChildren(el('p',error.message)); }
   }
@@ -318,13 +320,12 @@ export function collections(ui, state) {
       const purchases=[...demo.map(item=>[indexed.get(item.id)?.title,item.amount,'Demo purchase · '+item.date]),
         ...market.offers.filter(row=>row.state==='complete'&&row.role==='buyer').map(row=>[row.title,row.amount,'Completed test purchase'])];
       for(const [title,amount,label] of purchases)view.append(el('p',[title,money(amount),label].filter(Boolean).join(' · '),'visit-panel'));
-      if(!purchases.length)view.append(el('p','No purchases yet.'));
       if(state.session().artStripe && state.session().user) {
         const panel=el('section');
         panel.append(el('p','Checking your Stripe sandbox orders…'));
         view.append(panel);
         stripeOrders(panel);
-      }
+      } else if(!purchases.length) view.append(el('p','No purchases yet.'));
       return;
     }
     if(section==='Other collectors'||section==='Offers') {
