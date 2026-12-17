@@ -81,8 +81,31 @@
 .journal.full-bleed > .journal-image { margin-inline-start: var(--gutter); }
 .journal.full-bleed > .journal-copy:only-child { grid-column: 1 / -1; }
 .journal img { width: 100%; height: 100%; object-fit: cover; }
-.artist-story img { object-fit: contain; background: var(--paper); }
 .journal-copy p { white-space: pre-line; }
+.artist-story { display: flex; }
+.artist-story > img {
+  flex: none; align-self: flex-start; width: auto; height: auto;
+  max-width: 42%; max-height: clamp(22rem, 28vw, 27rem);
+}
+.artist-bio {
+  flex: 1; min-width: 0; background: var(--wash);
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  gap: 1.25rem; padding: clamp(2rem, 3vw, 3rem) var(--gutter); overflow-wrap: anywhere;
+}
+.artist-bio h2 { margin: 0; font-size: clamp(2rem, 3vw, 2.375rem); }
+.artist-bio p {
+  margin: 0; max-width: 29rem; color: var(--muted); font-size: .9375rem;
+  line-height: 1.65; white-space: pre-line;
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  .artist-bio { gap: 1rem; padding: 1.5rem 4%; }
+  .artist-bio p { font-size: .875rem; }
+}
+@media (max-width: 700px) {
+  .artist-story { display: block; }
+  .artist-story > img { width: 100%; max-width: 100%; max-height: none; }
+  .artist-bio { gap: 1rem; padding: 1.75rem 7%; }
+}
 .place-image img { width: 100%; height: 100%; object-fit: cover; }
 .photo-credits-list dt { margin-block-start: 1.25rem; }
 .photo-credits-list dd { margin-inline-start: 0; color: var(--muted); }

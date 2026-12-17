@@ -14,10 +14,10 @@ const nextDates=date=>new Date(new Date(date+'T12:00:00Z').valueOf()+86400000).t
 const nicePrice=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);
 
 export function createEditorialPages({esc,image,link,lead}) {
-  function editorialImage(row, detail = false) {
+  function editorialImage(row, { detail = false, portrait = false } = {}) {
     if (!row.image) return '';
     const photo = image(row.image, row.imageAlt, { eager: detail });
-    const caption = row.imageCredit ? `<figcaption>${esc(row.imageCredit)}</figcaption>` : '';
+    const caption = !portrait && row.imageCredit ? `<figcaption>${esc(row.imageCredit)}</figcaption>` : '';
     return `<figure class="${detail ? 'place-detail-art' : 'weekly-image'}">${photo}${caption}</figure>`;
   }
   const card=row=>`<article class="calendar-row">${row.image ? `<a class="calendar-image" href="${href(row)}" tabindex="-1" aria-hidden="true">${image(row.image,'')}</a>` : ''}
@@ -57,7 +57,7 @@ export function createEditorialPages({esc,image,link,lead}) {
     const related=row.relatedId ? editorial.all?.find(item=>item.id===row.relatedId) : null;
     const openings=editorial.week?.filter(item=>item.relatedId===row.id)||[];
     return wrap(`${lead(city,row.title,'','/'+city+'/whats-on','What’s On')}
-      <div class="place-detail-hero">${editorialImage(row, true)}
+      <div class="place-detail-hero">${editorialImage(row, { detail: true })}
       <div class="place-detail-copy"><span class="eyebrow">${kinds[row.kind]} · ${esc(row.venue)}</span>
       <p class="calendar-date">${esc(dateLabel(row))}</p>
       ${states[row.scheduleStatus] || row.ended ? `<p class="editorial-status">${esc(states[row.scheduleStatus] || 'Ended')}</p>` : ''}
@@ -74,7 +74,7 @@ export function createEditorialPages({esc,image,link,lead}) {
       ${Object.entries(cityNames).map(([city,name])=>{
         const rows=issue.events.filter(row=>row.city===city);
         return rows.length ? '<h2>'+name+'</h2>'+rows.map(card).join('') : '';
-      }).join('')}${issue.artist ? `<h2>Artist story</h2><div class="weekly-story">${editorialImage(issue.artist)}
+      }).join('')}${issue.artist ? `<h2>Artist story</h2><div class="weekly-story">${editorialImage(issue.artist, { portrait: true })}
       <h3>${esc(issue.artist.title)}</h3><p>${esc(issue.artist.summary)}</p>${link('/'+issue.artist.city+'/artists/'+issue.artist.slug,'Meet the artist')}</div>` : ''}
       ${issue.sponsor ? `<aside class="weekly-sponsor"><p class="eyebrow">PAID SPONSORSHIP</p><h3>${esc(issue.sponsor.title)}</h3>
       ${editorialImage(issue.sponsor)}<p>${esc(issue.sponsor.summary)}</p>${link(issue.sponsor.destination,'Visit the sponsor')}</aside>` : ''}</article>` :

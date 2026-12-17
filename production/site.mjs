@@ -255,11 +255,12 @@ function detailPlace(place) {
 function detailArtist(artist) {
   const city = artist.market;
   const contact = external(artist.contactLink) || external(artist.website);
+  const portrait = media(artist.portrait);
   return `<section class="full-section inset bottom-space">${lead(city, artist.name, artist.city, '/' + city + '/artists', 'Artists')}
-    <div class="journal artist-story">${media(artist.portrait) ? `<figure class="artist-portrait-detail">
-      <div class="journal-image">${image(media(artist.portrait), artist.portrait.alt || artist.name, { width: 900, height: 650 })}</div>
-      ${artist.portrait.credit ? `<figcaption>${esc(artist.portrait.credit)}</figcaption>` : ''}</figure>` : ''}
-    <div class="journal-copy"><h2>About the artist</h2><p>${esc(artist.bio)}</p>${contact ? link(contact, 'Contact the artist') : ''}</div></div>
+    <div class="artist-story">
+      ${portrait ? image(portrait, artist.portrait.alt || artist.name, { width: 720, height: 900, eager: true }) : ''}
+      <div class="artist-bio"><h2>About the artist</h2><p>${esc(artist.bio)}</p>${contact ? link(contact, 'Contact the artist') : ''}</div>
+    </div>
     <div class="section">${sectionHeading('', 'Available work')}${artist.availableWorks.length ? `<div class="art-grid">${artist.availableWorks.map(artCard).join('')}</div>` : '<p class="muted">Check back for available work.</p>'}</div></section>`;
 }
 
