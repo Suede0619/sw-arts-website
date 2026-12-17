@@ -30,11 +30,11 @@
   .visit-top > div { gap: .5rem; }
   .visit-top button { padding-inline: .5rem; }
 }
-.visit-actions { align-items: center; margin-block: .6rem; }
+.visit-actions { align-items: center; margin-block: .75rem; }
 .visit-actions a { padding-block: .4875rem; }
 .visit-tabs { position: fixed; z-index: 28; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%,760px); display: grid; grid-template-columns: 1fr 1fr 43px 1fr 1.55fr; gap: 2px; align-items: center; border: 1px solid var(--line); background: var(--paper); padding: .4125rem .25rem max(.4125rem, env(safe-area-inset-bottom)); box-shadow: 0 -6px 25px #292d2914; }
 .visit-tabs a { display: grid; align-content: center; text-align: center; padding: .1125rem .15rem; line-height: 1.15; font-size: .9rem; }
-.visit-tabs a[aria-current=page],.visit-view button[aria-pressed=true] { color: var(--forest); background: #e0e8df; font-weight: 700; }
+.visit-tabs a[aria-current=page],.visit-view button[aria-pressed=true] { color: var(--forest); background: #e0e8df; }
 .visit-tabs .visit-mic { display: grid; place-items: center; min-height: 37px; width: 37px; justify-self: center; color: white; background: var(--forest); border: 0; padding: 0; }
 .visit-mic svg { width: 23px; stroke: currentColor; fill: none; stroke-width: 1.5; }
 .visit-status { min-height: 1.5rem; color: var(--forest); }
@@ -75,7 +75,7 @@
 .visit-time-line { color: var(--clay); border-top: 1px dashed currentColor; padding: .3rem 0; }
 .visit-map { display: block; width: 100%; min-height: 190px; border: 1px solid var(--line); border-radius: .75rem; background: #e9e9dc; }
 .visit-map [role=button] { cursor: pointer; }
-.visit-map text { font: 700 12px system-ui; pointer-events: none; }
+.visit-map text { font: 400 12px system-ui; pointer-events: none; }
 .visit-map circle { fill: var(--forest); stroke: var(--white); stroke-width: 2; }
 .visit-map polyline { fill: none; stroke: var(--forest); stroke-width: 3; stroke-dasharray: 5 4; }
 .visit-dialog { border: 1px solid var(--line); border-radius: .9rem; padding: 0 1rem .75rem; width: min(calc(100% - 1rem),620px); max-height: min(85dvh,700px); overflow: auto; background: var(--paper); }

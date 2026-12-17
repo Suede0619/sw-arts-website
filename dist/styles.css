@@ -10,6 +10,12 @@
 }
 
 /* Shared by the prototype and server-rendered catalog. */
+button, [role="button"], .button, .text-link, .concierge-launch, .plan-link,
+.region-button, .menu-button, input::file-selector-button { font-weight: 400; }
+/* Space adjacent copy without changing button heights or moving inline controls. */
+p:has(+ :where(button, .button)) { margin-block-end: .625rem; }
+:where(button, .button) + p { margin-block-start: .625rem; }
+.plan-controls { row-gap: .625rem; }
 .sun-brand { display: inline-flex; gap: .25em; align-items: center; white-space: nowrap; }
 .sun-brand .sun-mark { flex: none; width: 1.3em; height: auto; color: var(--clay); stroke-width: 2.8; }
 .footer-brand { place-self: start; }
