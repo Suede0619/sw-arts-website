@@ -8,3 +8,13 @@
 @media (pointer:coarse) {
   .save-button::after,.inline-save::after { content:""; position:absolute; inset:-6px; }
 }
+
+/* Shared by the prototype and server-rendered catalog. */
+.sun-brand { display: inline-flex; gap: .25em; align-items: center; white-space: nowrap; }
+.sun-brand .sun-mark { flex: none; width: 1.3em; height: auto; color: var(--clay); stroke-width: 2.8; }
+.footer-brand { place-self: start; }
+.breadcrumb { align-items: center; flex-wrap: wrap; }
+.wordmark img.sun-mark { width: 34px; }
+@media (max-width: 700px) {
+  .wordmark img.sun-mark { width: 26px; }
+}

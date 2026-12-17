@@ -1,7 +1,7 @@
-export function renderAbout({ title, artistOrigin, link }) {
+export function renderAbout({ wordmark, title, artistOrigin, link }) {
   return `<article class="full-section inset purpose-essay">
     <header>
-      <div><span class="eyebrow">ArtSouthwest</span><h1>${title}</h1></div>
+      <div><span class="eyebrow sun-brand">${wordmark}</span><h1>${title}</h1></div>
       <p>You have an hour in Taos before dinner. A small painting catches your eye through a gallery window. From the street you see a pale line of light between two hills. Up close, the light turns out to be a narrow strip of bare linen between two shades of green. You want to know who painted it and what else they’ve made. Our aim at ArtSouthwest is to help artists make a living in Taos and Santa Fe by turning moments of curiosity like this one into lasting relationships with collectors.</p>
     </header>
 

@@ -1,9 +1,10 @@
 .visit-shell { max-width: 760px; margin-inline: auto; padding: 0 clamp(1rem,4vw,2rem) 5.25rem; }
 .site-frame:has(.visit-shell) > .site-header, .site-frame:has(.visit-shell) > .concierge-launch { display: none; }
-.visit-top { display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: 1rem; border-bottom: 1px solid var(--line); }
-.visit-top > div { display:flex; gap:.75rem; align-items:center; }
+.visit-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; min-height: 68px; gap: .375rem 1rem; border-bottom: 1px solid var(--line); }
+.visit-top > div { display:flex; gap:.75rem; align-items:center; margin-inline-start:auto; }
 .visit-top [data-visit-catalog] { display:inline-flex; align-items:center; min-height:33px; color:var(--forest); text-decoration:underline; text-underline-offset:.2em; }
-.visit-brand { font-family: var(--serif); font-size: 1.5rem; }
+.visit-brand { font: clamp(1.15rem, 5.5vw, 1.5rem)/1 var(--serif); letter-spacing: -.035em; }
+.visit-brand .sun-mark { width: clamp(27px, 8vw, 36px); }
 .visit-view h1 { font-size: clamp(2.4rem,8vw,4rem); line-height: 1.1; margin: 1.4rem 0 .6rem; }
 .visit-view h2 { font-size: 1.45rem; margin: 1.25rem 0 .55rem; }
 .visit-view p, .visit-dialog p { line-height: 1.5; margin-block: .55rem; }
@@ -24,10 +25,10 @@
 @media (max-width: 510px) {
   .visit-field-grid label:has(select) { grid-column: 1 / -1; }
 }
-@media (max-width: 359px) {
+@media (max-width: 390px) {
   .visit-top { gap: .4rem; }
   .visit-top > div { gap: .5rem; }
-  .visit-top .visit-brand { font-size: 1.25rem; }
+  .visit-top button { padding-inline: .5rem; }
 }
 .visit-actions { align-items: center; margin-block: .6rem; }
 .visit-actions a { padding-block: .4875rem; }

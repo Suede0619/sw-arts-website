@@ -12,7 +12,7 @@ const studies = ['landscape','abstract','ceramic','sage'];
 const demoNames = ['Lark Vale','Rowan Finch','Sage Neri','Mara Quill','Tess Alder','River Sol','Inez Reed','Remy Pike'];
 const practices = ['Landscape painting','Textiles','Ceramics','Painting','Printmaking','Sculpture','Photography','Drawing'];
 
-export function renderVisit({ places, artists, editorial, path, query, demo, standalone, script, urls, media, esc }) {
+export function renderVisit({ wordmark, places, artists, editorial, path, query, demo, standalone, script, urls, media, esc }) {
   const venues = places.map(place => ({
     id:urls.place(place), kind:labels[place.category], type:'place', title:place.name,
     city:place.city, area:place.locality, description:place.description, address:place.visitContact?.exhibitionsOnly ? undefined : place.visitContact?.address,
@@ -65,7 +65,7 @@ export function renderVisit({ places, artists, editorial, path, query, demo, sta
     selected==='art' ? inCity(works)[0] : null;
   const tabLink=(name,label)=>`<a href="${esc(visitHref(name,city,standalone))}" data-visit-tab="${name}"${name===selected?' aria-current="page"':''}>${label}</a>`;
   return `<section class="visit-shell" data-visit-app data-visit-default="${selected}" data-visit-city="${city}">
-    <div class="visit-top"><a href="/" class="visit-brand">ArtSouthwest</a><div><a data-visit-catalog href="/${city}">Catalog</a><button type="button" data-visit-account hidden>Sign in</button></div></div>
+    <div class="visit-top"><a href="/" class="visit-brand sun-brand" aria-label="ArtSouthwest home">${wordmark}</a><div><a data-visit-catalog href="/${city}">Catalog</a><button type="button" data-visit-account hidden>Sign in</button></div></div>
     <div id="visit-view" class="visit-view" tabindex="-1">
       <h1>${esc(title)}</h1>
       ${first ? `<p>${cityName} · Swipe right to save or left to pass.</p><article class="visit-card" data-kind="${esc(first.type)}">
