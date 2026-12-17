@@ -88,6 +88,12 @@ test('the full artist portrait meets the biography at desktop and phone widths',
     expect(photo.width / photo.height).toBeCloseTo(.8);
     expect(bio.x + bio.width).toBeCloseTo(lead.x + lead.width, 1);
     expect(text.width).toBeLessThanOrEqual(464);
+    if (width <= 1140) {
+      await expect(page.locator('.concierge-launch')).toBeHidden();
+      await expect(page.locator('.mobile-menu .planner-link')).toHaveText('Create an Itinerary');
+    } else {
+      await expect(page.locator('.concierge-launch')).toBeVisible();
+    }
     if (width <= 700) {
       expect(photo.width).toBeCloseTo(bio.width);
       expect(photo.y + photo.height).toBeCloseTo(bio.y);
