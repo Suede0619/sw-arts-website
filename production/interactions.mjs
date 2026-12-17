@@ -409,12 +409,57 @@ for (const form of document.querySelectorAll('[data-editorial-form]')) {
   });
 }
 
+const inquiryForm = document.querySelector('[data-purchase-inquiry]');
+if (inquiryForm) {
+  const panel = inquiryForm.closest('.art-checkout');
+  const { artist, work } = panel.dataset;
+  const toggle = panel.querySelector('[data-inquiry-toggle]');
+  const submit = inquiryForm.querySelector('[type=submit]');
+  const error = inquiryForm.querySelector('[data-inquiry-error]');
+  const confirmation = panel.querySelector('[data-inquiry-status]');
+  let key;
+  toggle.addEventListener('click', () => {
+    inquiryForm.hidden = !inquiryForm.hidden;
+    toggle.setAttribute('aria-expanded', String(!inquiryForm.hidden));
+    if (!inquiryForm.hidden) inquiryForm.elements.namedItem('name').focus();
+  });
+  inquiryForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = toggle.disabled = true;
+    error.textContent = '';
+    try {
+      key ||= crypto.randomUUID();
+      const fields = new FormData(inquiryForm);
+      const response = await fetch('/api/catalog/purchase-inquiry', {
+        method:'POST', headers:{'Content-Type':'application/json','X-Intake-Request':'1'},
+        body:JSON.stringify({ key, artist, work, name:fields.get('name'), phone:fields.get('phone'), consent:fields.has('consent') }),
+        signal:AbortSignal.timeout(18000),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.accepted) {
+        error.textContent = result.message || 'Please check your name and phone number.';
+        if (result.fields?.phone) inquiryForm.elements.namedItem('phone').focus();
+        return;
+      }
+      inquiryForm.reset();
+      inquiryForm.hidden = toggle.hidden = true;
+      confirmation.textContent = 'Thank you. We received your request and will call you about this work.';
+      confirmation.focus();
+    } catch {
+      error.textContent = 'We couldn’t confirm your request. Please try again.';
+    } finally {
+      submit.disabled = toggle.disabled = false;
+    }
+  });
+}
+
 const artCheckout = document.querySelector('[data-art-checkout]');
 if (artCheckout) {
   const base='/api/visit-app/art-stripe';
   const { artist, work }=artCheckout.dataset;
   const status=artCheckout.querySelector('[data-checkout-status]');
-  const action=artCheckout.querySelector('[data-checkout-action]');
+  const inquiry=artCheckout.querySelector('[data-inquiry-toggle]');
   const button=artCheckout.querySelector('[data-checkout-button]');
   const params=new URLSearchParams(location.search);
   const order=params.get('order');
@@ -435,6 +480,7 @@ if (artCheckout) {
       const result=await call('/return/'+encodeURIComponent(order));
       if (result.workId!==work) throw new Error('This purchase reference belongs to a different artwork.');
       if(result.state==='paid') {
+        if (button) button.hidden=true;
         status.textContent='Sandbox payment confirmed. Order '+result.reference+'.';
         return;
       }
@@ -444,14 +490,17 @@ if (artCheckout) {
     }
     if (artCheckout.hasAttribute('data-sold')) return;
     const offer=await call('/availability/'+encodeURIComponent(artist)+'/'+encodeURIComponent(work));
+    if (offer.state==='reserved') status.textContent='Another collector has this work reserved. Please check back later.';
+    if (offer.state==='sold') status.textContent='This work has sold in the sandbox.';
+    if (offer.state==='unavailable') inquiry.hidden=false;
     if(!['ready','resume'].includes(offer.state)) return;
     amount=offer.amount;
-    button.textContent=(offer.state==='resume' ? 'Resume Stripe sandbox checkout' : 'Continue to Stripe sandbox')+
-      ' · '+usd.format(amount/100);
-    action.hidden=false;
+    artCheckout.querySelector('.object-price').textContent=usd.format(amount/100);
+    button.textContent=offer.state==='resume' ? 'Resume checkout' : 'Purchase now';
+    button.hidden=false;
   }
   prepare().catch(error=>{status.textContent=error.message;});
-  button.addEventListener('click',async ()=>{
+  button?.addEventListener('click',async ()=>{
     button.disabled=true;
     status.textContent='Opening Stripe sandbox…';
     try {

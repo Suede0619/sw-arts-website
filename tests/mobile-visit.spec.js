@@ -146,15 +146,87 @@ test('approved artist gallery links to accessible artwork and a guest can start 
   await expect(page.getByText('20 × 25 in')).toBeVisible();
   await expect(page.getByText('1 of 1')).toBeVisible();
   await expect(page.getByText('Fictional studio')).toBeVisible();
-  await page.getByRole('button',{name:/Continue to Stripe sandbox/}).click();
+  await expect(page.locator('.object-price')).toHaveText('$180.00');
+  await expect(page.locator('.sandbox-note')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Inquire to purchase'})).toHaveCount(0);
+  await page.getByRole('button',{name:'Purchase now'}).click();
   await expect(page).toHaveURL('https://checkout.stripe.com/test_art_fixture');
   expect(checkoutPayload).toEqual({artist:artist.slug,work:workId,amount:18000});
   await page.goto(profile+'/'+workId+'?order='+order+'&checkout=returned');
   await expect(page.locator('[data-art-checkout]').getByRole('status')).toContainText('Sandbox payment confirmed.');
-  await expect(page.getByRole('button',{name:/Continue to Stripe sandbox/})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:/Purchase now/})).toHaveCount(0);
   await page.goto(profile+'/'+soldId);
   await expect(page.getByText('Sold in sandbox')).toBeVisible();
-  await expect(page.getByRole('button',{name:/Continue to Stripe sandbox/})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:/Purchase now/})).toHaveCount(0);
+});
+
+test('artwork details put the title beside the art and offer a private purchase inquiry below the facts', async ({page}) => {
+  const work = {id:'4d9641f8-66de-47ef-906c-26e0ba5666af', title:'Sunlight on a Very Long Winter Afternoon', medium:'Watercolor',
+    seller:'artist', availability:'available', price:{currency:'USD',amountMinor:150000}, images:[{id:'art',alt:'A winter scene'}]};
+  const artist = {slug:'maker',city:'Taos',name:'Test Artist',works:[work]};
+  const route = '/taos/artists/maker/'+work.id;
+  await preview(page,{published:[artist]});
+  await page.route('https://visit.test/api/catalog/media/art',r=>r.fulfill({contentType:'image/svg+xml',
+    body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"/>'}));
+  const requests=[];
+  await page.route('https://visit.test/api/catalog/purchase-inquiry',r=>{
+    requests.push(r.request().postDataJSON());
+    return requests.length===1 ? r.fulfill({status:422,json:{message:'Check the number.',fields:{phone:'Invalid'}}}) :
+      r.fulfill({status:202,json:{accepted:true}});
+  });
+  await page.goto('https://visit.test'+route);
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('.object-copy h1')).toHaveText(work.title);
+  await expect(page.locator('.work-artist')).toHaveAttribute('href','/taos/artists/maker');
+  await expect(page.locator('.object-price')).toHaveText('$1,500.00');
+  await expect(page.locator('[data-art-checkout]')).toHaveCount(0);
+  const box=sel=>page.locator(sel).boundingBox();
+  for (const width of [1566,768,390,320]) {
+    await page.setViewportSize({width,height:880});
+    const image=await box('.large-work'), title=await box('h1'), byline=await box('.work-artist');
+    const facts=await box('.facts-table'), price=await box('.object-price');
+    if(width>700) expect(title.x).toBeGreaterThan(image.x+image.width);
+    else expect(title.y).toBeGreaterThan(image.y+image.height);
+    expect(byline.y).toBeGreaterThan(title.y+title.height);
+    expect(price.y).toBeGreaterThan(facts.y+facts.height);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+  }
+  await page.getByRole('button',{name:'Inquire to purchase'}).click();
+  const form=page.locator('[data-purchase-inquiry]');
+  await form.getByLabel('Name').fill('Test Collector');
+  await form.getByLabel('Phone number').fill('123');
+  const send=form.getByRole('button',{name:'Request a call'});
+  await send.click();
+  expect(requests).toHaveLength(0);
+  await form.getByRole('checkbox').check();
+  await send.click();
+  await expect(form.getByRole('alert')).toHaveText('Check the number.');
+  await form.getByLabel('Phone number').fill('505-555-0199');
+  await send.click();
+  await expect(page.locator('[data-inquiry-status]')).toContainText('We received your request');
+  expect(requests[1]).toEqual({key:requests[0].key,artist:artist.slug,work:work.id,name:'Test Collector',phone:'505-555-0199',consent:true});
+  await expect(form).toBeHidden();
+  expect(page.url()).not.toContain('505');
+  const previewWork=published=>renderer.render(route,[artist],{purchasePreview:{published}}).html;
+  expect(previewWork(false)).toContain('disabled>Purchase now');
+  expect(previewWork(false)).not.toContain('data-purchase-inquiry');
+  expect(previewWork(true)).toContain('href="'+route+'#purchase"');
+});
+
+test('a reservation or sale prevents another checkout and an unconnected seller gets the inquiry option',async({page})=>{
+  const work={id:'example',title:'Still life',medium:'Oil',seller:'artist',price:{amountMinor:100,currency:'USD'},images:[{id:'sample'}]};
+  const artist={name:'Example',city:'Taos',slug:'example',works:[work]};
+  await preview(page,{published:[artist],artCheckout:true});
+  let state;
+  await page.route('https://visit.test/api/visit-app/art-stripe/availability/**',r=>r.fulfill({json:{state,amount:100}}));
+  for (state of ['unavailable','reserved','sold','resume']) {
+    await page.goto('https://visit.test/taos/artists/example/example');
+    const purchase=page.locator('#purchase');
+    if (state==='unavailable') await expect(purchase.getByText('Inquire to purchase')).toBeVisible();
+    else if(state==='resume') await expect(purchase.getByText('Resume checkout')).toBeVisible();
+    else await expect(purchase.getByRole('status')).toContainText(state);
+    await expect(purchase.locator('.purchase-button:visible')).toHaveCount(['reserved','sold'].includes(state)?0:1);
+  }
 });
 
 test('phone decks flip, pass by keyboard and return a card to the top',async({page})=>{
