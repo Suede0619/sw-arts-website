@@ -20,6 +20,7 @@ export const mark = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" color="
   <path d="M17 29a7 7 0 0 1 14 0" fill="currentColor" stroke="none"/>
   <path d="M24 3v6M12 6.5l2.8 5M4 16l4.3 2.5M36 6.5l-2.8 5M44 16l-4.3 2.5"/>
 </svg>`;
+const wordmark = `${mark}<span>ArtSouthwest</span>`;
 const routeIcon = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6H18a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h10.5"/></svg>';
 const idPattern = /^[a-z0-9][a-z0-9-]*$/i;
 const galleryDayFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver',
@@ -56,7 +57,7 @@ function sectionHeading(label, title, href, cta) {
 }
 
 function lead(city, title, copy, parent, parentLabel) {
-  return `<div class="page-lead"><div class="breadcrumb"><a href="/">ArtSouthwest</a><span>/</span><a href="/${city}">${cities[city]}</a>${parent ? `<span>/</span><a href="${parent}">${esc(parentLabel)}</a>` : ''}</div>
+  return `<div class="page-lead"><div class="breadcrumb"><a href="/" class="sun-brand">${wordmark}</a><span>/</span><a href="/${city}">${cities[city]}</a>${parent ? `<span>/</span><a href="${parent}">${esc(parentLabel)}</a>` : ''}</div>
     <div class="page-lead-row"><div><h1>${esc(title)}</h1>${copy ? `<p>${esc(copy)}</p>` : ''}</div></div></div>`;
 }
 
@@ -335,7 +336,7 @@ function shell({ city, view, title, content, css, script, icon, hero, artistOrig
     <title>${esc(title)} | ArtSouthwest</title><link rel="icon" href="${icon}" type="image/svg+xml"><link rel="stylesheet" href="${css}">
     ${hero ? '<link rel="preload" as="image" href="/assets/gallery-hero.webp">' : ''}</head><body><div class="site-frame">
     <a class="skip-link" href="#main">Skip to content</a><header class="site-header full-section">
-    <a class="wordmark" href="/" aria-label="ArtSouthwest home">${mark}<span>ArtSouthwest</span></a>
+    <a class="wordmark" href="/" aria-label="ArtSouthwest home">${wordmark}</a>
     <nav class="desktop-nav" aria-label="Main navigation">${nav}</nav><div class="header-actions">
     <details class="region-menu" name="navigation"><summary class="region-button"><span>Explore</span> ${cities[city]}</summary>
       <nav aria-label="Choose a city">${Object.entries(cities).map(([key, label]) => `<a href="/${key}${suffix}"${city === key ? ' aria-current="true"' : ''}>${label}</a>`).join('')}</nav></details>
@@ -343,7 +344,7 @@ function shell({ city, view, title, content, css, script, icon, hero, artistOrig
     <details class="mobile-menu" name="navigation"><summary class="menu-button" aria-label="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
       <nav aria-label="Mobile navigation">${nav}${mobileVisit ? link(visitHref('now',city),'Discover ' + cities[city], 'discover-link') : ''}${link(plan, itineraryLabel, 'planner-link')}</nav></details></div></header>
     <main id="main" tabindex="-1">${content}</main>
-    <footer class="site-footer full-section"><div class="footer-top"><a href="/" class="footer-brand">ArtSouthwest</a>
+    <footer class="site-footer full-section"><div class="footer-top"><a href="/" class="footer-brand sun-brand">${wordmark}</a>
       <p>A curated guide to the best art, dining and places to stay in Taos and Santa Fe.</p>
       <div><a href="/about">Our Purpose</a>${link(artistOrigin + '/?campaign=taos-artists', 'Artist Submissions', 'artist-submissions', { newTab: true })}<a href="/photo-credits">Photo Credits</a></div></div></footer>
     <a class="concierge-launch" href="${plan}"${hero ? ' hidden' : ''}>${routeIcon}${itineraryLabel}</a><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
@@ -396,7 +397,7 @@ export function createCatalog(places, assets) {
         }
       } else if (mobileVisit && (path === '/discover' || path === '/plan' || path === '/saved') && !query.has('classic')) {
         title = visitTitle(visitTab(path, query), visitCity(query.get('city')));
-        content = renderVisit({ places, artists:buildArtists(published), editorial, path,query, demo:mobileDemo, standalone:standaloneVisit,
+        content = renderVisit({ wordmark, places, artists:buildArtists(published), editorial, path,query, demo:mobileDemo, standalone:standaloneVisit,
           script:assets.visitScript, urls:{ place:placeHref, work:workHref, artist:artistHref }, media, esc });
       } else if (path === '/plan') {
         title = 'Plan a day in Taos'; content = planner();
@@ -404,7 +405,7 @@ export function createCatalog(places, assets) {
         title = 'Your Plan'; content = `<section class="full-section inset bottom-space">${lead('taos', title, 'Your selections stay in this browser.')}<div id="saved-selections" class="plan-list"><p class="muted">Save a work or place to find it here.</p></div></section>`;
       } else if (path === '/about') {
         title = 'Our Purpose';
-        content = renderAbout({ title, artistOrigin, link });
+        content = renderAbout({ wordmark, title, artistOrigin, link });
       } else if (rawCity === 'photo-credits' && !view) {
         title = 'Photo Credits'; content = photoCredits(places);
       }

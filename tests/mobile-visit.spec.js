@@ -258,6 +258,31 @@ test('catalog navigation, city headings and tab titles stay aligned', async ({ p
   }
 });
 
+test('saved pages carry the homepage sun beside the wordmark and in the browser tab',async({page})=>{
+  await preview(page);
+  await page.goto('https://visit.test/');
+  const sun = await page.locator('.site-header .sun-mark').evaluate(el=>el.outerHTML);
+  const icon = await page.locator('link[rel=icon]').getAttribute('href');
+  const favicon = await readFile(new URL('public'+icon,root),'utf8');
+  expect((await readFile(new URL('../dist/assets/favicon.svg',root),'utf8')).trim()).toEqual(favicon);
+  for (const width of [320,390,1440]) {
+    await page.setViewportSize({width,height:840});
+    await page.goto('https://visit.test/saved#saved');
+    await expect(page.locator('link[rel=icon]')).toHaveAttribute('href',icon);
+    for (const selector of ['.visit-brand','.footer-brand']) {
+      const brand = page.locator(selector);
+      const logo = brand.locator('.sun-mark');
+      await expect(logo).toBeVisible();
+      expect(await logo.evaluate(el=>el.outerHTML)).toEqual(sun);
+      const symbol = await logo.boundingBox();
+      const name = await brand.getByText('ArtSouthwest',{exact:true}).boundingBox();
+      expect(symbol.x + symbol.width).toBeLessThan(name.x);
+      expect(Math.abs(symbol.y + symbol.height/2 - name.y - name.height/2)).toBeLessThan(1);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+});
+
 test('Your Plan counts guest saves from the deck and catalog and opens the saved list', async ({page}) => {
   await preview(page);
   await page.goto('https://visit.test/discover');
