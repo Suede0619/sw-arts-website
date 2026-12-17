@@ -148,16 +148,16 @@ test('approved artist gallery links to accessible artwork and a guest can start 
   await expect(page.getByText('Fictional studio')).toBeVisible();
   await expect(page.locator('.object-price')).toHaveText('$180.00');
   await expect(page.locator('.sandbox-note')).toBeVisible();
-  await expect(page.getByRole('button',{name:'Inquire to purchase'})).toHaveCount(0);
-  await page.getByRole('button',{name:'Purchase now'}).click();
+  await expect(page.getByRole('button',{name:'Inquire about this work'})).toHaveCount(0);
+  await page.getByRole('button',{name:'Acquire this work'}).click();
   await expect(page).toHaveURL('https://checkout.stripe.com/test_art_fixture');
   expect(checkoutPayload).toEqual({artist:artist.slug,work:workId,amount:18000});
   await page.goto(profile+'/'+workId+'?order='+order+'&checkout=returned');
   await expect(page.locator('[data-art-checkout]').getByRole('status')).toContainText('Sandbox payment confirmed.');
-  await expect(page.getByRole('button',{name:/Purchase now/})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:/Acquire this work/})).toHaveCount(0);
   await page.goto(profile+'/'+soldId);
   await expect(page.getByText('Sold in sandbox')).toBeVisible();
-  await expect(page.getByRole('button',{name:/Purchase now/})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:/Acquire this work/})).toHaveCount(0);
 });
 
 test('artwork details put the title beside the art and offer a private purchase inquiry below the facts', async ({page}) => {
@@ -178,6 +178,11 @@ test('artwork details put the title beside the art and offer a private purchase 
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('.object-copy h1')).toHaveText(work.title);
   await expect(page.locator('.work-artist')).toHaveAttribute('href','/taos/artists/maker');
+  const trail=page.getByRole('navigation',{name:'Breadcrumb'});
+  await expect(trail.getByRole('link')).toHaveText(['Taos',artist.name]);
+  await expect(trail.getByRole('link').first()).toHaveAttribute('href','/taos/art');
+  await expect(trail.getByRole('link').last()).toHaveAttribute('href','/taos/artists/maker');
+  await expect(trail).not.toContainText('ArtSouthwest');
   await expect(page.locator('.object-price')).toHaveText('$1,500.00');
   await expect(page.locator('[data-art-checkout]')).toHaveCount(0);
   const box=sel=>page.locator(sel).boundingBox();
@@ -189,9 +194,11 @@ test('artwork details put the title beside the art and offer a private purchase 
     else expect(title.y).toBeGreaterThan(image.y+image.height);
     expect(byline.y).toBeGreaterThan(title.y+title.height);
     expect(price.y).toBeGreaterThan(facts.y+facts.height);
+    const save=await box('.work-buy-row .inline-save'), action=await box('[data-inquiry-toggle]');
+    expect(save.y+save.height/2).toBeLessThanOrEqual(action.y+action.height);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   }
-  await page.getByRole('button',{name:'Inquire to purchase'}).click();
+  await page.getByRole('button',{name:'Inquire about this work'}).click();
   const form=page.locator('[data-purchase-inquiry]');
   await form.getByLabel('Name').fill('Test Collector');
   await form.getByLabel('Phone number').fill('123');
@@ -208,9 +215,15 @@ test('artwork details put the title beside the art and offer a private purchase 
   await expect(form).toBeHidden();
   expect(page.url()).not.toContain('505');
   const previewWork=published=>renderer.render(route,[artist],{purchasePreview:{published}}).html;
-  expect(previewWork(false)).toContain('disabled>Purchase now');
+  expect(previewWork(false)).toContain('disabled>Acquire this work');
   expect(previewWork(false)).not.toContain('data-purchase-inquiry');
   expect(previewWork(true)).toContain('href="'+route+'#purchase"');
+  await trail.getByRole('link',{name:artist.name}).click();
+  await expect(page).toHaveURL('https://visit.test/taos/artists/maker');
+  await page.goBack();
+  await trail.getByRole('link',{name:'Taos'}).click();
+  await expect(page).toHaveURL('https://visit.test/taos/art');
+  await expect(page.locator('h1')).toHaveText('Art & Artists in Taos');
 });
 
 test('a reservation or sale prevents another checkout and an unconnected seller gets the inquiry option',async({page})=>{
@@ -222,7 +235,7 @@ test('a reservation or sale prevents another checkout and an unconnected seller 
   for (state of ['unavailable','reserved','sold','resume']) {
     await page.goto('https://visit.test/taos/artists/example/example');
     const purchase=page.locator('#purchase');
-    if (state==='unavailable') await expect(purchase.getByText('Inquire to purchase')).toBeVisible();
+    if (state==='unavailable') await expect(purchase.getByText('Inquire about this work')).toBeVisible();
     else if(state==='resume') await expect(purchase.getByText('Resume checkout')).toBeVisible();
     else await expect(purchase.getByRole('status')).toContainText(state);
     await expect(purchase.locator('.purchase-button:visible')).toHaveCount(['reserved','sold'].includes(state)?0:1);

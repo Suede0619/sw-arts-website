@@ -461,6 +461,7 @@ if (artCheckout) {
   const status=artCheckout.querySelector('[data-checkout-status]');
   const inquiry=artCheckout.querySelector('[data-inquiry-toggle]');
   const button=artCheckout.querySelector('[data-checkout-button]');
+  const acquireLabel=button?.textContent;
   const params=new URLSearchParams(location.search);
   const order=params.get('order');
   const returned=params.get('checkout');
@@ -496,7 +497,7 @@ if (artCheckout) {
     if(!['ready','resume'].includes(offer.state)) return;
     amount=offer.amount;
     artCheckout.querySelector('.object-price').textContent=usd.format(amount/100);
-    button.textContent=offer.state==='resume' ? 'Resume checkout' : 'Purchase now';
+    button.textContent=offer.state==='resume' ? 'Resume checkout' : acquireLabel;
     button.hidden=false;
   }
   prepare().catch(error=>{status.textContent=error.message;});

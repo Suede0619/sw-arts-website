@@ -293,6 +293,8 @@ function purchaseOptions(work, places, artCheckout, purchasePreview) {
   const amount = price(work);
   const direct = work.seller === 'artist';
   const checkout = artCheckout && direct && amount && !purchasePreview;
+  const acquireLabel = 'Acquire this work';
+  const inquiryLabel = 'Inquire about this work';
   const gallery = !direct && places.find(place => place.category === 'gallery' &&
     place.name.toLowerCase().trim() === String(work.galleryName || '').toLowerCase().trim());
   const contact = direct ? external(artist.contactLink) || external(artist.website) : '';
@@ -301,21 +303,23 @@ function purchaseOptions(work, places, artCheckout, purchasePreview) {
   if (sold) {
     action = link(artistHref(artist), 'See more from this artist');
   } else if (purchasePreview) {
-    const title = direct && amount ? 'Purchase now' : 'Inquire to purchase';
+    const title = direct && amount ? acquireLabel : inquiryLabel;
     action = purchasePreview.published ?
       `<a class="purchase-button" href="${workHref(work)}#purchase" rel="noreferrer" target="_blank">${title}</a>` :
       `<button type="button" class="purchase-button" disabled>${title}</button>`;
   } else {
-    action = `${checkout ? '<button class="purchase-button" type="button" data-checkout-action data-checkout-button hidden>Purchase now</button>' : ''}
-      <button type="button" class="purchase-button" data-inquiry-toggle aria-controls="purchase-inquiry" aria-expanded="false"${checkout ? ' hidden' : ''}>Inquire to purchase</button>`;
+    action = `${checkout ? `<button class="purchase-button" type="button" data-checkout-action data-checkout-button hidden>${acquireLabel}</button>` : ''}
+      <button type="button" class="purchase-button" data-inquiry-toggle aria-controls="purchase-inquiry" aria-expanded="false"${checkout ? ' hidden' : ''}>${inquiryLabel}</button>`;
   }
   return `<div id="purchase" class="art-checkout" data-artist="${esc(artist.slug)}" data-work="${esc(work.id)}"${checkout ? ' data-art-checkout' : ''}${sold ? ' data-sold' : ''}>
     <div class="work-buy-row">
-      ${label ? `<p class="object-price">${esc(label)}</p>` : ''}
-      ${action}
+      <div class="work-offer">
+        ${label ? `<p class="object-price">${esc(label)}</p>` : ''}
+        ${action}
+      </div>
       ${save(workHref(work), work.title, artist.name, true)}
     </div>
-    ${purchasePreview && !sold ? `<p class="purchase-note">${purchasePreview.published ? 'Opens the published listing in the test catalog.' : 'Checkout opens after publication.'}</p>` : ''}
+    ${purchasePreview && !sold ? `<p class="purchase-note">${purchasePreview.published ? 'Opens the published listing in the test catalog.' : direct && amount ? 'Checkout opens after publication.' : 'Inquiries open after publication.'}</p>` : ''}
     ${checkout ? `<p class="purchase-note sandbox-note">Stripe sandbox. Test payments only. No shipping or tax.</p>
       <p role="status" data-checkout-status tabindex="-1"></p>
     ` : ''}
@@ -330,7 +334,13 @@ function detailWork(work, places, artCheckout, purchasePreview) {
   const size = dims ? [dims.height, dims.width, dims.depth].filter(Boolean).join(' × ') + ' ' + dims.unit : '';
   const [first, ...alternates] = work.images;
   return `<section class="full-section inset bottom-space work-detail">
-    <div class="page-lead">${breadcrumb(artist.market, artistHref(artist), artist.name)}</div>
+    <div class="page-lead">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/${artist.market}/art">${cities[artist.market]}</a>
+        <span aria-hidden="true">/</span>
+        <a href="${esc(artistHref(artist))}">${esc(artist.name)}</a>
+      </nav>
+    </div>
     <div class="catalog-detail">
       ${artworkFigure(first,work.title,true)}
       <div class="object-copy">
