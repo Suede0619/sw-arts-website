@@ -151,6 +151,7 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 .saved-item { grid-template-columns: 1fr auto; }
 @media (max-width: 1140px) {
   .mobile-menu { display: block; }
+  .site-frame:has(.artist-story) > .concierge-launch { display: none; }
   .desktop-nav { display: none; }
   .mobile-menu .menu-button { display: grid; align-items: center; min-height: 33px; min-width: 30px; justify-content: end; }
 }
