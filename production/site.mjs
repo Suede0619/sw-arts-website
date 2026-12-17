@@ -256,14 +256,33 @@ function detailPlace(place) {
       link(place.source, place.sourceLabel || 'Visit the official site', 'button', { newTab: place.category !== 'gallery' })}${save(href, place.name, place.locality, true)}</div></div></div></section>`;
 }
 
+function artDetailLead(city, href, label) {
+  return `<div class="page-lead detail-lead">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/${city}/art">${cities[city]}</a>
+      <span aria-hidden="true">/</span>
+      <a href="${esc(href)}">${esc(label)}</a>
+    </nav>
+  </div>`;
+}
+
 function detailArtist(artist) {
   const city = artist.market;
   const contact = external(artist.contactLink) || external(artist.website);
   const portrait = media(artist.portrait);
-  return `<section class="full-section inset bottom-space">${lead(city, artist.name, artist.city, '/' + city + '/artists', 'Artists')}
-    <div class="artist-story">
+  const bio = (artist.bio || '').trim();
+  // Let the heading start the sentence only when the full name introduces it.
+  const continuation = bio.startsWith(artist.name) && /^\s+\p{Ll}/u.test(bio.slice(artist.name.length));
+  const body = continuation ? bio.slice(artist.name.length).trimStart() : bio;
+  return `<section class="full-section inset bottom-space">
+    ${artDetailLead(city, '/' + city + '/artists', 'Artists')}
+    <div class="catalog-detail artist-story">
       ${portrait ? image(portrait, artist.portrait.alt || artist.name, { width: 720, height: 900, eager: true }) : ''}
-      <div class="artist-bio"><h2>About the artist</h2><p>${esc(artist.bio)}</p>${contact ? link(contact, 'Contact the artist') : ''}</div>
+      <div class="artist-bio">
+        <h1>${esc(artist.name)}</h1>
+        ${body ? `<p>${esc(body)}</p>` : ''}
+        ${contact ? link(contact, 'Contact the artist') : ''}
+      </div>
     </div>
     <div class="section">${sectionHeading('', 'Available work')}${artist.availableWorks.length ? `<div class="art-grid">${artist.availableWorks.map(artCard).join('')}</div>` : '<p class="muted">Check back for available work.</p>'}</div></section>`;
 }
@@ -334,13 +353,7 @@ function detailWork(work, places, artCheckout, purchasePreview) {
   const size = dims ? [dims.height, dims.width, dims.depth].filter(Boolean).join(' × ') + ' ' + dims.unit : '';
   const [first, ...alternates] = work.images;
   return `<section class="full-section inset bottom-space work-detail">
-    <div class="page-lead">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/${artist.market}/art">${cities[artist.market]}</a>
-        <span aria-hidden="true">/</span>
-        <a href="${esc(artistHref(artist))}">${esc(artist.name)}</a>
-      </nav>
-    </div>
+    ${artDetailLead(artist.market, artistHref(artist), artist.name)}
     <div class="catalog-detail">
       ${artworkFigure(first,work.title,true)}
       <div class="object-copy">

@@ -82,7 +82,7 @@
 .journal.full-bleed > .journal-copy:only-child { grid-column: 1 / -1; }
 .journal img { width: 100%; height: 100%; object-fit: cover; }
 .journal-copy p { white-space: pre-line; }
-.artist-story { display: flex; }
+.artist-story { display: flex; gap: 0; padding-bottom: 0; }
 .artist-story > img {
   flex: none; align-self: flex-start; width: auto; height: auto;
   max-width: 42%; max-height: clamp(22rem, 28vw, 27rem);
@@ -90,21 +90,21 @@
 .artist-bio {
   flex: 1; min-width: 0; background: var(--wash);
   display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-  gap: 1.25rem; padding: clamp(2rem, 3vw, 3rem) var(--gutter); overflow-wrap: anywhere;
+  padding: clamp(2rem, 3vw, 3rem) var(--gutter); overflow-wrap: anywhere;
 }
-.artist-bio h2 { margin: 0; font-size: clamp(2rem, 3vw, 2.375rem); }
+.artist-bio .text-link { margin-top: 1.25rem; }
 .artist-bio p {
   margin: 0; max-width: 29rem; color: var(--muted); font-size: .9375rem;
-  line-height: 1.65; white-space: pre-line;
+  line-height: 1.9; white-space: pre-line;
 }
 @media (min-width: 701px) and (max-width: 900px) {
-  .artist-bio { gap: 1rem; padding: 1.5rem 4%; }
-  .artist-bio p { font-size: .875rem; }
+  .artist-bio { padding: 1.5rem 4%; }
 }
 @media (max-width: 700px) {
   .artist-story { display: block; }
   .artist-story > img { width: 100%; max-width: 100%; max-height: none; }
-  .artist-bio { gap: 1rem; padding: 1.75rem 7%; }
+  .artist-bio { padding: 1.75rem 7%; }
+  .artist-bio p { font-size: .875rem; }
 }
 .place-image img { width: 100%; height: 100%; object-fit: cover; }
 .photo-credits-list dt { margin-block-start: 1.25rem; }
@@ -257,15 +257,15 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 .artwork-views h2 { margin-bottom:1.25rem; }
 .artwork-view { margin:0; }
 .artwork-view img { width:100%; height:auto; aspect-ratio:4 / 3; object-fit:contain; background:var(--wash); }
-.work-detail .breadcrumb { margin-bottom: 0; flex-wrap: nowrap; gap: .75rem; }
-.work-detail .breadcrumb a {
+.detail-lead .breadcrumb { margin-bottom: 0; flex-wrap: nowrap; gap: .75rem; }
+.detail-lead .breadcrumb a {
   display: inline-flex; align-items: center; min-height: 1.75rem; overflow-wrap: anywhere;
   text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .25em;
 }
-.work-detail .breadcrumb a:first-child { flex: none; }
-.work-detail .breadcrumb a:is(:hover, :focus-visible) { color: var(--clay); text-decoration-color: currentColor; }
+.detail-lead .breadcrumb a:first-child { flex: none; }
+.detail-lead .breadcrumb a:is(:hover, :focus-visible) { color: var(--clay); text-decoration-color: currentColor; }
 .work-detail .object-copy { padding-top: clamp(.25rem, 1vw, 1rem); overflow-wrap: anywhere; }
-.work-detail h1 { margin: 0 0 .75rem; font-size: clamp(2.125rem, 3.25vw, 3rem); line-height: 1.08; letter-spacing: -.033em; text-wrap: balance; }
+.work-detail h1, .artist-bio h1 { margin: 0 0 .75rem; font-size: clamp(2.125rem, 3.25vw, 3rem); line-height: 1.08; letter-spacing: -.033em; text-wrap: balance; }
 .work-artist { font-size: 1.125rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
 .work-artist:hover { color: var(--clay); }
 .work-detail .facts-table { margin: 1.75rem 0 0; border-bottom: 1px solid var(--line); }
