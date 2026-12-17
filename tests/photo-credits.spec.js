@@ -65,7 +65,7 @@ test('artworks, events and sponsors keep credits while old portraits lose them',
 });
 
 test('the full artist portrait meets the biography at desktop and phone widths', async ({ page }) => {
-  const artist = { name: 'Test Artist', slug: 'test-artist', city: 'Santa Fe', bio: 'I weave in Santa Fe. '.repeat(18), portrait: { id: 'portrait' } };
+  const artist = { name: 'Test Artist', slug: 'test-artist', city: 'Santa Fe', bio: 'Test Artist weaves linen and wool.\n\n' + 'I work on a floor loom. '.repeat(14), portrait: { id: 'portrait' } };
   const { html } = catalog.render('/santa-fe/artists/test-artist', [artist]);
   await page.route('https://profile.test/**', route => {
     const path = new URL(route.request().url()).pathname;
@@ -77,6 +77,14 @@ test('the full artist portrait meets the biography at desktop and phone widths',
   });
   await page.goto('https://profile.test/');
   for (const path of ['dist/styles.css', 'production/layout.css']) await page.addStyleTag({ path });
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('.artist-bio h1')).toHaveText(artist.name);
+  await expect(page.locator('.artist-bio p')).toHaveText(artist.bio.slice(artist.name.length).trim());
+  await expect(page.locator('.page-lead h1, .page-lead p, .artist-bio h2')).toHaveCount(0);
+  const links = page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link');
+  await expect(links).toHaveText(['Santa Fe', 'Artists']);
+  await expect(links.first()).toHaveAttribute('href', '/santa-fe/art');
+  await expect(links.last()).toHaveAttribute('href', '/santa-fe/artists');
   const box = selector => page.locator(selector).boundingBox();
   for (const width of [1680, 1024, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -84,6 +92,9 @@ test('the full artist portrait meets the biography at desktop and phone widths',
     const photo = await box('.artist-story img');
     const bio = await box('.artist-bio');
     const text = await box('.artist-bio p');
+    const title = await box('.artist-bio h1');
+    expect(text.y - title.y - title.height).toBeCloseTo(12);
+    expect(text.x).toBeCloseTo(title.x);
     expect(photo.x).toBeCloseTo(lead.x);
     expect(photo.width / photo.height).toBeCloseTo(.8);
     expect(bio.x + bio.width).toBeCloseTo(lead.x + lead.width, 1);
@@ -101,5 +112,14 @@ test('the full artist portrait meets the biography at desktop and phone widths',
       expect(photo.x + photo.width).toBeCloseTo(bio.x);
       expect(photo.y).toBeCloseTo(bio.y);
     }
+  }
+});
+
+test('artist biographies keep first-person openings, similar names and punctuation intact', () => {
+  const artist = { name: 'Ana Mira', slug: 'ana-mira', city: 'Taos' };
+  for (const bio of ['I work on linen.', 'Ana Mirador taught me to draw.', 'Ana Mira, a painter, lives here.']) {
+    const { html } = catalog.render('/taos/artists/ana-mira', [{ ...artist, bio }]);
+    expect(html).toContain('<h1>Ana Mira</h1>');
+    expect(html).toContain('<p>' + bio + '</p>');
   }
 });
