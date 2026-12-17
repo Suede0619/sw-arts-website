@@ -257,7 +257,13 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 .artwork-views h2 { margin-bottom:1.25rem; }
 .artwork-view { margin:0; }
 .artwork-view img { width:100%; height:auto; aspect-ratio:4 / 3; object-fit:contain; background:var(--wash); }
-.work-detail .breadcrumb { margin-bottom: 0; }
+.work-detail .breadcrumb { margin-bottom: 0; flex-wrap: nowrap; gap: .75rem; }
+.work-detail .breadcrumb a {
+  display: inline-flex; align-items: center; min-height: 1.75rem; overflow-wrap: anywhere;
+  text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .25em;
+}
+.work-detail .breadcrumb a:first-child { flex: none; }
+.work-detail .breadcrumb a:is(:hover, :focus-visible) { color: var(--clay); text-decoration-color: currentColor; }
 .work-detail .object-copy { padding-top: clamp(.25rem, 1vw, 1rem); overflow-wrap: anywhere; }
 .work-detail h1 { margin: 0 0 .75rem; font-size: clamp(2.125rem, 3.25vw, 3rem); line-height: 1.08; letter-spacing: -.033em; text-wrap: balance; }
 .work-artist { font-size: 1.125rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
@@ -266,7 +272,8 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 .work-detail .facts-table > div { padding-block: .875rem; }
 .work-detail .facts-table dd { font-size: .9375rem; }
 .art-checkout { margin-top: 1.375rem; scroll-margin-top: 7rem; }
-.work-buy-row, .inquiry-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .85rem 1.375rem; }
+.work-buy-row { display: flex; align-items: center; gap: .625rem; }
+.work-offer, .inquiry-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .85rem 1.375rem; }
 .work-buy-row .object-price { margin: 0; font-size: 1.125rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .work-buy-row .inline-save { margin-inline-start: auto; }
 .purchase-button {
@@ -293,8 +300,12 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 @media (max-width: 700px) {
   .work-detail .object-copy { padding-top: 0; }
   .work-detail .facts-table { margin-top: 1.25rem; }
-  .work-buy-row { gap: .75rem; }
+  .work-offer { gap: .75rem; }
   .purchase-button { padding-inline: .75rem; gap: .625rem; }
+}
+@media (max-width: 360px) {
+  .work-buy-row, .work-offer { gap: .5rem; }
+  .purchase-button { padding-inline: .625rem; }
 }
 .art-checkout button { max-width:100%; white-space:normal; text-wrap:balance; }
 .art-checkout [data-release-order]:not([hidden]) { display:block; margin:.7rem 0; }

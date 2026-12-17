@@ -461,6 +461,7 @@ if (artCheckout) {
   const status=artCheckout.querySelector('[data-checkout-status]');
   const inquiry=artCheckout.querySelector('[data-inquiry-toggle]');
   const button=artCheckout.querySelector('[data-checkout-button]');
+  const acquireLabel=button?.textContent;
   const release=artCheckout.querySelector('[data-release-order]');
   const receipt=artCheckout.querySelector('[data-order-receipt]');
   const params=new URLSearchParams(location.search);
@@ -515,7 +516,7 @@ if (artCheckout) {
     amount=offer.amount;
     release.hidden=!(offer.state==='resume' && order && returned==='canceled');
     artCheckout.querySelector('.object-price').textContent=usd.format(amount/100);
-    button.textContent=offer.state==='resume' ? 'Resume checkout' : 'Purchase now';
+    button.textContent=offer.state==='resume' ? 'Resume checkout' : acquireLabel;
     button.hidden=false;
   }
   prepare().catch(error=>{status.textContent=error.message;});
