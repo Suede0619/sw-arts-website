@@ -31,9 +31,8 @@
   .photo-credits .filter-bar { gap: .5rem; }
   .photo-credits [data-filter-count] { padding-block: 0; }
 }
-.artist-portrait-detail, .weekly-image { margin: 0; min-width: 0; }
-.artist-portrait-detail { display: grid; grid-template-rows: 1fr auto; }
-.artist-portrait-detail figcaption, .weekly-image figcaption, .place-detail-art figcaption {
+.weekly-image { margin: 0; min-width: 0; }
+.weekly-image figcaption, .place-detail-art figcaption {
   padding: .375rem .75rem;
   color: var(--muted);
   overflow-wrap: anywhere;

@@ -25,7 +25,7 @@ export function renderPhotoCredits(places, { cities, esc, filter, link, placeHre
     <header class="page-lead">
       <h1>Photo Credits</h1>
       <p>Each place links to its listing and the source of its image. We include the photographer’s name and license when we can confirm them. We crop and resize some images for display.</p>
-      <p>Look for portrait, artwork and event credits on their individual pages. ArtSouthwest used generative AI to illustrate the gallery interior and four art studies.</p>
+      <p>Artwork and event pages include photo credits. ArtSouthwest used generative AI to illustrate the gallery interior and four art studies.</p>
     </header>
     ${filter('Search by city, place or photographer')}
     <div class="credit-cities">${groups.join('')}</div>
