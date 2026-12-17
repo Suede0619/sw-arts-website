@@ -364,7 +364,11 @@ test('catalog navigation, city headings and tab titles stay aligned', async ({ p
       const control = page.locator('.visit-shell').locator(field).first();
       await expect(control).toHaveCSS('border-radius', '0px');
       const height = await control.evaluate(el => el.getBoundingClientRect().height);
-      expect(height).toBeGreaterThanOrEqual(32);
+      if (field === 'form button.button') {
+        await expect(control).toHaveCSS('padding-top', '6.8px');
+        await expect(control).toHaveCSS('padding-bottom', '6.8px');
+        expect(height).toBeCloseTo(31);
+      } else expect(height).toBeGreaterThanOrEqual(32);
       expect(height).toBeLessThanOrEqual(38);
     }
     for (const [view,label] of Object.entries(sections)) {

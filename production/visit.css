@@ -2,14 +2,14 @@
 .site-frame:has(.visit-shell) > .site-header, .site-frame:has(.visit-shell) > .concierge-launch { display: none; }
 .visit-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; min-height: 68px; gap: .375rem 1rem; border-bottom: 1px solid var(--line); }
 .visit-top > div { display:flex; gap:.75rem; align-items:center; margin-inline-start:auto; }
-.visit-top [data-visit-catalog] { display:inline-flex; align-items:center; min-height:33px; color:var(--forest); text-decoration:underline; text-underline-offset:.2em; }
+.visit-top [data-visit-catalog] { display:inline-flex; align-items:center; min-height:31px; color:var(--forest); text-decoration:underline; text-underline-offset:.2em; }
 .visit-brand { font: clamp(1.15rem, 5.5vw, 1.5rem)/1 var(--serif); letter-spacing: -.035em; }
 .visit-brand .sun-mark { width: clamp(27px, 8vw, 36px); }
 .visit-view h1 { font-size: clamp(2.4rem,8vw,4rem); line-height: 1.1; margin: 1.4rem 0 .6rem; }
 .visit-view h2 { font-size: 1.45rem; margin: 1.25rem 0 .55rem; }
 .visit-view p, .visit-dialog p { line-height: 1.5; margin-block: .55rem; }
-.visit-top button,.visit-view button,.visit-dialog button,.visit-tabs a,.visit-tabs button { min-height: 33px; }
-.visit-view button:not(.button),.visit-top button,.visit-dialog button:not(.button) { padding: .3375rem .75rem; border: 1px solid var(--line); background: var(--white); color: var(--ink); }
+.visit-top button,.visit-view button,.visit-dialog button,.visit-tabs a,.visit-tabs button { min-height: 31px; }
+.visit-view button:not(.button),.visit-top button,.visit-dialog button:not(.button) { padding: calc(.3375rem - 1px) .75rem; border: 1px solid var(--line); background: var(--white); color: var(--ink); }
 .visit-view :is(input,select,textarea),.visit-dialog :is(input,select,textarea) { width: 100%; min-width: 0; min-height: 33px; padding: .4125rem .55rem; border: 1px solid var(--line); background: var(--white); }
 /* Align native date and time pickers with neighboring text fields. */
 :is(.visit-view,.visit-dialog) input:is([type=date],[type=time]) { block-size: max(33px, calc(1.2em + .825rem + 2px)); }
@@ -17,8 +17,8 @@
 .visit-view form,.visit-dialog form:not([method=dialog]) { display: grid; gap: .75rem; }
 .visit-view label,.visit-dialog label { display: grid; gap: .25rem; }
 .visit-view fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-.visit-view summary { min-height: 33px; line-height: 1.2; padding: .45rem .25rem; cursor: pointer; }
-.visit-view .button,.visit-dialog .button { justify-content: center; padding: .4875rem 1rem; }
+.visit-view summary { min-height: 31px; line-height: 1.2; padding: calc(.45rem - 1px) .25rem; cursor: pointer; }
+.visit-view .button,.visit-dialog .button { justify-content: center; padding: calc(.4875rem - 1px) 1rem; }
 .visit-actions { display: flex; align-items: start; gap: .5rem; flex-wrap: wrap; }
 .visit-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .visit-view > label:has(select[name=city]) { margin-bottom: .75rem; }
@@ -31,9 +31,9 @@
   .visit-top button { padding-inline: .5rem; }
 }
 .visit-actions { align-items: center; margin-block: .75rem; }
-.visit-actions a { padding-block: .4875rem; }
+.visit-actions a { padding-block: calc(.4875rem - 1px); }
 .visit-tabs { position: fixed; z-index: 28; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%,760px); display: grid; grid-template-columns: 1fr 1fr 43px 1fr 1.55fr; gap: 2px; align-items: center; border: 1px solid var(--line); background: var(--paper); padding: .4125rem .25rem max(.4125rem, env(safe-area-inset-bottom)); box-shadow: 0 -6px 25px #292d2914; }
-.visit-tabs a { display: grid; align-content: center; text-align: center; padding: .1125rem .15rem; line-height: 1.15; font-size: .9rem; }
+.visit-tabs a { display: grid; align-content: center; text-align: center; padding: calc(.1125rem - 1px) .15rem; line-height: 1.15; font-size: .9rem; }
 .visit-tabs a[aria-current=page],.visit-view button[aria-pressed=true] { color: var(--forest); background: #e0e8df; }
 .visit-tabs .visit-mic { display: grid; place-items: center; min-height: 37px; width: 37px; justify-self: center; color: white; background: var(--forest); border: 0; padding: 0; }
 .visit-mic svg { width: 23px; stroke: currentColor; fill: none; stroke-width: 1.5; }
