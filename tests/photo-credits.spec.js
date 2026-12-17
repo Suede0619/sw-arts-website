@@ -111,6 +111,7 @@ test('the full artist portrait meets the biography at desktop and phone widths',
     } else {
       expect(photo.x + photo.width).toBeCloseTo(bio.x);
       expect(photo.y).toBeCloseTo(bio.y);
+      expect(bio.height).toBeGreaterThanOrEqual(photo.height);
     }
   }
 });

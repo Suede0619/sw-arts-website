@@ -82,7 +82,7 @@
 .journal.full-bleed > .journal-copy:only-child { grid-column: 1 / -1; }
 .journal img { width: 100%; height: 100%; object-fit: cover; }
 .journal-copy p { white-space: pre-line; }
-.artist-story { display: flex; gap: 0; padding-bottom: 0; }
+.artist-story { display: flex; align-items: stretch; gap: 0; padding-bottom: 0; }
 .artist-story > img {
   flex: none; align-self: flex-start; width: auto; height: auto;
   max-width: 42%; max-height: clamp(22rem, 28vw, 27rem);
