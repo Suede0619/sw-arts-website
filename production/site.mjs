@@ -444,7 +444,7 @@ export function createCatalog(places, assets) {
       const city = cityPattern.test(rawCity) ? rawCity : 'taos';
       const cityPlaces = places.filter(place => place.city === city);
       const artists = buildArtists(published).filter(artist => artist.market === city);
-      let content, title = cities[city], hero = false;
+      let content, title = cities[city], hero = false, headerCity = city;
       if (!rawCity || (cityPattern.test(rawCity) && !view)) {
         hero = true;
         title = cityTitle('art', city);
@@ -478,8 +478,10 @@ export function createCatalog(places, assets) {
           if (place) { title = place.name; content = detailPlace(place); }
         }
       } else if (mobileVisit && (path === '/discover' || path === '/plan' || path === '/saved') && !query.has('classic')) {
-        title = visitTitle(visitTab(path, query), visitCity(query.get('city')));
-        content = renderVisit({ wordmark, places, artists:buildArtists(published), editorial, path,query, demo:mobileDemo, standalone:standaloneVisit,
+        headerCity = visitCity(query.get('city'));
+        const selected = visitTab(path, query);
+        title = visitTitle(selected, headerCity);
+        content = renderVisit({ city:headerCity, selected, places, artists:buildArtists(published), editorial, demo:mobileDemo, standalone:standaloneVisit,
           script:assets.visitScript, urls:{ place:placeHref, work:workHref, artist:artistHref }, media, esc });
       } else if (path === '/plan') {
         title = 'Plan a day in Taos'; content = planner();
@@ -495,7 +497,7 @@ export function createCatalog(places, assets) {
       if (!content) {
         title = 'Page unavailable'; content = `<section class="full-section inset bottom-space">${lead(city, title, 'This listing may have been removed or moved.')}${link('/' + city, 'Browse ' + cities[city], 'button')}</section>`;
       }
-      return { status, html: shell({ city, view: cityPattern.test(rawCity) ? view : undefined, title, content, ...assets, hero, artistOrigin, editorial,mobileVisit }) };
+      return { status, html: shell({ city:headerCity, view: cityPattern.test(rawCity) ? view : undefined, title, content, ...assets, hero, artistOrigin, editorial,mobileVisit }) };
     },
   };
 }
