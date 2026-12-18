@@ -64,7 +64,7 @@ test('venue names sit under red area labels beside the image and above a short r
         const label = getComputedStyle(document.querySelector('.place-detail-copy .eyebrow'));
         return { label: label.color, width: rule.width, color: rule.backgroundColor, overflow: document.documentElement.scrollWidth > innerWidth };
       });
-      expect(styles).toEqual({ label: 'rgb(138, 68, 50)', width: '24px', color: 'rgb(138, 68, 50)', overflow: false });
+      expect(styles).toEqual({ label: 'rgb(138, 68, 50)', width: '48px', color: 'rgb(138, 68, 50)', overflow: false });
     }
   }
 });
