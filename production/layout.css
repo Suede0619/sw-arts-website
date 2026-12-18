@@ -127,7 +127,7 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 .listing-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem; }
 .place-detail-hero p.visit-contact { font-size: 14px; margin-top: 1.5rem; }
 .visit-contact::before {
-  content: ""; display: block; width: 24px; height: 2px; margin-bottom: .875rem;
+  content: ""; display: block; width: 48px; height: 2px; margin-bottom: .875rem;
   background-color: var(--clay);
 }
 .visit-contact a { color: inherit; font: inherit; overflow-wrap: anywhere; }
