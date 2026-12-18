@@ -60,8 +60,8 @@ const readableStyles = designStyles.replace(/(\bfont(?:-size)?:\s*)(\d+(?:\.\d+)
   (rule, declaration, size) => Number(size) < 14 ? declaration + '14px' : rule);
 const css = readableStyles + '\n' +
   await readFile(new URL('layout.css', source), 'utf8') + '\n' + await readFile(new URL('events.css', source), 'utf8') + '\n' + await readFile(new URL('about.css', source), 'utf8') + '\n' +
-  await readFile(new URL('photo-credits.css', source), 'utf8') + '\n' + await readFile(new URL('visit.css', source), 'utf8');
-const patron = await versionedAsset(await readFile(new URL('visit-patron.mjs', source), 'utf8'), 'mjs');
+  await readFile(new URL('photo-credits.css', source), 'utf8') + '\n' + (await Promise.all(['visit.css','discovery.css','patron-routes.css','spark.css']
+    .map(file => readFile(new URL(file, source), 'utf8')))).join('\n');
 
 async function versionedAsset(body, extension) {
   const hash = createHash('sha256').update(body).digest('hex').slice(0, 12);
@@ -70,18 +70,20 @@ async function versionedAsset(body, extension) {
   return '/' + path;
 }
 
-const visitMap = await versionedAsset(await readFile(new URL('visit-map.mjs', source), 'utf8'), 'mjs');
-const visitCollections = await versionedAsset(await readFile(new URL('visit-collection.mjs', source), 'utf8'), 'mjs');
-const visitDemo = await versionedAsset(await readFile(new URL('visit-demo.mjs', source), 'utf8'), 'mjs');
-const visitRouting = await versionedAsset(await readFile(new URL('visit-routing.mjs', source), 'utf8'), 'mjs');
-const visitEventModule = await versionedAsset(await readFile(new URL('visit-events.mjs', source), 'utf8'), 'mjs');
-const relativeAsset = path => './' + path.split('/').at(-1);
-const visitCode = (await readFile(new URL('visit.mjs', source), 'utf8'))
-  .replace('./visit-patron.mjs',relativeAsset(patron))
-  .replace('./visit-map.mjs', relativeAsset(visitMap)).replace('./visit-collection.mjs', relativeAsset(visitCollections))
-  .replace('./visit-demo.mjs', relativeAsset(visitDemo)).replace('./visit-routing.mjs', relativeAsset(visitRouting))
-  .replace('./visit-events.mjs', relativeAsset(visitEventModule));
-const visitScript = await versionedAsset(visitCode, 'mjs');
+// Fingerprint dependencies before their importers so no release mixes module versions.
+const modules = new Map();
+async function visitAsset(file) {
+  if (modules.has(file)) return modules.get(file);
+  let code = await readFile(new URL(file, source), 'utf8');
+  for (const [,child] of code.matchAll(/from ['"]\.\/(visit-[\w-]+\.mjs)['"]/g)) {
+    const path = await visitAsset(child);
+    code = code.replaceAll('./'+child, './'+path.split('/').at(-1));
+  }
+  const path = await versionedAsset(code, 'mjs');
+  modules.set(file,path);
+  return path;
+}
+const visitScript = await visitAsset('visit.mjs');
 const js = await readFile(new URL('interactions.mjs', source), 'utf8');
 const assets = { visitScript, icon: await versionedAsset(mark, 'svg'), css: await versionedAsset(css, 'css'), script: await versionedAsset(js, 'mjs') };
 const prototypeImages = ['gallery-hero.webp','landscape-study-card.webp',
@@ -90,10 +92,10 @@ for (const file of prototypeImages) {
   await cp(new URL('../dist/assets/' + file, import.meta.url), new URL('assets/' + file, publicRoot));
 }
 for (const file of await readdir(new URL('assets/',source))) {
-  if (!file.startsWith('event-')) continue;
+  if (!file.startsWith('event-') && !file.startsWith('route-')) continue;
   const asset = new URL('assets/'+file,source);
   const hash = createHash('sha256').update(await readFile(asset)).digest('hex').slice(0,12);
-  assert.ok(file.endsWith('-'+hash+'.webp'), 'Incorrect calendar photo fingerprint');
+  assert.ok(file.endsWith('-'+hash+'.webp'), 'Incorrect photo fingerprint');
   await cp(asset,new URL('assets/'+file,publicRoot));
 }
 for (const {image} of places) if (image && image.storage !== 'neon') {

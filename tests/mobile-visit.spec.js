@@ -28,7 +28,7 @@ async function preview(page,{published=[],artCheckout=false,events=[exampleEvent
       return handler.fulfill({body:file,contentType});
     }
     if(path==='/api/visit-app/session')return handler.fulfill({json:{user:null,signInAvailable:false,demo:true}});
-    if(path==='/api/itinerary') {
+    if(path==='/api/routes') {
       const request=handler.request().postDataJSON();
       onPlan(request);
       const all=request.city==='santa-fe' ? [
@@ -50,19 +50,21 @@ async function preview(page,{published=[],artCheckout=false,events=[exampleEvent
   });
 }
 
-test('phone homepage opens the swipe deck and a touch drag previews and records both choices',async({page})=>{
+test('phone homepage opens Discover and a touch drag previews and records both choices',async({page})=>{
   await preview(page);
   await page.goto('https://visit.test/');
-  const entry=page.locator('.hero-actions').getByRole('link',{name:'Explore with Spark'});
+  const entry=page.locator('.hero-actions').getByRole('link',{name:'Discover'});
   await expect(entry).toBeInViewport();
   await entry.click();
   await expect(page).toHaveURL('https://visit.test/discover');
   const deck=page.locator('.visit-deck');
-  await expect(deck.getByRole('heading',{name:'Example opening'})).toBeVisible();
+  await page.locator('.discover-tabs').getByRole('link',{name:'Galleries'}).click();
+  const first=await deck.locator('h2').innerText();
   const cdp=await page.context().newCDPSession(page);
   await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
   async function swipe(direction) {
     const card=deck.locator('.visit-card');
+    await card.scrollIntoViewIfNeeded();
     const box=await card.boundingBox();
     const x=Math.round(box.x+box.width*.5), y=Math.round(box.y+Math.min(65,box.height*.2));
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
@@ -78,36 +80,33 @@ test('phone homepage opens the swipe deck and a touch drag previews and records 
   await expect(deck.getByRole('button',{name:'Passed 1'})).toBeVisible();
   await deck.getByRole('button',{name:'Saved 1'}).click();
   await page.getByRole('button',{name:'Put back on top'}).click();
-  await deck.getByRole('heading',{name:'Example opening'}).click();
-  await expect(deck.getByRole('button',{name:'Hide details'})).toBeVisible();
-  await expect(deck.getByRole('link',{name:'Directions'})).toBeVisible();
+
+  await expect(deck.locator('h2')).toHaveText(first);
+  await expect(deck.getByRole('link',{name:'View listing'})).toBeVisible();
+  await expect(deck.getByRole('button',{name:'Add to route'})).toHaveCount(1);
   await page.getByRole('link',{name:'Catalog',exact:true}).click();
   await expect(page).toHaveURL('https://visit.test/taos');
 });
 
 test('Santa Fe discovery stays in the selected city through navigation and planning',async({page})=>{
-  const requests=[];
   const santaFeEvent={...exampleEvent,id:'santa-fe-opening',city:'santa-fe',title:'Santa Fe opening'};
-  await preview(page,{events:[exampleEvent,santaFeEvent],onPlan:input=>requests.push(input)});
+  await preview(page,{events:[exampleEvent,santaFeEvent]});
   await page.goto('https://visit.test/santa-fe/galleries');
-  await expect(page.locator('.ask-band').getByRole('link',{name:'Create an Itinerary'})).toHaveAttribute('href','/plan?city=santa-fe');
+  await expect(page.locator('.ask-band').getByRole('link',{name:'Create a route'})).toHaveAttribute('href','/routes?city=santa-fe');
   await page.goto('https://visit.test/santa-fe');
-  await expect(page.locator('.hero-actions').getByRole('link',{name:'Create an Itinerary'})).toHaveAttribute('href','/plan?city=santa-fe');
-  await page.locator('.hero-actions').getByRole('link',{name:'Explore with Spark'}).click();
+  await expect(page.locator('.hero-actions').getByRole('link',{name:'Create a route'})).toHaveAttribute('href','/routes?city=santa-fe');
+  await page.locator('.hero-actions').getByRole('link',{name:'Discover'}).click();
   await expect(page).toHaveURL('https://visit.test/discover?city=santa-fe');
+  await page.locator('.discover-tabs').getByRole('link',{name:'What’s On'}).click();
   await expect(page.getByRole('heading',{name:santaFeEvent.title})).toBeVisible();
-  await expect(page.getByRole('link',{name:'See the calendar'})).toHaveAttribute('href','https://visit.test/santa-fe/whats-on');
-  await page.getByRole('link',{name:'Plan',exact:true}).click();
-  await expect(page.getByRole('combobox',{name:'Starting point'})).toHaveValue('sf-plaza');
-  await page.getByLabel('Visit date').fill('2027-04-01');
-  await page.getByRole('button',{name:'Make my itinerary'}).click();
-  await expect(page.getByRole('link',{name:'Open the route in Google Maps'})).toBeVisible();
-  expect(requests[0]).toMatchObject({city:'santa-fe',start:'sf-plaza'});
-  await page.getByLabel('Name this itinerary').fill('Santa Fe art day');
-  await page.getByRole('button',{name:'Save itinerary'}).click();
-  await page.locator('.plan-link').click();
-  await page.getByRole('link',{name:'My Itineraries'}).click();
-  await page.getByRole('button',{name:'Open plan'}).click();
+  await expect(page.getByRole('link',{name:'View Calendar'})).toHaveAttribute('href','https://visit.test/santa-fe/whats-on');
+  await page.getByRole('combobox',{name:'Explore a city'}).selectOption('taos');
+  await expect(page.getByRole('heading',{name:exampleEvent.title})).toBeVisible();
+  await page.getByRole('combobox',{name:'Explore a city'}).selectOption('santa-fe');
+  await page.reload();
+  await expect(page.getByRole('heading',{name:santaFeEvent.title})).toBeVisible();
+  await page.getByRole('link',{name:'Build with Spark'}).click();
+  await expect(page).toHaveURL('https://visit.test/routes?city=santa-fe');
   await expect(page.getByRole('combobox',{name:'Starting point'})).toHaveValue('sf-plaza');
 });
 
@@ -243,62 +242,115 @@ test('a reservation or sale prevents another checkout and an unconnected seller 
   }
 });
 
-test('phone decks flip, pass by keyboard and return a card to the top',async({page})=>{
-  await preview(page);
-  await page.goto('https://visit.test/plan#now');
+test('Discover keeps event details visible once and saves persist after keyboard review',async({page})=>{
+  const credit='Example gallery photo';
+  await preview(page,{events:[{...exampleEvent,image:'/assets/abstract-study-card.webp',imageCredit:credit}]});
+  await page.goto('https://visit.test/discover?tab=lineup');
   const deck=page.locator('.visit-deck');
-  await expect(deck.getByRole('heading',{name:'Example opening'})).toBeVisible();
-  await deck.getByRole('button',{name:'See details'}).click();
-  await expect(deck.getByText('2027-04-01 · 15:00 · 16:00')).toBeVisible();
-  await expect(deck.getByText('Free',{exact:true})).toBeVisible();
-  await deck.getByRole('button',{name:'Hide details'}).press('ArrowLeft');
+  await expect(deck.getByRole('heading',{name:exampleEvent.title})).toBeVisible();
+  await expect(deck.getByRole('button',{name:/See details|Hide details/})).toHaveCount(0);
+  await expect(deck.getByText(exampleEvent.summary,{exact:true})).toHaveCount(1);
+  await expect(deck.getByText(credit,{exact:true})).toHaveCount(1);
+  await expect(deck.getByText(/3 pm.*4 pm.*Free/)).toBeVisible();
+  await expect(deck.getByRole('link',{name:'Directions'})).toBeVisible();
+  await deck.getByLabel('Filter by date').fill('2027-04-02');
+  await expect(deck.getByText(/No listings on this date/)).toBeVisible();
+  await deck.getByRole('button',{name:'All dates'}).click();
+  await deck.locator('.visit-card').press('ArrowLeft');
   await deck.getByRole('button',{name:'Passed 1'}).click();
   await page.getByRole('button',{name:'Put back on top'}).click();
-  await expect(deck.getByRole('heading',{name:'Example opening'})).toBeVisible();
+  await expect(deck.getByRole('heading',{name:exampleEvent.title})).toBeVisible();
   await deck.getByRole('button',{name:'Save',exact:true}).click();
+  await expect(deck.getByRole('button',{name:'Saved 1'})).toBeVisible();
+  await page.reload();
+  await expect(deck.getByRole('button',{name:'Saved 1'})).toBeVisible();
   await page.locator('.plan-link').click();
-  await expect(page.getByRole('link',{name:'Example opening',exact:true})).toBeVisible();
+  await expect(page.locator('[data-saved-object]').getByRole('link',{name:exampleEvent.title,exact:true})).toBeVisible();
   expect(await page.locator('html').evaluate(node=>node.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
-test('phone plan keeps the map and day tabs linked and reopens a named route',async({page})=>{
+test('Discover separates categories and keeps controls compact across display widths',async({page})=>{
   await preview(page);
-  await page.goto('https://visit.test/plan');
-  await page.getByLabel('Visit date').fill('2027-04-01');
-  await page.getByLabel('Start time').fill('12:00');
-  await page.getByRole('button',{name:'Make my itinerary'}).click();
-  await expect(page.getByRole('group',{name:'Schematic route with a starting point and numbered stops'})).toBeVisible();
-  await page.getByRole('button',{name:'2. Wilder Nightingale Fine Art'}).click();
-  await page.getByRole('button',{name:'Move to tomorrow'}).click();
-  await expect(page.getByRole('button',{name:'Tomorrow',exact:true})).toHaveAttribute('aria-pressed','true');
-  await expect(page.getByRole('button',{name:'Tomorrow',exact:true})).toHaveCSS('font-weight', '400');
-  await page.getByRole('button',{name:'1. Wilder Nightingale Fine Art'}).click();
-  await page.getByRole('button',{name:'Do it today'}).click();
-  await expect(page.getByRole('button',{name:'Today',exact:true})).toHaveAttribute('aria-pressed','true');
-  await page.getByLabel('Name this itinerary').fill('Taos with a friend');
-  await page.getByRole('button',{name:'Save itinerary',exact:true}).click();
-  await page.locator('.plan-link').click();
-  await page.reload();
-  await page.getByRole('link',{name:'My Itineraries'}).click();
-  await expect(page.getByRole('heading',{name:'Taos with a friend'})).toBeVisible();
-  await page.getByRole('button',{name:'Open plan'}).click();
-  await expect(page.getByRole('link',{name:'Open the route in Google Maps'})).toBeVisible();
+  await page.goto('https://visit.test/discover');
+  const menu=page.locator('.discover-tabs a');
+  const categories=['Art & Artists','Galleries','Experiences','What’s On','Dining','Lodging'];
+  const keys=['art','galleries','experiences','events','food','lodging'];
+  await expect(menu).toHaveText(categories);
+  for(const [index,key] of keys.entries()){
+    await menu.nth(index).click();
+    await expect(menu.nth(index)).toHaveAttribute('aria-current','page');
+    const card=page.locator('.visit-deck .visit-card');
+    await expect(card.locator('img')).toBeVisible();
+    await expect(card.locator('.eyebrow')).toHaveText(['Demo artwork','Gallery','Experience','Event','Dining','Lodging'][index]);
+    if(index>0)expect(new URL(page.url()).searchParams.get('tab')).toBe(key);
+  }
+  for(const width of [320,768,1600]){
+    await page.setViewportSize({width,height:900});
+    const sizes=await page.locator('.visit-deck-actions').evaluate(actions=>Array.from(actions.querySelectorAll('button'),button=>({
+      width:button.offsetWidth,height:button.offsetHeight,weight:getComputedStyle(button).fontWeight,
+      padding:getComputedStyle(button).paddingInlineStart,area:actions.clientWidth
+    })));
+    expect(sizes[0].height).toBe(sizes[1].height);
+    expect(sizes[0].weight).toBe('400');
+    expect(sizes[0].padding).toBe(sizes[1].padding);
+    expect(sizes[0].width+sizes[1].width).toBeLessThan(sizes[0].area);
+    expect(await page.locator('html').evaluate(node=>node.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await page.getByRole('link',{name:'Build with Spark'}).click();
+  await expect(page.locator('.spark-interests label')).toHaveText(categories);
+  const form=page.locator('.spark-form');
+  for(const width of [1600,768,320]){
+    await page.setViewportSize({width,height:900});
+    const metrics=await form.evaluate(node=>({
+      form:node.clientWidth,notes:node.elements.preference.offsetWidth,
+      widest:Math.max(...Array.from(node.querySelectorAll('button'),b=>b.offsetWidth)),
+    }));
+    expect(metrics.notes).toBeLessThanOrEqual(420);
+    expect(metrics.widest).toBeLessThan(metrics.form);
+    expect(await page.locator('html').evaluate(node=>node.scrollWidth)).toBeLessThanOrEqual(width);
+  }
 });
 
-test('concierge refines a typed plan and demo checkout records a fictional purchase',async({page})=>{
-  await preview(page);
+test('Spark keeps the map and actual dates linked and reopens a named route',async({page})=>{
+  const requests=[];
+  await preview(page,{onPlan:request=>requests.push(request)});
+  await page.route('https://tile.openstreetmap.org/**',route=>route.abort());
   await page.goto('https://visit.test/plan');
-  await page.getByRole('button',{name:'Open Spark'}).click();
-  await page.getByLabel('Read answers aloud').uncheck();
-  await page.getByRole('textbox',{name:'Ask Spark'}).fill('Plan 2 hours for art from Taos Plaza at noon, 2027-04-01.');
-  const request=page.waitForRequest(req=>req.url().endsWith('/api/itinerary'));
-  await page.getByRole('button',{name:'Send',exact:true}).click();
-  const input=(await request).postDataJSON();
-  expect(input).toMatchObject({date:'2027-04-01',hours:'2',interest:'art',start:'plaza'});
-  await expect(page.getByRole('log').getByText(/I found 2 stops/)).toBeVisible();
-  await page.getByRole('button',{name:'Show itinerary'}).click();
-  await page.getByRole('link',{name:'Art',exact:true}).click();
-  await page.getByRole('button',{name:'See details'}).click();
+  await expect(page).toHaveURL('https://visit.test/routes');
+  await page.getByLabel('Visit date').fill('2027-04-01');
+  await page.getByLabel('Start time').fill('12:00');
+  await page.getByLabel('Anything else to consider?').fill('Please include lunch');
+  await page.getByRole('checkbox',{name:'Galleries'}).check();
+  await page.getByRole('button',{name:'Build route',exact:true}).click();
+  await expect(page.getByRole('group',{name:'Route stops on a street map'})).toBeVisible();
+  expect(requests[0].interests).toEqual(['art','galleries','food']);
+  expect(requests[0].preference).toContain('lunch');
+  await expect(page.locator('.visit-stop > img')).toHaveCount(2);
+  await page.getByRole('button',{name:'2. Wilder Nightingale Fine Art'}).click();
+  await page.getByRole('button',{name:'Move to next day'}).click();
+  await expect(page.getByRole('button',{name:'Fri, Apr 2, 2027'})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'1. Wilder Nightingale Fine Art'}).click();
+  await page.getByRole('button',{name:'Move to first day'}).click();
+  await expect(page.locator('.spark-output h2')).toHaveText('Thu, Apr 1, 2027');
+  await page.getByLabel('Route name').fill('Taos with a friend');
+  await page.getByRole('button',{name:'Save route',exact:true}).click();
+  await expect(page).toHaveURL('https://visit.test/saved#routes');
+  expect(await page.evaluate(()=>localStorage.getItem('asw-visit-device-v1'))).not.toContain('Please include lunch');
+  await page.goto('https://visit.test/saved#itineraries');
+  await expect(page).toHaveURL('https://visit.test/saved#routes');
+  await page.reload();
+  await expect(page.getByRole('heading',{name:'Taos with a friend'})).toBeVisible();
+  await page.getByRole('button',{name:'Open in Spark'}).click();
+  await expect(page.getByRole('link',{name:'Open the route in Google Maps'})).toHaveAttribute('href',/waypoints/);
+  await expect(page.getByRole('checkbox',{name:'Galleries'})).toBeChecked();
+  await page.getByRole('button',{name:'Update route',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Taos with a friend'})).toHaveCount(1);
+});
+
+test('Discover art deck offers demo checkout without the old voice dialog',async({page})=>{
+  await preview(page);
+  await page.goto('https://visit.test/discover?tab=art');
+  await expect(page.getByRole('button',{name:/Open Spark|Ask Spark|Record/})).toHaveCount(0);
   await page.getByRole('button',{name:'Demo checkout'}).click();
   await page.getByRole('button',{name:'Add demo purchase'}).click();
   await page.locator('.plan-link').click();
@@ -319,19 +371,18 @@ test('catalog navigation, city headings and tab titles stay aligned', async ({ p
     await expect(page.locator('.artist-submissions')).toHaveAttribute('target','_blank');
     const header = page.locator('.site-header');
     expect(await header.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-    await page.locator('.hero-actions').getByRole('link',{name:'Create an Itinerary'}).click();
-    await expect(page.locator('#visit-view h1')).toHaveText('Your ' + name + ' Itinerary');
-    await expect(page.locator('.visit-tabs [aria-current=page]')).toHaveCSS('font-weight', '400');
+    await page.locator('.hero-actions').getByRole('link',{name:'Create a route'}).click();
+    await expect(page.locator('#visit-view h1')).toHaveText('Build a route with Spark');
+    await expect(page.locator('.spark-form button.button')).toHaveCSS('font-weight', '400');
     await expect(page.getByRole('combobox',{name:'Explore a city'})).toHaveValue(city);
-    await expect(page.locator('select[name=interest]')).toHaveCSS('padding-right','40px');
-    for (const field of ['select[name=interest]', 'input[type=date]', 'input[type=time]', 'form button.button', '.visit-mic']) {
+    await expect(page.locator('select[name=hours]')).toHaveCSS('padding-right','40px');
+    for (const field of ['select[name=hours]', 'input[type=date]', 'input[type=time]', 'form button.button']) {
       const control = page.locator('.visit-shell').locator(field).first();
       await expect(control).toHaveCSS('border-radius', '0px');
       const height = await control.evaluate(el => el.getBoundingClientRect().height);
       if (field === 'form button.button') {
-        await expect(control).toHaveCSS('padding-top', '6.8px');
-        await expect(control).toHaveCSS('padding-bottom', '6.8px');
-        expect(height).toBeCloseTo(31);
+        expect(await control.evaluate(el=>el.clientWidth<el.closest('form').clientWidth)).toBe(true);
+        expect(height).toBeGreaterThanOrEqual(33);
       } else expect(height).toBeGreaterThanOrEqual(32);
       expect(height).toBeLessThanOrEqual(38);
     }
@@ -376,7 +427,7 @@ test('saved pages carry the homepage sun beside the wordmark and in the browser 
   }
 });
 
-test('visit tabs share the home navigation and stay between the content and footer',async({page})=>{
+test('Discover categories appear over the deck within the full site navigation',async({page})=>{
   await preview(page);
   for (const width of [320,1440]) {
     await page.setViewportSize({width,height:800});
@@ -392,21 +443,17 @@ test('visit tabs share the home navigation and stay between the content and foot
     await expect(page.getByRole('heading',{name:'Saved',exact:true})).toBeVisible();
     await expect(page.locator('.visit-tabs')).toBeHidden();
     await page.locator('.spark-link').click();
-    for(const name of ['now','lineup','plan','art']) {
-      const current=page.locator('[data-visit-tab="'+name+'"]');
-      await current.click();
-      await expect(current).toHaveAttribute('aria-current','page');
-      const nav=page.locator('.visit-tabs');
-      await expect(nav).toHaveCSS('position','static');
-      const [header,top,content,tabs,footer]=await Promise.all(
-        ['.site-header','.visit-top','#visit-view','.visit-tabs','.site-footer'].map(selector=>page.locator(selector).boundingBox()));
-      expect(header.y+header.height).toBeLessThanOrEqual(top.y);
-      expect(top.y+top.height).toBeLessThanOrEqual(content.y);
-      expect(content.y+content.height).toBeLessThanOrEqual(tabs.y);
-      expect(tabs.y+tabs.height).toBeLessThanOrEqual(footer.y);
-      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    }
-    await page.locator('[data-visit-tab="plan"]').click();
+    const categories=page.locator('.discover-tabs');
+    await expect(categories.locator('a')).toHaveText(['Art & Artists','Galleries','Experiences','What’s On','Dining','Lodging']);
+    await expect(page.locator('.visit-mic, [data-ask]')).toHaveCount(0);
+    const [header,top,tabs,deck,footer]=await Promise.all(
+      ['.site-header','.visit-top','.discover-tabs','.visit-deck','.site-footer'].map(selector=>page.locator(selector).boundingBox()));
+    expect(header.y+header.height).toBeLessThanOrEqual(top.y);
+    expect(top.y+top.height).toBeLessThanOrEqual(tabs.y);
+    expect(tabs.y+tabs.height).toBeLessThanOrEqual(deck.y);
+    expect(deck.y+deck.height).toBeLessThanOrEqual(footer.y);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await page.getByRole('link',{name:'Build with Spark'}).click();
     await page.locator('select[name=city]').selectOption('taos');
     await expect(page.locator('.region-button')).toHaveText('Explore Taos');
     await expect(page.locator('.region-menu [aria-current]')).toHaveText('Taos');
@@ -450,30 +497,85 @@ test('the visit header and collection refresh together when returning from the c
   await expect(page.locator('#plan-count')).toHaveText('0');
 });
 
-test('calendar bookmarks, dated stops, sharing and Spark use the same listing',async({page})=>{
+test('calendar bookmarks, dated stops, sharing and Discover use the same listing',async({page})=>{
   const day='2029-10-14';
-  const listing={...exampleEvent,startDate:day,endDate:day,address:'1 Example Lane',image:'/assets/gallery-hero.webp',imageAlt:'Fictional opening'};
+  const listing={...exampleEvent,startDate:day,endDate:day,address:'1 Example Lane',image:'/assets/abstract-study-card.webp',imageAlt:'Fictional opening'};
   await preview(page,{events:[listing]});
-  await page.goto('https://visit.test/plan?city=taos&event=fictional-opening&day='+day);
+  await page.goto('https://visit.test/routes?city=taos&event=fictional-opening&day='+day);
   const modal=page.getByRole('dialog');
   await expect(modal.getByLabel('Visit date')).toHaveValue(day);
-  await modal.getByLabel('Itinerary name').fill('October in Taos');
+  await modal.getByLabel('Route name').fill('October in Taos');
   await modal.getByRole('button',{name:'Add stop'}).click();
-  await modal.getByRole('link',{name:'My Itineraries'}).click();
+  const [routes,keep]=await Promise.all([modal.getByRole('link',{name:'My Routes'}).boundingBox(),modal.getByRole('button',{name:'Keep exploring'}).boundingBox()]);
+  expect(routes.height).toBe(keep.height);
+  expect(routes.x+routes.width).toBeLessThan(keep.x);
+  await modal.getByRole('link',{name:'My Routes'}).click();
+  await expect(page).toHaveURL(/\/saved#routes$/);
   await page.reload();
   await expect(page.getByRole('heading',{name:'October in Taos'})).toBeVisible();
   await page.getByRole('button',{name:'Share',exact:true}).click();
-  await expect(modal.locator('textarea')).toHaveValue(/Example opening.*3 pm.*Free/);
+  await expect(modal.getByRole('img',{name:'Fictional opening'})).toBeVisible();
+  await expect(modal).toContainText('Example opening');
+  const email=await modal.getByRole('link',{name:'Email'}).getAttribute('href');
+  expect(new URL(email).searchParams.get('body')).toContain('October in Taos\r\n\r\nSun, Oct 14, 2029\r\n\r\n1. Example opening\r\n3 pm – 4 pm\r\nExample gallery · Free');
+  await expect(modal.getByRole('link',{name:'Text message'})).toHaveAttribute('href',/^sms:.*body=/);
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text;}}}));
+  await modal.getByRole('button',{name:'Copy'}).click();
+  expect(await page.evaluate(()=>window.copied)).toContain('https://visit.test/taos/whats-on/fictional-opening');
   await page.keyboard.press('Escape');
   await page.locator('.plan-link').click();
   await expect(page.locator('.patron-card')).toHaveCount(1);
   await page.locator('.spark-link').click();
-  await page.locator('[data-visit-tab=lineup]').click();
+  await page.locator('.discover-tabs').getByRole('link',{name:'What’s On'}).click();
   await expect(page.locator('.visit-stacks')).toContainText('Saved 1');
-  await page.getByRole('button',{name:'Open Spark'}).click();
-  await modal.getByRole('textbox').fill('What’s on 2029-10-14?');
-  await modal.getByRole('button',{name:'Send'}).click();
-  await expect(modal.getByRole('log')).toContainText('Example opening');
+});
+
+test('Saved builds editable manual routes alongside Spark routes in visit date order',async({page})=>{
+  await preview(page);
+  await page.goto('https://visit.test/saved#saved');
+  await page.evaluate(()=>{
+    const decisions=Object.fromEntries(['galleries/house-of-fire','experiences/harwood-museum-of-art','food/juliette','lodging/hotel-willa']
+      .map(path=>['/taos/'+path,'saved']));
+    const plan={id:crypto.randomUUID(),name:'Morning walk',input:{date:'2029-10-10',city:'taos',transport:'walk'},
+      plan:{origin:'Your location',originPoint:[36.4,-105.5],stops:[
+        {id:'harwood',name:'Harwood Museum of Art',street:'238 Ledoux St',duration:90,time:'10:00',endTime:'11:30'}]}};
+    localStorage.setItem('asw-visit-device-v1',JSON.stringify({plans:[plan],decisions}));
+  });
+  await page.reload();
+  const choices=page.locator('.saved-categories');
+  await expect(choices.getByRole('button')).toHaveText(['Art & Artists','Galleries','Experiences','What’s On','Dining','Lodging']);
+  await page.getByLabel('Route name').fill('Afternoon out');
+  await page.getByLabel('Visit date').fill('2029-10-11');
+  for(const [label,expected] of [['Galleries','HOUSE of FIRE'],['Experiences','Harwood Museum'],['Dining','Juliette'],['Lodging','Hotel Willa']]){
+    await choices.getByRole('button',{name:label}).click();
+    const card=page.locator('.patron-card');
+    await expect(card).toHaveCount(1);
+    await expect(card).toContainText(expected);
+    if(label!=='Lodging')await card.getByRole('button',{name:'Add to route'}).click();
+  }
+  const stops=page.locator('.route-builder li');
+  await expect(stops.locator('img')).toHaveCount(3);
+  await expect(stops.locator('select option:checked')).toHaveText(['1 hr','2 hr','1 hr']);
+  await stops.first().getByRole('button',{name:'Move down'}).press('Enter');
+  await expect(stops.first()).toContainText('Harwood Museum');
+  await page.setViewportSize({width:1600,height:1000});
+  await stops.first().locator('.route-grip').dragTo(stops.last());
+  await expect(stops.last()).toContainText('Harwood Museum');
+  await stops.first().getByRole('combobox').selectOption('45');
+  await page.goto('https://visit.test/saved#itineraries');
+  await expect(page).toHaveURL(/#routes$/);
+  await page.reload();
+  await expect(page.locator('.my-routes h2')).toHaveText(['Morning walk','Afternoon out']);
+  await expect(page.locator('.my-routes li img')).toHaveCount(4);
+  await expect(page.locator('.my-routes select option:checked')).toHaveText(['45 min','1 hr','2 hr']);
+  await page.locator('.my-routes').getByRole('button',{name:'Share'}).first().click();
+  const body=await page.getByRole('dialog').getByRole('link',{name:'Email'}).getAttribute('href');
+  expect(decodeURIComponent(body)).not.toMatch(/Your location|36\.4|-105\.5|Afternoon out/);
+  await page.keyboard.press('Escape');
+  for(const width of [320,390,768,1200,1600]){
+    await page.setViewportSize({width,height:820});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
 });
 
 test('account bookmarks and preferences survive a catalog write and keep private fields off device',async({page})=>{
@@ -488,7 +590,8 @@ test('account bookmarks and preferences survive a catalog write and keep private
     return route.fulfill({json:{version:++version}});
   });
   await page.goto('https://visit.test/saved#account');
-  await expect(page.getByRole('button',{name:'Manage sign-in'})).toBeVisible();
+  await expect(page.locator('[data-visit-account]')).toHaveText('Sign out');
+  await expect(page.getByRole('button',{name:'Manage sign-in'})).toHaveCount(0);
   await page.getByLabel('Preferred name').fill('Visitor');
   await page.getByRole('button',{name:'Save preferences'}).click();
   await expect(page.getByRole('status').first()).toContainText('Preferences saved');

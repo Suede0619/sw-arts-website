@@ -2,7 +2,7 @@ const savedKey = 'asw-saved-v2';
 const deviceKey = 'asw-visit-device-v1';
 const legacy = location.hash.match(/^#\/(taos|santa-fe)(?:\/(artists|galleries|experiences|food|lodging|whats-on)(?:\/([a-z\d-]+)(?:\/([a-z\d-]+))?)?)?\/?$/i);
 if (legacy) location.replace('/' + legacy.slice(1).filter(Boolean).join('/'));
-if (location.hash === '#/plan') location.replace('/plan');
+if (location.hash === '#/plan') location.replace('/routes');
 if (location.hash === '#/') history.replaceState(null, '', location.pathname + location.search);
 
 function node(tag, text, className) {
@@ -85,7 +85,7 @@ function savedPaths() {
     try {
       const device = JSON.parse(localStorage.getItem(deviceKey));
       for (const [path, choice] of Object.entries(device?.decisions || {})) {
-        if (isPublicPath(path) || /^\/(taos|santa-fe)\/whats-on\/[a-z0-9-]+$/i.test(path)) {
+        if (isPublicPath(path) || /^demo-(?:artist|work)-\d+$/.test(path)) {
           if (choice === 'saved') paths.add(path);
           else paths.delete(path);
         }
@@ -228,7 +228,7 @@ if (itinerary) {
   function showSavedPlans() {
     const records = readPlans();
     if (!records.length) {
-      listRoot.replaceChildren(node('p', 'Make an itinerary to save it here.', 'muted'));
+      listRoot.replaceChildren(node('p', 'Make a route to save it here.', 'muted'));
       return;
     }
     const list = node('ul', '', 'saved-itinerary-list');
@@ -237,9 +237,9 @@ if (itinerary) {
       row.append(node('strong', record.name), node('p', record.input.date + ' · ' + record.plan.stops.length +
         (record.plan.stops.length === 1 ? ' stop' : ' stops'), 'muted'));
       const actions = node('div', '', 'itinerary-actions');
-      const open = node('button', 'Open plan', 'text-link');
+      const open = node('button', 'Open route', 'text-link');
       open.type = 'button';
-      open.setAttribute('aria-label', 'Open plan: ' + record.name);
+      open.setAttribute('aria-label', 'Open route: ' + record.name);
       open.addEventListener('click', () => {
         currentPlan = undefined;
         brief = undefined;
@@ -251,10 +251,10 @@ if (itinerary) {
       });
       const remove = node('button', 'Remove', 'text-link');
       remove.type = 'button';
-      remove.setAttribute('aria-label', 'Remove plan: ' + record.name);
+      remove.setAttribute('aria-label', 'Remove route: ' + record.name);
       remove.addEventListener('click', () => {
         if (!savePlans(readPlans().filter(item => item.id !== record.id))) return;
-        announce('Saved itinerary removed.');
+        announce('Saved route removed.');
         (listRoot.querySelector('button') || document.querySelector('#saved-itineraries-heading')).focus();
       });
       actions.append(open, remove);
@@ -265,12 +265,12 @@ if (itinerary) {
   }
 
   function renderPlan(plan, message, record) {
-    const title = node('h2', record?.name || (plan.stops.length ? (plan.mode === 'ai' ? 'Your itinerary' : 'Suggested itinerary') : 'Try another time'));
+    const title = node('h2', record?.name || (plan.stops.length ? (plan.mode === 'ai' ? 'Your route' : 'Suggested route') : 'Try another time'));
     const notice = node('p', message || plan.note);
     result.replaceChildren(title, notice);
     if (!plan.stops.length) return;
     if (record) result.append(node('p', 'Saved for ' + record.input.date +
-      '. Hours and access may have changed. Set a current visit date and make a new itinerary to refresh this route.', 'muted'));
+      '. Hours and access may have changed. Set a current visit date and make a new route to refresh this route.', 'muted'));
     if (plan.origin) result.append(node('p', 'Start at ' + plan.origin + '.'));
     const list = node('ol', '', 'itinerary-stops');
     for (const stop of plan.stops) {
@@ -306,27 +306,27 @@ if (itinerary) {
     }
     if (!record) {
       const form = node('form', '', 'save-itinerary');
-      const label = node('label', 'Name this itinerary');
+      const label = node('label', 'Name this route');
       const name = node('input');
       name.maxLength = 80;
       name.placeholder = 'Taos art day';
       label.append(name);
-      const button = node('button', 'Save itinerary', 'button secondary');
+      const button = node('button', 'Save route', 'button secondary');
       button.type = 'submit';
       form.append(label, button);
       form.addEventListener('submit', event => {
         event.preventDefault();
         const records = readPlans();
-        if (records.length >= planLimit) return announce('Remove a saved itinerary to make room for another.');
+        if (records.length >= planLimit) return announce('Remove a saved route to make room for another.');
         const request = JSON.parse(brief);
         const input = Object.fromEntries(planFields.map(field => [field, request[field]]));
         const title = name.value.trim() || 'Taos visit · ' + input.date;
         const savedPlan = { id: crypto.randomUUID(), name: title, input, plan };
         if (!savePlans([savedPlan, ...records])) return;
-        button.textContent = 'Itinerary saved';
+        button.textContent = 'Route saved';
         button.disabled = true;
         name.readOnly = true;
-        announce('Itinerary saved in this browser.');
+        announce('Route saved in this browser.');
       });
       result.append(form);
     }
@@ -340,7 +340,7 @@ if (itinerary) {
     for (const button of result.querySelectorAll('button')) button.disabled = true;
     result.setAttribute('aria-busy', 'true');
     try {
-      const response = await fetch('/api/itinerary', {
+      const response = await fetch('/api/routes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Intake-Request': '1' },
         body: JSON.stringify({ ...input, avoid: swap ? [swapId] : [],
@@ -348,7 +348,7 @@ if (itinerary) {
         signal: AbortSignal.timeout(14000),
       });
       const plan = await response.json();
-      if (!response.ok) throw new Error(plan.message || 'We couldn’t make an itinerary. Try again.');
+      if (!response.ok) throw new Error(plan.message || 'We couldn’t make a route. Try again.');
       if (swap && !plan.stops.length) {
         renderPlan(currentPlan, plan.note);
       } else {
@@ -358,7 +358,7 @@ if (itinerary) {
       }
     } catch (error) {
       if (swap) renderPlan(currentPlan, error.message);
-      else result.replaceChildren(node('p', error.message || 'We couldn’t make an itinerary. Try again.'));
+      else result.replaceChildren(node('p', error.message || 'We couldn’t make a route. Try again.'));
     } finally {
       submit.disabled = false;
       result.hidden = false;
@@ -373,7 +373,7 @@ if (itinerary) {
   showSavedPlans();
 }
 
-// Keep a single itinerary action visible as the hero scrolls out of view.
+// Keep a single route action visible as the hero scrolls out of view.
 const heroActions = document.querySelector('.hero-actions');
 const launcher = document.querySelector('.concierge-launch');
 if (heroActions && launcher && 'IntersectionObserver' in window) {

@@ -1,0 +1,60 @@
+.visit-top { flex-wrap:wrap; }
+.visit-shell .visit-top :is(.button,button) { margin-block:0; }
+.spark-layout { align-items:start; margin-bottom:clamp(2rem,4vw,4rem); }
+.spark-layout > section { min-width:0; }
+.spark-layout > section:first-child > p { max-width:53ch; margin:0 0 1.5rem; }
+.visit-view .spark-form { gap:1.2rem; max-width:43rem; }
+.spark-form .visit-field-grid { gap:1.25rem 1rem; }
+.spark-form label,.spark-save label { gap:.5rem; margin:0; align-content:start; }
+.spark-form label:has([name=city]) { margin:0; }
+.spark-form :disabled { opacity:.7; }
+.spark-form .spark-interests { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; border-top:1px solid var(--line); padding-top:1.15rem; }
+.spark-interests legend { padding-right:.8rem; }
+.spark-form .spark-interests label { display:flex; align-items:center; cursor:pointer; line-height:1.25; }
+.spark-interests input { flex:none; accent-color:var(--forest); inline-size:1.1rem; block-size:1.1rem; margin:0; }
+.spark-form .spark-help { margin:0; max-width:49ch; }
+.spark-form .visit-actions { margin:0; }
+.spark-output { scroll-margin:1rem; }
+.spark-output h2 { margin-top:.45rem; }
+.spark-intro { background:var(--wash); }
+.spark-intro > img { display:block; width:100%; height:clamp(12rem,22vw,21rem); object-fit:cover; }
+.spark-intro > div { padding:clamp(1rem,2.4vw,2rem); }
+.spark-intro p { max-width:51ch; }
+.spark-output .eyebrow { color:var(--clay); }
+.spark-intro .visit-actions { margin:1.35rem 0 0; }
+.visit-view .spark-save { border-top:1px solid var(--line); padding-top:1.4rem; margin-top:1.5rem; gap:1rem; }
+.route-directions { margin-block:1.25rem; }
+.street-map { position:relative; isolation:isolate; display:block; overflow:hidden; width:100%; height:clamp(17rem,30vw,25rem); border:1px solid var(--line); background:var(--wash); }
+.street-map img { position:absolute; width:256px; max-width:none; height:256px; }
+.street-map :is(.street-pin,button.street-pin:not(.button)) {
+  position:absolute; transform:translate(-50%,-50%); display:grid; place-items:center;
+  min-width:2rem; min-height:2rem; padding:0 .4rem; margin:0; border-radius:1rem;
+  background:var(--forest); border:2px solid white; color:white; box-shadow:0 1px 4px #0005;
+}
+.street-map button.street-pin:not(.button):is(:focus-visible,:hover) { z-index:1; background:var(--clay); }
+.map-credit { display:inline-block; font-size:.875rem; color:var(--forest); text-decoration:underline; margin-top:.375rem; }
+.route-streets .visit-muted { font-size:.93rem; }
+.visit-timeline { margin-block:1.5rem; gap:1rem; }
+.visit-stop { display:grid; grid-template-columns:clamp(5rem,9vw,8rem) minmax(0,1fr); gap:1.1rem; align-items:center; border-left:1px solid var(--line); padding:1rem; }
+.visit-stop > img { width:100%; aspect-ratio:1; object-fit:cover; }
+.visit-stop p { margin-block:.25rem; }
+.visit-shell .visit-view .visit-stop button.stop-title:not(.button) {
+  font:500 clamp(1.2rem,1.7vw,1.5rem)/1.18 var(--serif); padding:0; border:none;
+  background:none; text-align:left; color:var(--ink); margin-block:.2rem;
+}
+.visit-shell .visit-view .visit-stop button.stop-title:not(.button):is(:hover,:focus-visible) { color:var(--clay); text-decoration:underline; text-underline-offset:.18em; }
+@media(max-width:1160px) {
+  .spark-form .spark-interests { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:920px) {
+  .patron-pair.spark-layout { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:510px) {
+  .spark-form .visit-field-grid { grid-template-columns:minmax(0,1fr); gap:1rem; }
+  .spark-form .spark-interests { grid-template-columns:repeat(auto-fit,minmax(8rem,1fr)); }
+  .visit-stop { padding:.625rem; grid-template-columns:4.25rem minmax(0,1fr); gap:.75rem; align-items:start; }
+}
+.street-map svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.street-map polyline { fill:none; stroke:var(--forest); stroke-width:2.5; }
+.street-map .map-order { stroke-dasharray:5 5; stroke-opacity:.8; }
+.street-map .map-leader { stroke:var(--clay); stroke-width:2; }

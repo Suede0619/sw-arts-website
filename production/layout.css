@@ -1,4 +1,4 @@
-:root { --max: 1600px; --gutter: clamp(1.15rem, 5vw, 5rem); }
+:root { --max: 1600px; --control-inline:.875rem; --control-height:calc(2.25rem - 2px); --gutter: clamp(1.15rem, 5vw, 5rem); }
 .site-frame { position: relative; }
 .full-section { width: 100%; max-width: var(--max); margin-inline: auto; }
 .full-section.inset { padding-inline: var(--gutter); }
@@ -74,7 +74,18 @@
 .next-city .eyebrow, .home-collection .eyebrow { color: var(--clay); }
 .next-city h2 { margin-top: .65rem; text-wrap: balance; }
 .site-frame .footer-top > p { max-width: 29ch; text-wrap: pretty; }
-.footer-top > div a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.footer-top nav {
+  display:grid; grid-template-columns:max-content max-content; align-self:start; justify-self:end;
+  gap:.875rem clamp(1.5rem,3.25vw,3.5rem); font-size:.9375rem; line-height:1.4;
+}
+.footer-top nav a { justify-self:start; text-decoration:none; color:var(--forest); }
+.footer-top nav a:is(:hover,:focus-visible) { color:var(--clay); text-decoration:underline; text-underline-offset:.25em; }
+@media(max-width:1100px) {
+  .footer-top nav { grid-column:1/-1; justify-self:start; }
+}
+@media(max-width:400px) {
+  .footer-top nav { grid-template-columns:auto auto; gap:.875rem 1rem; }
+}
 .site-frame .site-footer { padding-bottom: 4.875rem; }
 .artist-portrait { display: block; margin-bottom: 1rem; }
 .artist-portrait img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
@@ -308,3 +319,21 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 }
 .art-checkout [data-checkout-status]:not(:empty) { margin-bottom:.6rem; }
 .site-frame .page-lead h1 { font-size: clamp(2rem, 3.25vw, 2.75rem); }
+
+/* Match the artist and staff controls. Keep navigation and icon-only actions compact. */
+@media(max-width:440px) { :root { --control-inline:.625rem; } }
+.site-frame :is(.button,.concierge-launch,.purchase-button),
+.visit-shell :is(.visit-view,.visit-dialog,.visit-top) button:not(.text-link) {
+  width:fit-content; max-width:100%; justify-self:start; min-height:var(--control-height);
+  padding:calc(.4375rem - 1px) var(--control-inline); font-weight:400; line-height:1.2;
+  text-align:center; justify-content:center; white-space:normal; overflow-wrap:anywhere;
+}
+.site-frame .button { border:1px solid var(--forest); gap:.625rem; }
+.site-frame .button.secondary:not([aria-current]) { color:var(--forest); border-color:#8a8b80; background:var(--white); }
+.site-frame .button.secondary:not([aria-current]):is(:hover,:focus-visible) { background:#e1e8e1; border-color:var(--forest); }
+.site-frame .button:is(:enabled,a):active { background:var(--ink); border-color:var(--ink); color:var(--white); }
+.visit-shell .visit-actions { gap:.625rem; align-items:center; }
+.visit-shell .visit-actions :is(button,.button) { margin-block:0; }
+.visit-shell :is(.visit-view,.visit-dialog) :is(input:not([type=checkbox],[type=radio]),select) { max-width:min(100%,26rem); }
+.visit-shell :is(.visit-view,.visit-dialog) textarea { max-width:min(100%,38rem); }
+.site-frame .editorial-form :is(input:not([type=checkbox]),select), .site-frame .newsletter-fields input { max-width:min(100%,26rem); }

@@ -1,0 +1,219 @@
+import { visitCategories, categoryOf, visitMarkets } from './visit-routing.mjs';
+import { when } from './visit-patron.mjs';
+
+export function discovery(ui,state,planner,account,data) {
+  const {el,button,field,choices,labeled,link,open,dialog,view,heading,image,money}=ui;
+  const cities=Object.entries(visitMarkets).map(([id,market])=>[id,market.name]);
+  let actionPending=false, pinned, lineupDay='', offlineTab;
+
+  function href(category) {
+    if(data.standalone)return '#now';
+    const url=new URL(state.href('now'),location.origin);
+    url.searchParams.set('tab',category);
+    return url.pathname+url.search;
+  }
+  function select(category,replace=false) {
+    pinned=null;
+    offlineTab=category;
+    history[replace?'replaceState':'pushState'](null,'',href(category));
+    state.refresh();
+    view.querySelector(replace?'select[name=city]':'.discover-tabs [aria-current]')?.focus({preventScroll:true});
+  }
+  function categoryMenu(active) {
+    const nav=el('nav',null,'discover-tabs');
+    nav.setAttribute('aria-label','Discover by category');
+    for(const [key,label] of visitCategories) {
+      const choice=link(label,href(key));
+      if(key===active)choice.setAttribute('aria-current','page');
+      choice.addEventListener('click',event=>{
+        if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+        event.preventDefault();
+        if(key!==active)select(key);
+      });
+      nav.append(choice);
+    }
+    return nav;
+  }
+  function photoFor(card) {
+    const photo=image(card)||image({image:'/assets/abstract-study-card.webp',alt:'Decorative artwork'});
+    photo.draggable=false;
+    return photo;
+  }
+  function review(cards,filter) {
+    const content=el('div');
+    const alternate=filter==='saved'?'passed':'saved';
+    for(const card of cards.filter(item=>state.decisions()[item.id]===filter)) {
+      const row=el('article',null,'discover-row');
+      const body=el('div');
+      const actions=el('div',null,'visit-actions');
+      actions.append(button('Put back on top',async()=>{
+        pinned=card.id;
+        await state.choose(card.id,null);
+        dialog.close();
+        view.querySelector('.visit-card')?.focus();
+      }),button(alternate==='saved'?'Move to saved':'Move to passed',async()=>{
+        await state.choose(card.id,alternate);
+        review(cards,filter);
+      },alternate==='saved'?'button':'button secondary'));
+      body.append(el('h3',card.title),actions);
+      row.append(photoFor(card),body);
+      content.append(row);
+    }
+    if(!content.childElementCount)content.append(el('p','No '+filter+' cards in this selection.'));
+    open(filter==='saved'?'Saved cards':'Passed cards',content);
+  }
+  function controls(active,cards,count) {
+    const bar=el('div',null,'discover-tools');
+    const city=choices('city',cities,state.city());
+    city.setAttribute('aria-label','Explore a city');
+    city.onchange=()=>{state.setCity(city.value);select(active,true);};
+    const stacks=el('div',null,'visit-stacks');
+    for(const filter of ['passed','saved']) {
+      const total=cards.filter(item=>state.decisions()[item.id]===filter).length;
+      stacks.append(button((filter==='passed'?'Passed ':'Saved ')+total,()=>review(cards,filter)));
+    }
+    bar.append(city,stacks);
+    if(active==='events') {
+      const day=field('input','lineup',lineupDay,{type:'date',min:state.now()});
+      day.onchange=()=>{
+        if(!day.reportValidity())return;
+        lineupDay=day.value;
+        state.refresh();
+        view.querySelector('[name=lineup]')?.focus({preventScroll:true});
+      };
+      bar.append(labeled('Filter by date',day));
+      if(lineupDay)bar.append(button('All dates',()=>{lineupDay='';state.refresh();}));
+    }
+    const summary=el('div',null,'discover-remaining');
+    summary.append(el('span',count+(count===1?' card left':' cards left'),'visit-deck-count'),
+      link('View Calendar','/'+state.city()+'/whats-on'+(active==='events'&&lineupDay?'?day='+lineupDay+'&until='+lineupDay:''),'button secondary'));
+    bar.append(summary);
+    return bar;
+  }
+  function details(card) {
+    const body=el('div',null,'visit-card-body');
+    body.append(el('p',card.kind,'eyebrow'),el('h2',card.title));
+    const venue=card.area && card.area!==card.title && !card.address?.includes(card.area)?card.area:'';
+    const info=[
+      [venue,card.address].filter(Boolean).join(' · '),
+      card.type==='event'?when(card)||card.fee:'',
+      [card.medium,card.size,money(card.price)].filter(Boolean).join(' · '),
+      [card.practice,card.open?'Studio open':'',card.visitingHours].filter(Boolean).join(' · '),
+      card.galleries?.join(', '),
+    ];
+    for(const line of new Set(info))if(line)body.append(el('p',line,'visit-when'));
+    if(card.description)body.append(el('p',card.description,'discover-copy'));
+    if(card.credit)body.append(el('small',card.credit,'visit-muted'));
+    const actions=el('div',null,'visit-actions discover-links');
+    if(card.link) {
+      const labels={work:'View artwork',artist:'Artist profile',place:'View listing',event:'View event'};
+      actions.append(link(labels[card.type],card.link,'button secondary'));
+    }
+    if(card.website?.startsWith('https://'))actions.append(link('Artist website',card.website,'button secondary'));
+    if(card.type==='artist'&&!card.demo&&/^(https:\/\/|mailto:)/i.test(card.contact||'')) {
+      actions.append(link('Contact artist',card.contact,'button secondary'));
+    }
+    if(!card.demo && (card.address || card.type==='event')) {
+      const destination=card.address||(card.area||card.title)+', '+visitMarkets[card.city].name+', NM';
+      actions.append(link('Directions','https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination),'button secondary'));
+    }
+    if(card.demo && card.type==='work')actions.append(button('Demo checkout',()=>account.demoCheckout(card)));
+    if(!card.demo)actions.append(button('Add to route',()=>planner.add(card,card.type==='event'?lineupDay:undefined),'button secondary'));
+    if(actions.childElementCount)body.append(actions);
+    return body;
+  }
+  function draw() {
+    const city=state.city();
+    const items=[...data.works,...data.profiles,...data.venues,...state.events()].filter(item=>item.city===city);
+    const requested=['#lineup','#art'].includes(location.hash)?location.hash.slice(1)
+      :data.standalone?offlineTab:new URLSearchParams(location.search).get('tab');
+    const active=visitCategories.find(([id])=>id===(requested==='lineup'?'events':requested))?.[0]
+      ||visitCategories.find(([id])=>items.some(item=>categoryOf(item)===id))?.[0]||'art';
+    const cards=items.filter(item=>categoryOf(item)===active &&
+      (active!=='events'||!lineupDay||item.start<=lineupDay&&(item.end||item.start)>=lineupDay));
+    const unseen=cards.filter(item=>!state.decisions()[item.id]);
+    // Keep the calendar's order. In other decks, show photographed listings before samples.
+    if(active!=='events')unseen.sort((a,b)=>Number(!!a.demo)-Number(!!b.demo)||Number(!!b.image)-Number(!!a.image));
+    const card=unseen.find(item=>item.id===pinned)||unseen[0];
+    heading('Discover '+visitMarkets[city].name,'Swipe right to save, left to pass.');
+    const deck=el('div',null,'visit-deck');
+    deck.append(controls(active,cards,unseen.length));
+    view.append(categoryMenu(active),deck);
+    if(!card) {
+      const empty=el('p',cards.length?'You’ve reviewed this category. Revisit your choices in Passed or Saved.'
+        :active==='events'&&lineupDay?'No listings on this date. Try another day.':'No listings here yet. Try another category.','discover-empty');
+      empty.tabIndex=-1;
+      deck.append(empty);
+      return;
+    }
+    const current=el('article',null,'visit-card');
+    current.dataset.kind=card.type;
+    current.tabIndex=0;
+    current.setAttribute('aria-label',card.title);
+    current.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight');
+    const front=details(card);
+    current.append(photoFor(card),front);
+    const actions=el('div',null,'visit-actions visit-deck-actions');
+    const stamp=el('span',null,'visit-stamp');stamp.hidden=true;stamp.setAttribute('aria-hidden','true');current.append(stamp);
+    function showStamp(state) {
+      stamp.hidden=!state;
+      stamp.textContent=state==='saved'?'Save':'Pass';
+      stamp.dataset.direction=state || '';
+    }
+    const choose=async choice=>{
+      if(actionPending)return;
+      actionPending=true;
+      current.classList.remove('is-dragging');current.classList.add('is-leaving');
+      showStamp(choice);stamp.textContent=choice==='saved'?'Saved':'Passed';
+      const direction=choice==='saved'?1:-1;
+      current.style.setProperty('--visit-drag',direction*110+'%');
+      current.style.setProperty('--visit-angle',direction*12+'deg');
+      pinned=null;
+      const animation = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : new Promise(done=>setTimeout(done,165));
+      try {await state.choose(card.id,choice,animation);}
+      finally {actionPending=false;view.querySelector('.visit-card,.discover-empty')?.focus({preventScroll:true});}
+    };
+    const pass=button('Pass',()=>choose('passed')), save=button('Save',()=>choose('saved'),'button');
+    pass.prepend(el('span','← '));save.append(el('span',' →'));
+    pass.querySelector('span').setAttribute('aria-hidden','true');save.querySelector('span').setAttribute('aria-hidden','true');
+    actions.append(pass,save);
+    let down;
+    function resetDrag() {
+      down=null;current.classList.remove('is-dragging');
+      current.style.removeProperty('--visit-drag');current.style.removeProperty('--visit-angle');showStamp(null);
+    }
+    current.addEventListener('pointerdown',event=>{
+      if (actionPending || !event.isPrimary || event.button!==0 || event.target.closest('button,a')) return;
+      down={id:event.pointerId,x:event.clientX,y:event.clientY,horizontal:false};
+    });
+    current.addEventListener('pointermove',event=>{
+      if (!down || down.id!==event.pointerId) return;
+      const dx=event.clientX-down.x,dy=event.clientY-down.y;
+      if (!down.horizontal) {
+        if (Math.abs(dy)>10 && Math.abs(dy)>Math.abs(dx)) {resetDrag();return;}
+        if (Math.abs(dx)<10 || Math.abs(dx)<Math.abs(dy)*1.3) return;
+        down.horizontal=true;current.classList.add('is-dragging');
+        current.setPointerCapture(event.pointerId);
+      }
+      current.style.setProperty('--visit-drag',dx+'px');
+      current.style.setProperty('--visit-angle',Math.max(-10,Math.min(10,dx/15))+'deg');
+      showStamp(Math.abs(dx)>=22 ? dx>0?'saved':'passed' : null);
+    });
+    current.addEventListener('pointerup',event=>{
+      if(!down || down.id!==event.pointerId) return;
+      const dx=event.clientX-down.x,dy=event.clientY-down.y;
+      if(Math.abs(dx)>=55 && Math.abs(dx)>Math.abs(dy)*1.3) {
+        down=null;choose(dx>0?'saved':'passed');
+      } else {
+        resetDrag();
+      }
+    });
+    current.addEventListener('pointercancel',()=>{resetDrag();});
+    current.addEventListener('keydown',event=>{
+      if(event.altKey||event.metaKey||event.ctrlKey||event.repeat||!['ArrowRight','ArrowLeft'].includes(event.key))return;
+      event.preventDefault();choose(event.key==='ArrowRight'?'saved':'passed');
+    });
+    front.append(actions);current.append(front);deck.append(current);
+  }
+  return {draw,pending:()=>actionPending};
+}

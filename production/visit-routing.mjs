@@ -1,10 +1,25 @@
+export const visitCategories = [
+  ['art','Art & Artists'],['galleries','Galleries'],['experiences','Experiences'],
+  ['events','What’s On'],['food','Dining'],['lodging','Lodging'],
+];
+
+export const profileInterests={art:['Artwork'],galleries:['Gallery'],experiences:['Experience'],
+  events:['Event','Exhibition'],food:['Dining'],lodging:['Lodging']};
+
+export function categoryOf(item) {
+  if (item.type==='event') return 'events';
+  if (item.type==='artist' || item.type==='work') return 'art';
+  return ({Gallery:'galleries',Experience:'experiences',Dining:'food',Lodging:'lodging'})[item.kind]
+    || item.id?.split('/')[2];
+}
+
 export function visitCity(value) {
   return value === 'santa-fe' ? value : 'taos';
 }
 
 export function visitHref(tab, city, standalone = false) {
   if (standalone) return '#'+tab;
-  const path = tab === 'plan' ? '/plan' : tab === 'collection' ? '/saved' : '/discover';
+  const path = tab === 'plan' ? '/routes' : tab === 'collection' ? '/saved' : '/discover';
   const query = new URLSearchParams();
   if (city === 'santa-fe') query.set('city',city);
   if (['art','lineup'].includes(tab)) query.set('tab',tab);
@@ -14,7 +29,7 @@ export function visitHref(tab, city, standalone = false) {
 
 export function visitTab(path, query, hash = '') {
   if (['#now','#art','#collection','#plan','#lineup'].includes(hash)) return hash.slice(1);
-  if (['#overview','#saved','#itineraries','#account'].includes(hash) || path === '/saved') return 'collection';
+  if (['#overview','#saved','#routes','#itineraries','#account'].includes(hash) || path === '/saved') return 'collection';
   if (path === '/discover') return ['lineup','art'].includes(query.get('tab')) ? query.get('tab') : 'now';
   return 'plan';
 }
@@ -31,6 +46,6 @@ export function visitTitle(tab, city) {
   const label = visitMarkets[city].name;
   return {
     now: 'Discover ' + label, art: 'Art & Artists in ' + label,
-    plan: 'Your ' + label + ' Itinerary', lineup:'The '+label+' Lineup', collection: 'My ArtSouthwest',
+    plan: 'Build a route with Spark', lineup:'What’s On in '+label, collection: 'My ArtSouthwest',
   }[tab];
 }
