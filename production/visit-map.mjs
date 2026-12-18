@@ -104,9 +104,9 @@ export function routeMap(plan,ui) {
   const origin=current?plan.originPoint?.join(','):plan.origin==='Your original starting point'?null:plan.origin;
   const places=plan.stops.map((stop,index)=>({
     index,name:stop.name,point:stop.point||lookup(stop.href),
-    address:stop.street && (plan.originHref||/,\s*(NM|New Mexico)\b/i.test(stop.street)?stop.street:stop.street+ending),
+    address:stop.address || (stop.street && (/,\s*(NM|New Mexico)\b/i.test(stop.street)?stop.street:stop.street+ending)),
   })).filter(place=>place.address);
-  if(origin)places.unshift({index:-1,name:plan.origin,address:origin,point:plan.originPoint||lookup(plan.originHref)});
+  if(origin)places.unshift({index:-1,name:plan.origin,address:origin,point:plan.originPoint});
   if(!places.length)return null;
   const node=el('div',null,'route-directions');
   const mode=plan.transport==='drive'?'driving':'walking';
