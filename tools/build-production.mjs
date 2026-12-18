@@ -91,7 +91,7 @@ for (const {image} of places) if (image && image.storage !== 'neon') {
   await cp(new URL(image.src, source), new URL(image.src, publicRoot));
 }
 await writeFile(new URL('venue-photos.json', output), JSON.stringify(storedPhotos));
-for (const file of ['site.mjs','about.mjs','photo-credits.mjs','editorial.mjs','visit-page.mjs','visit-routing.mjs','visit-events.mjs']) await cp(new URL(file, source), new URL(file, output));
+for (const file of ['site.mjs','directory-rotation.mjs','about.mjs','photo-credits.mjs','editorial.mjs','visit-page.mjs','visit-routing.mjs','visit-events.mjs']) await cp(new URL(file, source), new URL(file, output));
 await writeFile(new URL('catalog-renderer.mjs', output),
   'import { createCatalog } from "./site.mjs";\n' +
   'export const catalog = createCatalog(' + JSON.stringify(places) + ', ' + JSON.stringify(assets) + ');\n');

@@ -1,3 +1,4 @@
+import { createDirectories } from './directory-rotation.mjs';
 import { renderPhotoCredits } from './photo-credits.mjs';
 import { renderAbout } from './about.mjs';
 import { renderVisit } from './visit-page.mjs';
@@ -23,8 +24,6 @@ export const mark = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" color="
 const wordmark = `${mark}<span>ArtSouthwest</span>`;
 const routeIcon = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6H18a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h10.5"/></svg>';
 const idPattern = /^[a-z0-9][a-z0-9-]*$/i;
-const galleryDayFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver',
-  year: 'numeric', month: '2-digit', day: '2-digit' });
 const priceFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
 
 function esc(value) {
@@ -220,17 +219,13 @@ function artPage(city, view, artists, mobileVisit) {
     ${cards.length ? filter(isArtists ? 'Find an artist' : 'Find a work or medium') + `<div class="${isArtists ? 'artist-grid' : 'art-grid'}">${cards.join('')}</div>` : empty(isArtists ? 'Artist profiles are coming' : 'The collection is taking shape', 'Look for new work as artists join the catalog.', '/' + city + '/galleries', 'Browse galleries')}${askBand(city,mobileVisit)}</section>`;
 }
 
-function dailyGallery(places, now) {
-  if (!places.length) return undefined;
-  const date = Object.fromEntries(galleryDayFormatter.formatToParts(now).map(({ type, value }) => [type, value]));
-  const day = Date.UTC(Number(date.year), Number(date.month) - 1, Number(date.day)) / 86_400_000;
-  return places[day % places.length];
-}
-
-function listingPage(city, category, places, now, mobileVisit) {
+function listingPage(city, category, { rows: places, featured }, mobileVisit) {
   const label = cities[city];
+  if (!places.length) {
+    const title = cityTitle(placeSections[category], city);
+    return `<section class="full-section inset bottom-space">${lead(city, title, 'No listings are available right now.')}${askBand(city, mobileVisit)}</section>`;
+  }
   if (category === 'gallery') {
-    const featured = dailyGallery(places, now);
     return `<section class="full-section inset bottom-space">${lead(city, cityTitle('galleries', city), 'Find galleries by neighborhood and explore their programs.')}
     ${featured ? `<div class="gallery-spotlight">${placeVisual(featured, 'image-block', { eager: true })}<div class="spotlight-copy"><span class="eyebrow">${esc(featured.locality)}</span><h2>${esc(featured.name)}</h2><p>${esc(featured.description)}</p>${link(placeHref(featured), 'Explore the gallery')}</div></div>` : ''}
     ${filter('Find a gallery')}${places.map(galleryRow).join('')}${askBand(city,mobileVisit)}</section>`;
@@ -442,10 +437,13 @@ function shell({ city, view, title, content, css, script, icon, hero, artistOrig
 }
 
 export function createCatalog(places, assets) {
+  const directories = createDirectories(places, Object.keys(cities), [...routes.values()]);
   const placeLookup = new Map(places.map(place => [placeHref(place), place]));
   const usesPublications = path => /^\/(?:$|discover$|plan$|saved$|(?:taos|santa-fe)(?:\/?$|\/(?:art|artists)(?:\/|$)))/.test(path);
   return {
     usesPublications,
+    directoryRosters: directories.rosters,
+    restoreDirectoryHistory: directories.restore,
     render(path, published = [], { artistOrigin = 'https://artist.artsouthwest.com', editorial, mobileVisit = false, mobileDemo = false, standaloneVisit = false, artCheckout = false, purchasePreview = null, query = new URLSearchParams(), now = new Date() } = {}) {
       const parts = path.split('/').filter(Boolean);
       const [rawCity, view, slug, workId] = parts;
@@ -480,7 +478,7 @@ export function createCatalog(places, assets) {
         } else if (routes.has(view) && !slug) {
           const category = routes.get(view);
           title = cityTitle(view, city);
-          content = listingPage(city, category, cityPlaces.filter(place => place.category === category), now,mobileVisit);
+          content = listingPage(city, category, directories.forTime(city, category, now), mobileVisit);
         } else {
           const place = placeLookup.get(path);
           if (place) { title = place.name; content = detailPlace(place); }

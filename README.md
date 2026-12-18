@@ -14,6 +14,12 @@ Use `production/content/places.json` for the editorial place catalog. The `descr
 
 GitHub Pages publishes the prototype from `dist/`. Hosting for the catalog needs to serve the production build and its server endpoints together.
 
+### Venue rotation in rehearsal
+
+Each city has separate schedules for Galleries, Experiences, Dining and Lodging. Server-rendered lists change at New Mexico midnight. A complete cycle of N days with N active listings gives each venue each position once. Only the Galleries pages have a spotlight. It changes at midnight, 6 a.m., noon and 6 p.m. Mountain Time. Over four full passes with a stable roster, every gallery gets each time of day once. Traffic varies by time of day, so equal placement can still produce different page views.
+
+Keep the same venue ID when editing or relisting a place in `production/content/places.json`. Publish additions and removals through the usual catalog release. The paired host records membership changes at startup and retains the outstanding turns. A removed listing disappears on the next page load, including from the spotlight. New entries appear immediately and join the outstanding queue. A fresh balanced cycle starts after the remaining turns. The first full cycle starts on December 18, 2026.
+
 ## Taos design prototype
 
 ArtSouthwest is a responsive design prototype for Taos artist research, demo art browsing and visit planning. Its purpose is to help artists sell work and remain in Taos.
