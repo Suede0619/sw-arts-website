@@ -53,7 +53,7 @@ async function preview(page,{published=[],artCheckout=false,events=[exampleEvent
 test('phone homepage opens the swipe deck and a touch drag previews and records both choices',async({page})=>{
   await preview(page);
   await page.goto('https://visit.test/');
-  const entry=page.locator('.hero-actions').getByRole('link',{name:'Discover Taos'});
+  const entry=page.locator('.hero-actions').getByRole('link',{name:'Explore with Spark'});
   await expect(entry).toBeInViewport();
   await entry.click();
   await expect(page).toHaveURL('https://visit.test/discover');
@@ -93,7 +93,7 @@ test('Santa Fe discovery stays in the selected city through navigation and plann
   await expect(page.locator('.ask-band').getByRole('link',{name:'Create an Itinerary'})).toHaveAttribute('href','/plan?city=santa-fe');
   await page.goto('https://visit.test/santa-fe');
   await expect(page.locator('.hero-actions').getByRole('link',{name:'Create an Itinerary'})).toHaveAttribute('href','/plan?city=santa-fe');
-  await page.locator('.hero-actions').getByRole('link',{name:'Discover Santa Fe'}).click();
+  await page.locator('.hero-actions').getByRole('link',{name:'Explore with Spark'}).click();
   await expect(page).toHaveURL('https://visit.test/discover?city=santa-fe');
   await expect(page.getByRole('heading',{name:santaFeEvent.title})).toBeVisible();
   await expect(page.getByRole('link',{name:'See the calendar'})).toHaveAttribute('href','https://visit.test/santa-fe/whats-on');
@@ -105,8 +105,8 @@ test('Santa Fe discovery stays in the selected city through navigation and plann
   expect(requests[0]).toMatchObject({city:'santa-fe',start:'sf-plaza'});
   await page.getByLabel('Name this itinerary').fill('Santa Fe art day');
   await page.getByRole('button',{name:'Save itinerary'}).click();
-  await page.getByRole('link',{name:'My Collection'}).click();
-  await page.getByRole('button',{name:'Saved',exact:true}).click();
+  await page.locator('.plan-link').click();
+  await page.getByRole('link',{name:'My Itineraries'}).click();
   await page.getByRole('button',{name:'Open plan'}).click();
   await expect(page.getByRole('combobox',{name:'Starting point'})).toHaveValue('sf-plaza');
 });
@@ -256,9 +256,8 @@ test('phone decks flip, pass by keyboard and return a card to the top',async({pa
   await page.getByRole('button',{name:'Put back on top'}).click();
   await expect(deck.getByRole('heading',{name:'Example opening'})).toBeVisible();
   await deck.getByRole('button',{name:'Save',exact:true}).click();
-  await page.getByRole('link',{name:'My Collection'}).click();
-  await page.getByRole('button',{name:'Saved',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Example opening'})).toBeVisible();
+  await page.locator('.plan-link').click();
+  await expect(page.getByRole('link',{name:'Example opening',exact:true})).toBeVisible();
   expect(await page.locator('html').evaluate(node=>node.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
@@ -278,9 +277,9 @@ test('phone plan keeps the map and day tabs linked and reopens a named route',as
   await expect(page.getByRole('button',{name:'Today',exact:true})).toHaveAttribute('aria-pressed','true');
   await page.getByLabel('Name this itinerary').fill('Taos with a friend');
   await page.getByRole('button',{name:'Save itinerary',exact:true}).click();
-  await page.getByRole('link',{name:'My Collection'}).click();
+  await page.locator('.plan-link').click();
   await page.reload();
-  await page.getByRole('button',{name:'Saved',exact:true}).click();
+  await page.getByRole('link',{name:'My Itineraries'}).click();
   await expect(page.getByRole('heading',{name:'Taos with a friend'})).toBeVisible();
   await page.getByRole('button',{name:'Open plan'}).click();
   await expect(page.getByRole('link',{name:'Open the route in Google Maps'})).toBeVisible();
@@ -289,9 +288,9 @@ test('phone plan keeps the map and day tabs linked and reopens a named route',as
 test('concierge refines a typed plan and demo checkout records a fictional purchase',async({page})=>{
   await preview(page);
   await page.goto('https://visit.test/plan');
-  await page.getByRole('button',{name:'Open concierge'}).click();
+  await page.getByRole('button',{name:'Open Spark'}).click();
   await page.getByLabel('Read answers aloud').uncheck();
-  await page.getByLabel('Ask the concierge').fill('Plan 2 hours for art from Taos Plaza at noon, 2027-04-01.');
+  await page.getByRole('textbox',{name:'Ask Spark'}).fill('Plan 2 hours for art from Taos Plaza at noon, 2027-04-01.');
   const request=page.waitForRequest(req=>req.url().endsWith('/api/itinerary'));
   await page.getByRole('button',{name:'Send',exact:true}).click();
   const input=(await request).postDataJSON();
@@ -302,6 +301,7 @@ test('concierge refines a typed plan and demo checkout records a fictional purch
   await page.getByRole('button',{name:'See details'}).click();
   await page.getByRole('button',{name:'Demo checkout'}).click();
   await page.getByRole('button',{name:'Add demo purchase'}).click();
+  await page.locator('.plan-link').click();
   await page.getByRole('link',{name:'My Collection'}).click();
   await page.getByRole('button',{name:'Purchases',exact:true}).click();
   await expect(page.getByText(/High Desert Study.*Demo purchase/)).toBeVisible();
@@ -389,8 +389,10 @@ test('visit tabs share the home navigation and stay between the content and foot
     expect(await chrome()).toEqual(homepage);
     await expect(page.getByRole('link',{name:'ArtSouthwest home'})).toHaveCount(1);
     await page.locator('.plan-link').click();
-    await expect(page.getByRole('heading',{name:'Saved itineraries'})).toBeVisible();
-    for(const name of ['now','plan','art','collection']) {
+    await expect(page.getByRole('heading',{name:'Saved',exact:true})).toBeVisible();
+    await expect(page.locator('.visit-tabs')).toBeHidden();
+    await page.locator('.spark-link').click();
+    for(const name of ['now','lineup','plan','art']) {
       const current=page.locator('[data-visit-tab="'+name+'"]');
       await current.click();
       await expect(current).toHaveAttribute('aria-current','page');
@@ -416,7 +418,7 @@ test('visit tabs share the home navigation and stay between the content and foot
   }
 });
 
-test('Your Plan counts guest saves from the deck and catalog and opens the saved list', async ({page}) => {
+test('Saved counts guest saves from the deck and catalog and opens the saved list', async ({page}) => {
   await preview(page);
   await page.goto('https://visit.test/discover');
   await page.locator('.visit-deck').getByRole('button',{name:'Save',exact:true}).click();
@@ -436,14 +438,70 @@ test('Your Plan counts guest saves from the deck and catalog and opens the saved
 test('the visit header and collection refresh together when returning from the catalog',async({page})=>{
   await preview(page);
   await page.goto('https://visit.test/saved#saved');
-  await expect(page.getByRole('heading',{name:'Saved itineraries'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Saved',exact:true})).toBeVisible();
   await page.evaluate(()=>{
     // Simulate a catalog save while this page is in the back/forward cache.
     localStorage.setItem('asw-saved-v2',JSON.stringify([{href:'/taos/galleries/house-of-fire',title:'HOUSE of FIRE'}]));
     window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
   });
   await expect(page.locator('#plan-count')).toHaveText('1');
-  await expect(page.locator('#visit-view').getByRole('button',{name:'HOUSE of FIRE'})).toBeVisible();
+  await expect(page.locator('#visit-view').getByRole('link',{name:'HOUSE of FIRE',exact:true})).toBeVisible();
   await page.locator('#visit-view').getByRole('button',{name:'Remove',exact:true}).click();
   await expect(page.locator('#plan-count')).toHaveText('0');
+});
+
+test('calendar bookmarks, dated stops, sharing and Spark use the same listing',async({page})=>{
+  const day='2029-10-14';
+  const listing={...exampleEvent,startDate:day,endDate:day,address:'1 Example Lane',image:'/assets/gallery-hero.webp',imageAlt:'Fictional opening'};
+  await preview(page,{events:[listing]});
+  await page.goto('https://visit.test/plan?city=taos&event=fictional-opening&day='+day);
+  const modal=page.getByRole('dialog');
+  await expect(modal.getByLabel('Visit date')).toHaveValue(day);
+  await modal.getByLabel('Itinerary name').fill('October in Taos');
+  await modal.getByRole('button',{name:'Add stop'}).click();
+  await modal.getByRole('link',{name:'My Itineraries'}).click();
+  await page.reload();
+  await expect(page.getByRole('heading',{name:'October in Taos'})).toBeVisible();
+  await page.getByRole('button',{name:'Share',exact:true}).click();
+  await expect(modal.locator('textarea')).toHaveValue(/Example opening.*3 pm.*Free/);
+  await page.keyboard.press('Escape');
+  await page.locator('.plan-link').click();
+  await expect(page.locator('.patron-card')).toHaveCount(1);
+  await page.locator('.spark-link').click();
+  await page.locator('[data-visit-tab=lineup]').click();
+  await expect(page.locator('.visit-stacks')).toContainText('Saved 1');
+  await page.getByRole('button',{name:'Open Spark'}).click();
+  await modal.getByRole('textbox').fill('What’s on 2029-10-14?');
+  await modal.getByRole('button',{name:'Send'}).click();
+  await expect(modal.getByRole('log')).toContainText('Example opening');
+});
+
+test('account bookmarks and preferences survive a catalog write and keep private fields off device',async({page})=>{
+  await preview(page);
+  let state={decisions:{},plans:[]}, version=0;
+  await page.route('https://visit.test/api/visit-app/session',route=>route.fulfill({json:{user:{id:'visitor'},signInAvailable:true}}));
+  await page.route('https://visit.test/api/visit-app/state',route=>{
+    if(route.request().method()==='GET')return route.fulfill({json:{state,version}});
+    const next=route.request().postDataJSON();
+    if(next.viewer!=='visitor'||next.version!==version)return route.fulfill({status:409});
+    state=next.state;
+    return route.fulfill({json:{version:++version}});
+  });
+  await page.goto('https://visit.test/saved#account');
+  await expect(page.getByRole('button',{name:'Manage sign-in'})).toBeVisible();
+  await page.getByLabel('Preferred name').fill('Visitor');
+  await page.getByRole('button',{name:'Save preferences'}).click();
+  await expect(page.getByRole('status').first()).toContainText('Preferences saved');
+  await page.goto('https://visit.test/taos/galleries/house-of-fire');
+  const bookmark=page.locator('[data-save="/taos/galleries/house-of-fire"]').first();
+  await bookmark.click();
+  await expect(bookmark).toHaveAttribute('aria-pressed','true');
+  expect(state.profile.name).toBe('Visitor');
+  expect(state.decisions['/taos/galleries/house-of-fire']).toBe('saved');
+  await page.locator('.plan-link').click();
+  await expect(page.locator('.patron-card')).toContainText('HOUSE of FIRE');
+  expect(await page.evaluate(()=>localStorage.getItem('asw-visit-device-v1'))).toBeNull();
+  await page.locator('.patron-nav').getByText('My Collection').click();
+  await expect(page.getByText('Artist Studio')).toHaveCount(0);
+  await expect(page.getByText('Stripe sandbox for artists')).toHaveCount(0);
 });

@@ -3,9 +3,9 @@ const steps={open:'Open',countered:'Countered',agreed:'Agreed',paid:'Test paymen
 const priceInCents=value=>value ? Math.round(Number(value)*100) : null;
 
 export function collections(ui, state) {
-  const {el,button,field,choices,labeled,link,open,dialog,view,heading,image,announce,request,money,indexed,details,store,read,openStripe}=ui;
-  let market={mine:[],others:[],offers:[]}, loaded, pending, section='Overview', filter='All';
-  if (location.hash === '#saved') section = 'Saved';
+  const {el,button,field,choices,labeled,link,open,dialog,view,heading,image,announce,request,money,indexed,details,store,read}=ui;
+  let onlyFollowing=false;
+  let market={mine:[],others:[],offers:[]}, loaded, pending, section='My art', filter='All';
   if (['#stripe-success','#stripe-canceled'].includes(location.hash)) section='Purchases';
   let demoPurchases=read('asw-visit-demo-purchases',[]);
   const badge=document.querySelector('[data-visit-count]');
@@ -16,6 +16,15 @@ export function collections(ui, state) {
     const info=el('div');
     info.append(el('h3',item.title),el('p',[item.artist||item.area,labels[item.visibility],money(item.price)].filter(Boolean).join(' · ')),
       button('Open '+item.title,openCard));
+    if(item.collector) {
+      const following=state.following().includes(item.collector);
+      info.append(el('p','Collector '+item.collector.slice(0,6).toUpperCase(),'visit-muted'),
+        button(following?'Unfollow':'Follow collector',async()=>{
+          try {
+            await state.apply({follow:[item.collector,!following]});state.refresh();
+          }catch(error){announce(error.message);}
+        }));
+    }
     article.append(info);
     return article;
   }
@@ -42,7 +51,7 @@ export function collections(ui, state) {
     }).finally(()=>{pending=null;});
     return pending;
   }
-  function reset() {market={mine:[],others:[],offers:[]};loaded=null;badge.hidden=true;badge.textContent='';}
+  function reset() {onlyFollowing=false;section='My art';filter='All';market={mine:[],others:[],offers:[]};loaded=null;badge.hidden=true;badge.textContent='';}
   function demoCheckout(item) {
     if (!item.demo || !state.session().demo) return;
     const box=el('div');
@@ -60,29 +69,8 @@ export function collections(ui, state) {
     },'button');
     box.append(buy);open('Demo checkout',box);
   }
-  function savedPlans() {
-    const block=el('section');
-    block.append(el('h2','Saved itineraries'));
-    const plans=state.plans();
-    if (!plans.length) block.append(el('p','Name and save an itinerary from Plan.'));
-    for (const plan of plans) {
-      const row=el('article',null,'visit-panel');
-      const actions=el('div',null,'visit-actions');
-      actions.append(button('Open plan',()=>state.openPlan(plan)),button('Remove plan',async()=>{try {await state.removePlan(plan.id);draw();}catch(error){announce(error.message);}}));
-      row.append(el('h3',plan.name),el('p',plan.input?.date||''),actions);block.append(row);
-    }
-    return block;
-  }
-  async function upload(files) {
-    const ids=[];
-    for(const file of files) {
-      const result=await request('/visit-app/photos',{method:'POST',raw:file});
-      ids.push(result.id);
-    }
-    return ids;
-  }
-  function editWork(existing, {after}={}) {
-    const form=el('form');
+  function editWork(existing) {
+    const form=el('form',null,'collection-editor');
     const item=existing||{};
     const visible=choices('visibility',Object.entries(labels),item.visibility||'private');
     const photos=field('input','photos',undefined,{type:'file',accept:'image/jpeg,image/png,image/webp',multiple:''});
@@ -91,33 +79,87 @@ export function collections(ui, state) {
     const id=item.id||crypto.randomUUID();
     let photoIds=[...(item.photoIds||[])];
     const existingPhotos=el('div',null,'visit-actions');
+    const progress=el('progress');progress.max=100;progress.hidden=true;progress.setAttribute('aria-label','Upload progress');
+    const save=el('button','Save artwork','button');
     function showPhotos() {
-      existingPhotos.replaceChildren(...photoIds.map((asset,index)=>button('Remove photo '+(index+1),()=>{
-        photoIds=photoIds.filter(id=>id!==asset);showPhotos();
-      })));
+      existingPhotos.replaceChildren();
+      photoIds.forEach((asset,index)=>{
+        const card=el('div');
+        card.append(image({image:'/api/visit-app/photos/'+asset,title:'Artwork photo '+(index+1)}),button('Remove photo '+(index+1),()=>{
+          photoIds=photoIds.filter(id=>id!==asset);showPhotos();
+        }));
+        existingPhotos.append(card);
+      });
     }
+    function upload(file) {
+      return new Promise((resolve,reject)=>{
+        const xhr=new XMLHttpRequest();
+        xhr.open('POST','/api/visit-app/photos');
+        xhr.setRequestHeader('Content-Type','application/octet-stream');
+        xhr.setRequestHeader('X-Intake-Request','1');
+        xhr.responseType='json';xhr.timeout=55000;
+        xhr.upload.onprogress=e=>{if(e.lengthComputable)progress.value=e.loaded*100/e.total;};
+        xhr.onload=()=>xhr.status===201&&xhr.response?.id?resolve(xhr.response.id):reject(Error(xhr.response?.message||'Check this photo and try again.'));
+        xhr.onerror=xhr.ontimeout=()=>reject(Error('Upload interrupted. Please retry.'));
+        xhr.send(file);
+      });
+    }
+    let files=[];
+    const retry=button('Retry photo',send);retry.hidden=true;
+    async function send(){
+      retry.hidden=true;photos.disabled=save.disabled=true;
+      try {
+        while(files.length){
+          const file=files[0];
+          if(file.size>12*1024*1024)throw Error('Choose an image no larger than 12 MB.');
+          if(!['image/jpeg','image/webp','image/png'].includes(file.type))throw Error('Choose a JPEG, PNG or WebP file.');
+          progress.hidden=false;progress.value=0;note.textContent='Uploading '+file.name+'…';
+          photoIds.push(await upload(file));files.shift();showPhotos();note.textContent='Photo uploaded.';
+        }
+      } catch(error){note.textContent=error.message;retry.hidden=false;}
+      finally{progress.hidden=true;photos.disabled=save.disabled=false;}
+    }
+    photos.onchange=()=>{
+      files=Array.from(photos.files);photos.value='';
+      if(photoIds.length+files.length>8){files=[];note.textContent='Choose up to eight photos.';return;}
+      send();
+    };
     showPhotos();
-    form.append(labeled('Title',field('input','title',item.title,{required:'',maxlength:'120'})),
+    const media=el('section'),info=el('section');
+    media.append(el('h3','Artwork photos'),el('p','JPEG, PNG or WebP · 1,080 pixels or more on the longest side · up to 12 MB and 52 megapixels per image.','visit-muted'),
+      labeled('Choose photos',photos),progress,note,retry,existingPhotos,labeled('Photo description',field('input','alt',item.alt,{maxlength:'120'})));
+    form.append(media,info);
+    info.append(el('h3','Artwork details'),labeled('Title',field('input','title',item.title,{required:'',maxlength:'120'})),
       labeled('Artist',field('input','artist',item.artist,{maxlength:'120'})),
       labeled('Medium',field('input','medium',item.medium,{maxlength:'120'})),
       labeled('Dimensions',field('input','size',item.size,{maxlength:'120'})),
       labeled('Year',field('input','year',item.year,{maxlength:'12'})),
-      labeled('Private notes',field('textarea','notes',item.notes,{maxlength:'1000'})),labeled('Visibility',visible),
-      labeled('Listing price (USD)',field('input','price',item.price ? (item.price/100).toFixed(2) : '',{type:'number',min:'1',max:'100000',step:'.01'})),
-      labeled('Artwork photos',photos),existingPhotos,labeled('Photo description',field('input','alt',item.alt,{maxlength:'120'})),
-      labeled('I have permission to publish the work and its photos',clearance),
-      el('p','Use JPEG, PNG or WebP images at least 1,080 pixels on the longest side. Test listings use sandbox payments.','visit-muted'));
-    const save=el('button','Save artwork','button'); form.append(save,note);
+      el('h3','Private record'),
+      labeled('Acquired',field('input','acquired',item.acquired,{type:'date'})),
+      labeled('Purchased from',field('input','provenance',item.provenance,{maxlength:120})),
+      labeled('Purchase price (USD)',field('input','cost',item.cost==null?'':(item.cost/100).toFixed(2),{type:'number',step:'.01',min:0,max:10000000})),
+      labeled('Private notes',field('textarea','notes',item.notes,{maxlength:'1000'})));
+    const price=labeled('Listing price (USD)',field('input','price',item.price ? (item.price/100).toFixed(2) : '',{type:'number',min:'1',max:'100000',step:'.01'}));
+    const permission=labeled('I have permission to publish the work and its photos',clearance);
+    const test=el('p','This listing accepts test offers and sandbox payments only.');
+    visible.onchange=()=>{
+      price.hidden=test.hidden=visible.value!=='sale';
+      permission.hidden=visible.value==='private';
+      clearance.required=!permission.hidden;
+      price.querySelector('input').required=!price.hidden;
+    };
+    visible.onchange();
+    media.append(el('h3','Sharing'),labeled('Visibility',visible),price,permission,test);
+    const issue=el('p');issue.setAttribute('role','alert');info.append(save,issue);
     form.addEventListener('submit',async event=>{
       event.preventDefault();save.disabled=true;
       try {
-        if(photoIds.length+photos.files.length>8)throw new Error('Choose up to eight photos.');
-        if(photos.files.length){note.textContent='Uploading photos…';photoIds.push(...await upload(photos.files));photos.value='';showPhotos();}
-        const fields=Object.fromEntries(new FormData(form));
-        const { title,artist,medium,size,year,notes,visibility,price,alt }=fields;
-        await apiWrite('/works/'+id,{title,artist,medium,size,year,notes,visibility,price:priceInCents(price),alt,photoIds,clearance:clearance.checked},'PUT');
-        await load(true);dialog.close();state.refresh();announce('Artwork saved.');after?.(id);
-      } catch(error) {note.textContent=error.message;}
+        if(files.length)throw Error('Retry the upload or choose a different photo.');
+        const {title,artist,medium,size,year,notes,visibility,price,alt,acquired,provenance,cost}=Object.fromEntries(new FormData(form));
+        await apiWrite('/works/'+id,{title,artist,medium,size,year,notes,visibility,price:visibility==='sale'?priceInCents(price):null,
+          alt,photoIds,clearance:visibility!=='private'&&clearance.checked,acquired,provenance,cost:priceInCents(cost)},'PUT');
+        await load(true);dialog.close();state.refresh();announce('Artwork saved.');
+      } catch(error) {issue.textContent=error.message;}
       finally {save.disabled=false;}
     });
     open(item.id?'Edit artwork':'Add artwork',form);
@@ -125,7 +167,7 @@ export function collections(ui, state) {
   function own(item) {
     const block=el('div');const photo=image(preview(item),'visit-detail-image');if(photo)block.append(photo);
     block.append(el('p',[item.artist,item.medium,item.size,item.year].filter(Boolean).join(' · ')),
-      el('p',labels[item.visibility]),el('p',item.notes),button('Edit artwork',()=>editWork(item),'button'));
+      el('p',labels[item.visibility]),el('p',[item.acquired,item.provenance,money(item.cost)].filter(Boolean).join(' · ')),el('p',item.notes),button('Edit artwork',()=>editWork(item),'button'));
     open(item.title,block);
   }
   function offerForm(item) {
@@ -199,82 +241,6 @@ export function collections(ui, state) {
     form.addEventListener('submit',event=>{event.preventDefault();action('message');});
     form.append(buttons,report);box.append(form);open(offer.title,box);
   }
-  async function studio() {
-    const current=await request('/visit-app/studio');
-    const form=el('form');
-    const selected=new Set(current?.workIds||[]);
-    let portrait=current?.portrait||null;
-    const studioOpen=field('input','open',undefined,{type:'checkbox'});studioOpen.checked=Boolean(current?.open);
-    const notice=el('p','Save your studio page as a private draft. Submit public artist and artwork details through artist intake.','visit-muted');
-    const report=el('p'); report.setAttribute('role','status');
-    form.append(notice,labeled('Artist name',field('input','name',current?.name,{required:'',maxlength:'120'})),
-      labeled('Practice',field('input','practice',current?.practice,{maxlength:'120'})),
-      labeled('City or area',field('input','area',current?.area,{maxlength:'120'})),
-      labeled('Visiting hours or appointment notes',field('input','visitingHours',current?.visitingHours,{maxlength:'120'})),
-      labeled('Open for planned studio visits',studioOpen),labeled('Bio',field('textarea','bio',current?.bio,{maxlength:'1500'})),
-      labeled('Website',field('input','website',current?.website,{type:'url'})),
-      labeled('Gallery names, one per line',field('textarea','galleries',current?.galleries?.map(row=>row.name).join('\n'),{maxlength:'1400'})),
-      labeled('Profile photo',field('input','portrait',undefined,{type:'file',accept:'image/jpeg,image/png,image/webp'})));
-    const art=el('fieldset');art.append(el('legend','Artwork on this studio draft'));
-    for(const item of market.mine) {
-      const check=field('input','item',undefined,{type:'checkbox'});check.checked=selected.has(item.id);
-      check.addEventListener('change',()=>{if(check.checked)selected.add(item.id);else selected.delete(item.id);});
-      const actions=el('div',null,'visit-actions');
-      actions.append(labeled(item.title,check),button('Edit or price',()=>editWork(item,{after:()=>studio().catch(error=>announce(error.message))})));
-      art.append(actions);
-    }
-    const preview=button('Preview studio page',()=>{
-      const profile=el('div');
-      if (portrait) { const photo=image({title:form.elements.name.value,image:'/api/visit-app/photos/'+portrait},'visit-detail-image');if(photo)profile.append(photo); }
-      profile.append(el('h3',form.elements.name.value||'Your studio'),el('p',form.elements.practice.value),
-        el('p',form.elements.area.value),el('p',form.elements.bio.value),el('p',form.elements.visitingHours.value));
-      const names=form.elements.galleries.value.split('\n').map(name=>name.trim()).filter(Boolean);
-      if(names.length)profile.append(el('p','Galleries: '+names.join(', ')));
-      profile.append(cards(market.mine.filter(item=>selected.has(item.id)).map(previewWork=>({...previewWork,image:previewWork.photoIds?.[0]?'/api/visit-app/photos/'+previewWork.photoIds[0]:null})),
-        item=>own(item),'Select artwork to show on your draft.'));
-      profile.append(button('Back to editor',()=>open('Artist Studio',form)));
-      open('Private studio preview',profile);
-    });
-    const next=link('Open artist intake','https://artist.artsouthwest.com/?campaign=taos-artists','text-link');
-    const save=el('button','Save private studio draft','button');
-    form.append(art,save,preview,next,report);
-    form.addEventListener('submit',async event=>{
-      event.preventDefault();save.disabled=true;
-      try {
-        const fields=new FormData(form);const photo=form.elements.portrait.files[0];
-        if (photo) { [portrait]=await upload([photo]);form.elements.portrait.value=''; }
-        const values=Object.fromEntries([...fields].filter(([key])=>!['portrait','item'].includes(key)));
-        await apiWrite('/studio',{...values,open:studioOpen.checked,portrait,workIds:[...selected],galleries:values.galleries.split('\n').map(name=>name.trim()).filter(Boolean).map(name=>({name,note:''}))},'PUT');
-        report.textContent='Your private draft is saved.';
-      }catch(error){report.textContent=error.message;}
-      finally{save.disabled=false;}
-    });
-    open('Artist Studio',form);
-  }
-  async function stripeSeller() {
-    const box=el('div');
-    const message=el('p','Checking your Stripe sandbox account…');
-    message.setAttribute('role','status');
-    box.append(el('p','Use the verified email from your artist intake. Stripe Sandbox uses test data.'),message);
-    open('Stripe sandbox for artists',box);
-    try {
-      const result=await request('/visit-app/art-stripe/status');
-      message.textContent={not_started:'Start onboarding to accept test payments.',needs_information:'Finish updating your test account in Stripe.',ready:'Ready to accept test payments.'}[result.state];
-      if (result.state!=='ready') {
-        const go=button('Continue to Stripe sandbox',async ()=>{
-          go.disabled=true;
-          try {
-            const next=await apiWrite('/art-stripe/onboard',{});
-            openStripe(next.url,'connect.stripe.com');
-          } catch(error) {
-            message.textContent=error.message;
-            go.disabled=false;
-          }
-        },'button');
-        box.append(go);
-      }
-    } catch(error) { message.textContent=error.message; }
-  }
   async function stripeOrders(panel) {
     try {
       const rows=await request('/visit-app/art-stripe/orders');
@@ -287,32 +253,19 @@ export function collections(ui, state) {
       }
     } catch(error) { panel.replaceChildren(el('p',error.message)); }
   }
-  function draw({showSaved=false}={}) {
-    if (showSaved) section='Saved';
-    heading('My Collection','Saved art, places, plans and artwork you own.');
+  function draw() {
+    heading('My Collection','Keep a private record of your art. Choose which pieces other collectors can see.');
     if(state.session().user && loaded!==state.session().user.id) {
       view.append(el('p','Loading your collection…','visit-muted'));
       load().then(()=>{if(loaded)state.refresh();}).catch(error=>announce(error.message));return;
     }
     const choicesBar=el('nav',null,'visit-actions');choicesBar.setAttribute('aria-label','Collection sections');
-    for(const name of ['Overview','Saved','Other collectors','Offers','Purchases']) {
+    for(const name of ['My art','Other collectors','Offers','Purchases']) {
       const count=name==='Offers'?market.offers.filter(row=>row.turn&&!['complete','declined','withdrawn'].includes(row.state)).length:0;
-      const toggle=button(name+(count?' ('+count+')':''),()=>{section=name;draw();view.querySelector('[aria-pressed=true]')?.focus();});
+      const toggle=button(name+(count?' ('+count+')':''),()=>{section=name;state.refresh();view.querySelector('[aria-pressed=true]')?.focus();});
       toggle.setAttribute('aria-pressed',String(section===name));choicesBar.append(toggle);
     }
     view.append(choicesBar);
-    const saved=Object.keys(state.decisions()).filter(id=>state.decisions()[id]==='saved').map(id=>indexed.get(id)).filter(Boolean);
-    if(section==='Saved') {
-      view.append(savedPlans(),el('h2','Saved art, events and places'));
-      const panel=el('div');
-      for(const item of saved) {
-        const actions=el('div',null,'visit-actions');
-        actions.append(button(item.title,()=>open(item.title,details(item))),button('Remove',()=>state.removeChoice(item.id)));
-        panel.append(actions);
-      }
-      view.append(panel.childElementCount?panel:el('p','Save a card in Now or Art to find it here.'));
-      return;
-    }
     if(section==='Purchases') {
       view.append(el('h2','Purchase history'));
       const demo = state.session().demo ? demoPurchases : [];
@@ -338,12 +291,17 @@ export function collections(ui, state) {
             open(item.title,box);
           },''));
         }
-        view.append(el('p','Sign in to view other collectors’ works and offers.'),button('Sign in',state.signIn,'button'));return;
+        if(state.session().signInAvailable)view.append(el('p','Sign in to view other collectors’ works and offers.'),button('Sign in',state.signIn,'button'));
+        else view.append(el('p','Collector sharing requires an account. Sign-in is unavailable on this site.'));
+        return;
       }
-      const refresh=button('Refresh',async event=>{event.currentTarget.disabled=true;try{await load(true);draw();}catch(error){announce(error.message);}});
+      const refresh=button('Refresh',async event=>{event.currentTarget.disabled=true;try{await load(true);state.refresh();}catch(error){announce(error.message);}});
       view.append(refresh);
       if(section==='Other collectors') {
-        view.append(cards(market.others.map(preview),other,'No other collectors have shared artwork.'));
+        const follow=button('Following',()=>{onlyFollowing=!onlyFollowing;state.refresh();});
+        follow.setAttribute('aria-pressed',String(onlyFollowing));
+        const items=market.others.filter(item=>!onlyFollowing||state.following().includes(item.collector));
+        view.append(follow,cards(items.map(preview),other,onlyFollowing?'No shared works from collectors you follow yet.':'No other collectors have shared artwork.'));
       } else {
         for(const row of market.offers) view.append(el('p',steps[row.state]+(row.turn?' · Your turn':'')),
           button('Open offer for '+row.title,()=>thread(row).catch(error=>announce(error.message))));
@@ -352,16 +310,34 @@ export function collections(ui, state) {
       return;
     }
     const demoOwned=state.session().demo?demoPurchases.map(row=>indexed.get(row.id)).filter(Boolean):[];
-    view.append(el('p',market.mine.length+demoOwned.length+' owned · '+saved.length+' saved · '+state.plans().length+' itineraries','visit-muted'));
     const actions=el('div',null,'visit-actions');
-    if(state.session().user) actions.append(button('Add artwork',()=>editWork(),'button'),button('Artist Studio',()=>studio().catch(error=>announce(error.message))));
-    else actions.append(button('Sign in to sync or upload',state.signIn));
-    if(state.session().artStripe && state.session().user) actions.append(button('Stripe sandbox for artists',stripeSeller));
+    if(state.session().user) actions.append(button('Add artwork',()=>editWork(),'button'));
+    else if(state.session().signInAvailable)actions.append(button('Sign in to add artwork',state.signIn,'button'));
+    else actions.append(el('p','Sign-in and private uploads are unavailable in this preview.'));
     view.append(actions);
+    if (!market.mine.length && !demoOwned.length) {
+      const intro=el('section',null,'patron-start patron-collection-start');
+      const copy=el('div');
+      copy.append(el('p','Your private archive','eyebrow'),el('h2','Keep the story behind each work'),
+        el('p','Record the artist, materials and dimensions alongside a photo. Keep the purchase price, where you found it and your notes private.'),
+        el('p','Share individual works with other collectors when you choose.'),actions);
+      const illustration=el('div',null,'collection-illustration');
+      illustration.append(image({image:'/assets/abstract-study-card.webp',title:'Abstract illustration by ArtSouthwest'}));
+      intro.append(copy,illustration);view.append(intro);
+    }
     const filters=choices('filter',[['All','All owned works'],['private','Private'],['public','Public'],['sale','For sale']],filter);
-    filters.addEventListener('change',()=>{filter=filters.value;draw();view.querySelector('select[name=filter]')?.focus();});
-    view.append(labeled('Filter collection',filters),
-      cards(market.mine.filter(item=>filter==='All'||item.visibility===filter).map(preview),own,'No artwork matches this filter.'));
+    filters.addEventListener('change',()=>{filter=filters.value;state.refresh();view.querySelector('select[name=filter]')?.focus();});
+    if(market.mine.length)actions.append(labeled('Filter collection',filters));
+    if(market.mine.length)view.append(
+      cards(market.mine.filter(item=>filter==='All'||item.visibility===filter).map(preview),own,market.mine.length?'No artwork matches this filter.':'Add a photograph, artist and title to start your collection.'));
+    if(state.session().artStripe&&state.session().user&&['All','private'].includes(filter)){
+      const orders=el('section');view.append(orders);
+      request('/visit-app/art-stripe/orders').then(rows=>{
+        const paid=rows.filter(row=>row.state==='paid');
+        if(paid.length)orders.append(el('h2','From ArtSouthwest'),el('p','Private records of your test purchases.'));
+        for(const item of paid)orders.append(el('p',item.title+' · '+money(item.amount),'visit-panel'));
+      }).catch(()=>{orders.append(el('p','Could not load purchase history.'));});
+    }
     if(demoOwned.length)view.append(el('h2','Demo purchases'),cards(demoOwned,item=>open(item.title,details(item)),''));
   }
   return {draw,reset,demoCheckout};

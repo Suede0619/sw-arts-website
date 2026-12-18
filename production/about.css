@@ -1,5 +1,5 @@
 .purpose-essay {
-  max-width: 84rem;
+  max-width: var(--max);
   padding-block: clamp(2.0625rem, 4.5vw, 4.5rem);
 }
 .purpose-essay > header,
@@ -10,7 +10,7 @@
   padding-bottom: clamp(1.5rem, 3vw, 3rem);
 }
 .purpose-essay .eyebrow { color: var(--clay); margin-bottom: .85rem; }
-.purpose-essay h1 { font-size: clamp(3rem, 5vw, 4.75rem); letter-spacing: -.04em; }
+.purpose-essay h1 { font-size: clamp(2rem, 3.1vw, 2.75rem); letter-spacing: -.04em; }
 .purpose-essay h2 { font-size: clamp(1.85rem, 2.75vw, 2.6rem); text-wrap: balance; }
 .purpose-essay p { font-size: clamp(1.05rem, 1.4vw, 1.175rem); line-height: 1.75; text-wrap: pretty; }
 .purpose-essay header p { color: var(--forest); font: clamp(1.35rem, 2.1vw, 1.85rem)/1.48 var(--serif); }

@@ -19,7 +19,7 @@ export function renderVisit({ city, selected, places, artists, editorial, demo, 
     image:place.image && (!standalone || place.image.storage!=='neon') ? '/'+place.image.src : null, alt:place.image?.alt, link:urls.place(place),
     planId: plannerStops[place.id],
   }));
-  const events = visitEvents(editorial?.week || [],venues);
+  const events = visitEvents(editorial?.upcoming || editorial?.week || [],venues);
   const works = artists.flatMap(artist => artist.availableWorks.map(work=>({
     id:urls.work(work), type:'work', kind:'Artwork', title:work.title, area:artist.name, city:artist.market,
     medium:work.medium, size:work.dimensions && [work.dimensions.height,work.dimensions.width,work.dimensions.depth].filter(Boolean).join(' × ')+' '+work.dimensions.unit,
@@ -62,9 +62,10 @@ export function renderVisit({ city, selected, places, artists, editorial, demo, 
   const first=selected==='now' ? inCity(events)[0] || inCity(venues).find(venue=>venue.image) || inCity(venues)[0] :
     selected==='art' ? inCity(works)[0] : null;
   const tabLink=(name,label)=>`<a href="${esc(visitHref(name,city,standalone))}" data-visit-tab="${name}"${name===selected?' aria-current="page"':''}>${label}</a>`;
-  return `<section class="visit-shell" data-visit-app data-visit-default="${selected}" data-visit-city="${city}">
+  return `<section class="visit-shell full-section inset" data-visit-app data-visit-default="${selected}" data-visit-city="${city}">
     <div class="visit-top">
       <a data-visit-catalog href="/${city}">Catalog</a>
+      <button type="button" class="spark-ask" data-ask>Ask Spark</button>
       <button type="button" data-visit-account hidden>Sign in</button>
     </div>
     <div id="visit-view" class="visit-view" tabindex="-1">
@@ -78,10 +79,11 @@ export function renderVisit({ city, selected, places, artists, editorial, demo, 
     <p class="visit-status" role="status" aria-live="polite"></p>
     <nav class="visit-tabs" aria-label="ArtSouthwest discovery">
       ${tabLink('now','Now')}
+      ${tabLink('lineup','Lineup')}
       ${tabLink('plan','Plan')}
-      <button type="button" class="visit-mic" aria-label="Open concierge" data-visit-concierge><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v4m-3 0h6"/></svg></button>
+      <button type="button" class="visit-mic" aria-label="Open Spark" data-visit-concierge><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v4m-3 0h6"/></svg></button>
       ${tabLink('art','Art')}
-      ${tabLink('collection','My Collection<span data-visit-count hidden></span>')}
+      ${tabLink('collection','Saved<span data-visit-count hidden></span>')}
     </nav>
     <dialog class="visit-dialog" aria-labelledby="visit-dialog-title">
       <header><h2 id="visit-dialog-title"></h2><form method="dialog"><button aria-label="Close">×</button></form></header><div data-visit-dialog-body></div>
