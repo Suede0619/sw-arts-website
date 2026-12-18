@@ -398,7 +398,7 @@ test('saved pages carry the homepage sun beside the wordmark and in the browser 
     await page.setViewportSize({width,height:840});
     await page.goto('https://visit.test/saved#saved');
     await expect(page.locator('link[rel=icon]')).toHaveAttribute('href',icon);
-    for (const selector of ['.visit-brand','.footer-brand']) {
+    for (const selector of ['.site-header .wordmark','.footer-brand']) {
       const brand = page.locator(selector);
       const logo = brand.locator('.sun-mark');
       await expect(logo).toBeVisible();
@@ -412,10 +412,51 @@ test('saved pages carry the homepage sun beside the wordmark and in the browser 
   }
 });
 
+test('visit tabs share the home navigation and stay between the content and footer',async({page})=>{
+  await preview(page);
+  for (const width of [320,1440]) {
+    await page.setViewportSize({width,height:800});
+    const chrome=()=>page.locator('.site-header, .site-footer').evaluateAll(nodes=>nodes.map(n=>n.outerHTML));
+    await page.goto('https://visit.test/santa-fe');
+    const homepage=await chrome();
+    await page.goto('https://visit.test/saved?city=santa-fe');
+    await expect(page.locator('.site-header')).toBeVisible();
+    await expect(page.locator('.site-footer')).toBeVisible();
+    expect(await chrome()).toEqual(homepage);
+    await expect(page.getByRole('link',{name:'ArtSouthwest home'})).toHaveCount(1);
+    await page.locator('.plan-link').click();
+    await expect(page.getByRole('heading',{name:'Saved itineraries'})).toBeVisible();
+    for(const name of ['now','plan','art','collection']) {
+      const current=page.locator('[data-visit-tab="'+name+'"]');
+      await current.click();
+      await expect(current).toHaveAttribute('aria-current','page');
+      const nav=page.locator('.visit-tabs');
+      await expect(nav).toHaveCSS('position','static');
+      const [header,top,content,tabs,footer]=await Promise.all(
+        ['.site-header','.visit-top','#visit-view','.visit-tabs','.site-footer'].map(selector=>page.locator(selector).boundingBox()));
+      expect(header.y+header.height).toBeLessThanOrEqual(top.y);
+      expect(top.y+top.height).toBeLessThanOrEqual(content.y);
+      expect(content.y+content.height).toBeLessThanOrEqual(tabs.y);
+      expect(tabs.y+tabs.height).toBeLessThanOrEqual(footer.y);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    }
+    await page.locator('[data-visit-tab="plan"]').click();
+    await page.locator('select[name=city]').selectOption('taos');
+    await expect(page.locator('.region-button')).toHaveText('Explore Taos');
+    await expect(page.locator('.region-menu [aria-current]')).toHaveText('Taos');
+    for (const nav of ['.desktop-nav','.mobile-menu']) {
+      await expect(page.locator(nav+' a').first()).toHaveJSProperty('pathname','/taos/art');
+    }
+    await page.locator('.plan-link').click();
+    await expect(page).toHaveURL('https://visit.test/saved#saved');
+  }
+});
+
 test('Your Plan counts guest saves from the deck and catalog and opens the saved list', async ({page}) => {
   await preview(page);
   await page.goto('https://visit.test/discover');
   await page.locator('.visit-deck').getByRole('button',{name:'Save',exact:true}).click();
+  await expect(page.locator('#plan-count')).toHaveText('1');
   await page.getByRole('link',{name:'Catalog',exact:true}).click();
   await expect(page.locator('#plan-count')).toHaveText('1');
   await page.locator('.place-card [data-save]').first().click();
@@ -423,6 +464,22 @@ test('Your Plan counts guest saves from the deck and catalog and opens the saved
   await page.locator('.plan-link').click();
   await expect(page.getByRole('button',{name:'Remove',exact:true})).toHaveCount(2);
   await page.getByRole('button',{name:'Remove',exact:true}).first().click();
+  await expect(page.locator('#plan-count')).toHaveText('1');
   await page.getByRole('link',{name:'Catalog',exact:true}).click();
   await expect(page.locator('#plan-count')).toHaveText('1');
+});
+
+test('the visit header and collection refresh together when returning from the catalog',async({page})=>{
+  await preview(page);
+  await page.goto('https://visit.test/saved#saved');
+  await expect(page.getByRole('heading',{name:'Saved itineraries'})).toBeVisible();
+  await page.evaluate(()=>{
+    // Simulate a catalog save while this page is in the back/forward cache.
+    localStorage.setItem('asw-saved-v2',JSON.stringify([{href:'/taos/galleries/house-of-fire',title:'HOUSE of FIRE'}]));
+    window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+  });
+  await expect(page.locator('#plan-count')).toHaveText('1');
+  await expect(page.locator('#visit-view').getByRole('button',{name:'HOUSE of FIRE'})).toBeVisible();
+  await page.locator('#visit-view').getByRole('button',{name:'Remove',exact:true}).click();
+  await expect(page.locator('#plan-count')).toHaveText('0');
 });

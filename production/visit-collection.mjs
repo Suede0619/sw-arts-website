@@ -289,7 +289,8 @@ export function collections(ui, state) {
       }
     } catch(error) { panel.replaceChildren(el('p',error.message)); }
   }
-  function draw() {
+  function draw({showSaved=false}={}) {
+    if (showSaved) section='Saved';
     heading('My Collection','Saved art, places, plans and artwork you own.');
     if(state.session().user && loaded!==state.session().user.id) {
       view.append(el('p','Loading your collection…','visit-muted'));

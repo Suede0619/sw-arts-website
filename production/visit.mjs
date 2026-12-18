@@ -32,6 +32,32 @@ let calendarCheckedAt=Date.now();
 const tomorrowIds = new Set();
 const skipped = new Set();
 const headerAccount=root.querySelector('[data-visit-account]');
+const header=document.querySelector('.site-header');
+const planLink=header.querySelector('.plan-link');
+function updatePlanCount() {
+  const count=Object.values(decisions).filter(value=>value==='saved').length;
+  header.querySelector('#plan-count').textContent=count>99?'99+':count;
+}
+
+// The visit tabs change city without reloading the catalog header.
+function updateHeaderCity() {
+  const name=visitMarkets[city].name;
+  const region=header.querySelector('.region-button');
+  region.replaceChildren(region.querySelector('span'),' '+name);
+  for(const a of header.querySelectorAll('.region-menu a')) {
+    if(a.pathname==='/'+city) a.setAttribute('aria-current','true');
+    else a.removeAttribute('aria-current');
+  }
+  for(const a of header.querySelectorAll('.desktop-nav a, .mobile-menu a')) {
+    a.pathname=a.pathname.replace(/^\/(taos|santa-fe)\//,'/'+city+'/');
+  }
+  const discover=header.querySelector('.discover-link');
+  discover.textContent='Discover '+name;
+  discover.href=new URL(visitHref('now',city),discover.href);
+  const planner=header.querySelector('.planner-link');
+  planner.href=new URL(visitHref('plan',city),planner.href);
+  planLink.href=new URL(visitHref('collection',city)+'#saved',planLink.href);
+}
 
 function read(key,fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -223,6 +249,7 @@ async function loadSession() {
     } else {
       ({ decisions, plans } = deviceState());
     }
+    updatePlanCount();
     headerAccount.textContent=session.user?'Account':'Sign in';
     headerAccount.hidden=!session.user && !session.signInAvailable;
     if (tab==='collection') draw();
@@ -278,6 +305,7 @@ headerAccount.addEventListener('click',showSignIn);
 function setCity(next) {
   if(next===city) return;
   city=next;locationPoint=undefined;flipped=null;pinned=null;
+  updateHeaderCity();
   input={...input,start:visitMarkets[city].landmarks[0][0]};
   today=null;tomorrow=null;plannedInput=null;plannedDate=null;activeDay='Today';
   tomorrowIds.clear();skipped.clear();
@@ -605,7 +633,8 @@ function drawArt() {
   }
   view.append(profiles.length?list:el('p','Approved artist profiles will appear here.'));
 }
-function draw() {
+function draw({showSaved=false}={}) {
+  updatePlanCount();
   root.querySelector('[data-visit-catalog]').href=(data.standalone?'https://artsouthwest.com':'')+'/'+city;
   for(const anchor of root.querySelectorAll('[data-visit-tab]')) {
     anchor.href=visitHref(anchor.dataset.visitTab,city,data.standalone);
@@ -620,14 +649,14 @@ function draw() {
     refreshCalendar();
   }
   if(tab==='art') drawArt();
-  if(tab==='collection') account.draw();
+  if(tab==='collection') account.draw({showSaved});
 }
-function activate(section, { replace=false }={}) {
+function activate(section, { replace=false, showSaved=false }={}) {
   tab=section;
   flipped=null;pinned=null;
-  const route=visitHref(section,city,data.standalone);
+  const route=visitHref(section,city,data.standalone)+(showSaved?'#saved':'');
   history[replace?'replaceState':'pushState'](null,'',route);
-  draw();view.focus({preventScroll:true});window.scrollTo(0,0);
+  draw({showSaved});view.focus({preventScroll:true});window.scrollTo(0,0);
 }
 function fromRoute() {
   const path=data.standalone?'/discover':location.pathname.replace(/\/$/,'');
@@ -637,11 +666,17 @@ for(const anchor of root.querySelectorAll('[data-visit-tab]')) anchor.addEventLi
   if (event.altKey||event.metaKey||event.ctrlKey||event.shiftKey) return;
   event.preventDefault();activate(anchor.dataset.visitTab);
 });
+if(!data.standalone) planLink.addEventListener('click',event=>{
+  if(event.altKey||event.metaKey||event.ctrlKey||event.shiftKey) return;
+  event.preventDefault();
+  activate('collection',{showSaved:true});
+});
 addEventListener('popstate',()=>{
   const next=visitCity(new URLSearchParams(location.search).get('city'));
   if(!data.standalone) setCity(next);
-  tab=fromRoute();flipped=null;pinned=null;draw();
+  tab=fromRoute();flipped=null;pinned=null;draw({showSaved:location.hash==='#saved'});
 });
+window.addEventListener('pageshow',event=>{ if(event.persisted) loadSession(); });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCalendar();});
 
 const transcript = [];

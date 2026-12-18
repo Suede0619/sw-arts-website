@@ -76,6 +76,8 @@ function savedPaths() {
   return paths;
 }
 function updateButtons() {
+  // The visit app has its own live count, including signed-in saves.
+  if (document.querySelector('[data-visit-app]')) return;
   const paths = savedPaths();
   document.querySelector('#plan-count').textContent = paths.size > 99 ? '99+' : paths.size;
   for (const button of buttons) {

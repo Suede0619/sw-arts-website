@@ -1,4 +1,4 @@
-import { visitCity, visitHref, visitTab, visitTitle } from './visit-routing.mjs';
+import { visitHref, visitTitle } from './visit-routing.mjs';
 import { visitEvents } from './visit-events.mjs';
 
 const labels = { gallery:'Gallery', experience:'Experience', food:'Dining', lodging:'Lodging' };
@@ -12,7 +12,7 @@ const studies = ['landscape','abstract','ceramic','sage'];
 const demoNames = ['Lark Vale','Rowan Finch','Sage Neri','Mara Quill','Tess Alder','River Sol','Inez Reed','Remy Pike'];
 const practices = ['Landscape painting','Textiles','Ceramics','Painting','Printmaking','Sculpture','Photography','Drawing'];
 
-export function renderVisit({ wordmark, places, artists, editorial, path, query, demo, standalone, script, urls, media, esc }) {
+export function renderVisit({ city, selected, places, artists, editorial, demo, standalone, script, urls, media, esc }) {
   const venues = places.map(place => ({
     id:urls.place(place), kind:labels[place.category], type:'place', title:place.name,
     city:place.city, area:place.locality, description:place.description, address:place.visitContact?.exhibitionsOnly ? undefined : place.visitContact?.address,
@@ -56,8 +56,6 @@ export function renderVisit({ wordmark, places, artists, editorial, path, query,
     });
   }
   const serialized = JSON.stringify({ venues, events, works, profiles, demo, standalone }).replace(/</g,'\\u003c');
-  const city=visitCity(query.get('city'));
-  const selected=visitTab(path,query);
   const title = visitTitle(selected, city);
   const cityName=city==='santa-fe' ? 'Santa Fe' : 'Taos';
   const inCity=rows=>rows.filter(row=>row.city===city);
@@ -65,7 +63,10 @@ export function renderVisit({ wordmark, places, artists, editorial, path, query,
     selected==='art' ? inCity(works)[0] : null;
   const tabLink=(name,label)=>`<a href="${esc(visitHref(name,city,standalone))}" data-visit-tab="${name}"${name===selected?' aria-current="page"':''}>${label}</a>`;
   return `<section class="visit-shell" data-visit-app data-visit-default="${selected}" data-visit-city="${city}">
-    <div class="visit-top"><a href="/" class="visit-brand sun-brand" aria-label="ArtSouthwest home">${wordmark}</a><div><a data-visit-catalog href="/${city}">Catalog</a><button type="button" data-visit-account hidden>Sign in</button></div></div>
+    <div class="visit-top">
+      <a data-visit-catalog href="/${city}">Catalog</a>
+      <button type="button" data-visit-account hidden>Sign in</button>
+    </div>
     <div id="visit-view" class="visit-view" tabindex="-1">
       <h1>${esc(title)}</h1>
       ${first ? `<p>${cityName} · Swipe right to save or left to pass.</p><article class="visit-card" data-kind="${esc(first.type)}">
@@ -74,6 +75,7 @@ export function renderVisit({ wordmark, places, artists, editorial, path, query,
         ${first.link ? `<a class="text-link" href="${esc(first.link)}">View details</a>` : ''}</div></article>` : ''}
       <noscript><p>Enable JavaScript to swipe and save. <a href="/${city}">Browse the catalog</a> or <a href="/plan?classic=1">open the basic planner</a>.</p></noscript>
     </div>
+    <p class="visit-status" role="status" aria-live="polite"></p>
     <nav class="visit-tabs" aria-label="ArtSouthwest discovery">
       ${tabLink('now','Now')}
       ${tabLink('plan','Plan')}
@@ -81,7 +83,6 @@ export function renderVisit({ wordmark, places, artists, editorial, path, query,
       ${tabLink('art','Art')}
       ${tabLink('collection','My Collection<span data-visit-count hidden></span>')}
     </nav>
-    <p class="visit-status" role="status" aria-live="polite"></p>
     <dialog class="visit-dialog" aria-labelledby="visit-dialog-title">
       <header><h2 id="visit-dialog-title"></h2><form method="dialog"><button aria-label="Close">×</button></form></header><div data-visit-dialog-body></div>
     </dialog>
