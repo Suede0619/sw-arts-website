@@ -168,7 +168,7 @@ function studioStudies() {
     <div class="art-meta"><h3>${title}</h3><p>${caption}</p></div></article>`).join('')}</div>`;
 }
 
-const editorialPages = createEditorialPages({ esc,image,link,lead });
+const editorialPages = createEditorialPages({ esc,image,link,lead,save,breadcrumb });
 
 function editorialHome(city, places, artists, editorial, mobileVisit) {
   const label = cities[city];
@@ -185,9 +185,10 @@ function editorialHome(city, places, artists, editorial, mobileVisit) {
   return `<section class="hero full-section"><div class="hero-copy"><span class="eyebrow">Northern New Mexico</span><h1>Art &amp; Artists <br>in <em>${label}</em></h1>
     <p>${intro}</p>
     <div class="hero-actions">${link(plan, itineraryLabel, 'button')}
-      ${mobileVisit ? link(visitHref('now', city), 'Discover ' + label) : link('/' + city + '/galleries', 'Browse Galleries')}</div>
+      ${mobileVisit ? link(visitHref('now', city), 'Explore with Spark') : link('/' + city + '/galleries', 'Browse Galleries')}</div>
     </div><div class="hero-image">${image('/assets/gallery-hero.webp', 'Illustration of a sunlit adobe gallery', { width: 1536, height: 1024, eager: true })}
     <div class="image-caption"><strong>Gallery illustration</strong></div></div></section>
+    ${editorialPages.cityFeature(city,editorial)}
     <section class="section full-section inset home-collection">
     ${selected.length ? sectionHeading('Available Art', 'Selected works in ' + label, '/' + city + '/art', 'All Art & Artists') :
       sectionHeading('Art Categories', 'The Southwest in color, clay and light', '/' + city + '/galleries', 'Galleries in ' + label)}
@@ -197,7 +198,6 @@ function editorialHome(city, places, artists, editorial, mobileVisit) {
       <div class="mission-copy"><p>For a printmaker, a sale might cover the paper for a new edition. For a potter, it might pay for the next firing. We bring visitors and collectors closer to the artists of Taos and Santa Fe so more artists can earn a living in the communities they call home.</p>${link('/about', 'Why we built ArtSouthwest')}</div></section>
     <section class="section full-section inset">${sectionHeading('Local Guide', 'Experiences in ' + label, '/' + city + '/experiences', 'All Experiences')}
     <div class="experience-grid">${choices.map(experienceCard).join('')}</div></section>
-    ${editorialPages.cityFeature(city,editorial)}
     ${editorialPages.signupSection(editorial)}
     <section class="journal full-section full-bleed">${visitPlace ? placeVisual(visitPlace, 'journal-image') : ''}<div class="journal-copy"><span class="eyebrow">Visit Planning</span><h2>A day in ${label}</h2><p>Save the places you want to visit. Choose your starting point and see how much fits into an afternoon.</p>${link(plan, itineraryLabel)}</div></section>
     ${artists.length ? `<section class="section full-section inset">${sectionHeading('Artist Profiles', 'Artists in ' + label, '/' + city + '/artists', 'All Artists')}
@@ -431,13 +431,14 @@ function shell({ city, view, title, content, css, script, icon, hero, artistOrig
     <nav class="desktop-nav" aria-label="Main navigation">${nav}</nav><div class="header-actions">
     <details class="region-menu" name="navigation"><summary class="region-button"><span>Explore</span> ${cities[city]}</summary>
       <nav aria-label="Choose a city">${Object.entries(cities).map(([key, label]) => `<a href="/${key}${suffix}"${city === key ? ' aria-current="true"' : ''}>${label}</a>`).join('')}</nav></details>
-    <a class="plan-link" href="${saved}" aria-label="Your Plan" aria-describedby="plan-count">${bookmark}<span class="plan-label">Your Plan</span><span id="plan-count">0</span></a>
+    <a class="plan-link" href="${saved}" aria-label="Saved" aria-describedby="plan-count">${bookmark}<span class="plan-label">Saved</span><span id="plan-count">0</span></a>
+    ${mobileVisit ? link(visitHref('collection',city),'My ArtSouthwest','account-link') : ''}
     <details class="mobile-menu" name="navigation"><summary class="menu-button" aria-label="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-      <nav aria-label="Mobile navigation">${nav}${mobileVisit ? link(visitHref('now',city),'Discover ' + cities[city], 'discover-link') : ''}${link(plan, itineraryLabel, 'planner-link')}</nav></details></div></header>
+      <nav aria-label="Mobile navigation">${nav}${mobileVisit ? link(visitHref('now',city),'Spark', 'discover-link') + link(visitHref('collection',city),'My ArtSouthwest','account-link') : ''}${link(plan, itineraryLabel, 'planner-link')}</nav></details></div></header>
     <main id="main" tabindex="-1">${content}</main>
     <footer class="site-footer full-section"><div class="footer-top"><a href="/" class="footer-brand sun-brand">${wordmark}</a>
-      <p>A curated guide to the best art, dining and places to stay in Taos and Santa Fe.</p>
-      <div><a href="/about">Our Purpose</a>${link(artistOrigin + '/?campaign=taos-artists', 'Artist Submissions', 'artist-submissions', { newTab: true })}<a href="/photo-credits">Photo Credits</a></div></div></footer>
+      <p>Find art worth traveling for and the local places that make the trip.</p>
+      <div><a href="/about">Our Purpose</a>${link(artistOrigin + '/?campaign=taos-artists', 'Artist Submissions', 'artist-submissions', { newTab: true })}${editorial ? link('/submit-event?city='+city,'Submit an event') : ''}<a href="/photo-credits">Photo Credits</a></div></div></footer>
     <a class="concierge-launch" href="${plan}"${hero ? ' hidden' : ''}>${routeIcon}${itineraryLabel}</a><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
     <script type="module" src="${script}"></script></body></html>`;
 }
@@ -464,12 +465,13 @@ export function createCatalog(places, assets) {
       } else if (editorial && cityPattern.test(rawCity) && view === 'whats-on' && parts.length <= 3) {
         const row=editorial.all?.find(item=>item.city===city && item.id===slug);
         if (!slug) { title=cityTitle(view,city); content=editorialPages.calendar(city,editorial,query); }
-        else if (row) { title=row.title; content=editorialPages.detail(city,row,editorial); }
+        else if (row) { title=row.title; content=editorialPages.detail(city,row,editorial,query); }
       } else if (editorial && (path==='/weekly' || rawCity==='weekly' && editorial.issue)) {
         title='ArtSouthwest Weekly'; content=editorialPages.weekly(editorial,Boolean(view));
       } else if (editorial && (path==='/submit-event' || path==='/advertise')) {
         title=path==='/submit-event'?'Submit an Event':editorial.sponsorEnabled?'Advertise in ArtSouthwest Weekly':'Advertising';
-        content=editorialPages.submission(path==='/submit-event'?'calendar':'sponsor',editorial);
+        headerCity=visitCity(query.get('city'));
+        content=editorialPages.submission(path==='/submit-event'?'calendar':'sponsor',editorial,query);
       } else if (editorial && path==='/advertise/status') {
         title='Sponsorship Status'; content=editorialPages.sponsorshipStatus();
       } else if (cityPattern.test(rawCity)) {

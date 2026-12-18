@@ -4,8 +4,8 @@ export function visitEvents(entries, venues) {
     id:'/'+event.city+'/whats-on/'+event.id,
     kind:event.kind==='exhibition'?'Exhibition':'Event',type:'event',
     city:event.city,title:event.title,area:event.venue,description:event.summary,
-    address:byName.get(event.city+'/'+event.venue.trim().toLowerCase())?.address,
+    hours:event.hours,address:event.address||byName.get(event.city+'/'+event.venue.trim().toLowerCase())?.address,
     start:event.startDate,end:event.endDate,time:event.startTime,endTime:event.endTime,
-    fee:event.admission,image:event.image,alt:event.imageAlt,link:'/'+event.city+'/whats-on/'+event.id,
+    fee:event.admission,credit:event.imageCredit,image:event.image,alt:event.imageAlt,link:'/'+event.city+'/whats-on/'+event.id,
   }));
 }

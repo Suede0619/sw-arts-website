@@ -1,3 +1,4 @@
+import { patron, when } from './visit-patron.mjs';
 import { localNow, dayAfter, routeView, travel } from './visit-map.mjs';
 import { demoRoute } from './visit-demo.mjs';
 import { collections } from './visit-collection.mjs';
@@ -18,10 +19,11 @@ function deviceState() {
   const saved = read('asw-saved-v2', []);
   const legacy = Object.fromEntries((Array.isArray(saved) ? saved : [])
     .filter(item => paths.test(item?.href)).map(item => [item.href, 'saved']));
-  return { decisions: { ...legacy, ...modern.decisions }, plans: modern.plans || read('asw-itineraries-v1', []) };
+  return { decisions: { ...legacy, ...modern.decisions }, plans: modern.plans || read('asw-itineraries-v1', []),
+    trips:modern.trips||[], profile:modern.profile };
 }
 const indexed = new Map([...data.venues,...data.events,...data.works,...data.profiles].map(item=>[item.id,item]));
-let { decisions, plans } = deviceState();
+let { decisions, plans, trips, profile, following=[] } = deviceState();
 let version = 0;
 let session = { user:null, signInAvailable:false, demo:data.demo };
 let tab = root.dataset.visitDefault;
@@ -42,6 +44,8 @@ function updatePlanCount() {
 // The visit tabs change city without reloading the catalog header.
 function updateHeaderCity() {
   const name=visitMarkets[city].name;
+  const submit=document.querySelector('.site-footer [href^="/submit-event"]');
+  if(submit)submit.search='?city='+city;
   const region=header.querySelector('.region-button');
   region.replaceChildren(region.querySelector('span'),' '+name);
   for(const a of header.querySelectorAll('.region-menu a')) {
@@ -52,7 +56,7 @@ function updateHeaderCity() {
     a.pathname=a.pathname.replace(/^\/(taos|santa-fe)\//,'/'+city+'/');
   }
   const discover=header.querySelector('.discover-link');
-  discover.textContent='Discover '+name;
+  for(const a of header.querySelectorAll('.account-link'))a.href=new URL(visitHref('collection',city),a.href);
   discover.href=new URL(visitHref('now',city),discover.href);
   const planner=header.querySelector('.planner-link');
   planner.href=new URL(visitHref('plan',city),planner.href);
@@ -79,6 +83,7 @@ function button(label,call,className) {
 }
 function link(label,href,className) {
   const anchor=el('a',label,className);
+  if(standaloneBase && href.startsWith('#')){anchor.href=href;return anchor;}
   const url=new URL(href,standaloneBase && href.startsWith('/') ? 'https://artsouthwest.com' : location.origin);
   if (url.origin===location.origin || ['https:','mailto:'].includes(url.protocol)) anchor.href=url.href;
   if (url.origin!==location.origin) { anchor.target='_blank'; anchor.rel='noopener'; }
@@ -140,6 +145,7 @@ function openStripe(value, hostname) {
 }
 function details(item) {
   const block=el('div');
+  if (item.credit)block.append(el('small',item.credit,'visit-muted'));
   if (item.demo) block.append(el('p','Fictional demo','visit-muted'));
   for(const line of [item.kind,item.area,item.address,item.travel,item.start && [item.start,item.time,item.endTime].filter(Boolean).join(' · '),
     item.end&&item.start!==item.end?'Through '+item.end:'',item.fee,item.medium,item.size,money(item.price),
@@ -165,6 +171,7 @@ function details(item) {
     if (item.demo) actions.append(el('span','Messaging unavailable for demo artists.','visit-muted'));
     else if (/^(https:\/\/|mailto:)/i.test(item.contact||'')) actions.append(link('Message to arrange a studio visit',item.contact,'text-link'));
   }
+  if (!item.demo && ['place','event'].includes(item.type))actions.append(button('Add to itinerary',()=>planner.add(item)));
   if (item.planId) actions.append(button('Add to my route',()=>{
     decision(item.id,'saved');dialog.close();activate('plan');announce(item.title+' added to your route priorities.');
   }));
@@ -172,10 +179,12 @@ function details(item) {
   return block;
 }
 const widgets={ el,button,field,choices,labeled,link,open,dialog,view,heading,image,announce,request,money,indexed,details,store,read,openStripe };
-const account=collections(widgets,{
+const visitState={
+  city:()=>city, setCity, now:()=>localNow().date, href:name=>visitHref(name,city,data.standalone),
+  following:()=>following, trips:()=>trips, profile:()=>profile||{}, events:()=>data.events, apply, choose:decision,
   session:()=>session, plans:()=>plans, decisions:()=>decisions,
   signIn:()=>showSignIn(),
-  refresh:()=>{ if (tab==='collection') draw(); },
+  refresh:()=>draw(),
   openPlan:record=>{
     setCity(visitCity(record.input.city));
     input={...record.input};
@@ -186,8 +195,20 @@ const account=collections(widgets,{
   },
   removePlan:id=>apply({removePlan:id}),
   removeChoice:id=>decision(id,null),
-});
+};
+const account=collections(widgets,visitState);
+const planner=patron(widgets,visitState,account);
 let syncing=Promise.resolve();
+function currentState(){return {decisions,plans,trips,profile,following};}
+function restore(state){
+  ({decisions={},plans=[],trips=[],profile,following=[]}=state);
+}
+function combined(old,added,max) {
+  const together=[...old,...added.filter(item=>!old.some(existing=>existing.id===item.id))];
+  if(together.length>max)throw Error('Remove an older itinerary before adding another.');
+  return together;
+}
+
 function changed(state,change) {
   if (change.choice) {
     const [id,value]=change.choice;
@@ -195,32 +216,45 @@ function changed(state,change) {
     if (value) entries[id]=value; else delete entries[id];
     state.decisions=entries;
   }
-  if (change.plan) state.plans=[change.plan,...state.plans.filter(item=>item.id!==change.plan.id)].slice(0,12);
-  if (change.removePlan) state.plans=state.plans.filter(item=>item.id!==change.removePlan);
-  if (change.import) state={ decisions:{...change.import.decisions,...state.decisions},
-    plans:[...state.plans,...change.import.plans.filter(item=>!state.plans.some(existing=>existing.id===item.id))].slice(0,12) };
+  if(change.follow){
+    const [id,active]=change.follow;
+    const list=new Set(state.following||[]);
+    if(active)list.add(id);else list.delete(id);
+    if(list.size>100)throw Error('You can follow up to 100 collectors.');
+    state.following=[...list];
+  }
+  if(change.profile)state.profile=change.profile;
+  if(change.trip)state.trips=combined([change.trip],state.trips||[],24);
+  if(change.removeTrip)state.trips=state.trips.filter(trip=>trip.id!==change.removeTrip);
+  if(change.plan)state.plans=combined([change.plan],state.plans,12);
+  if(change.removePlan) state.plans=state.plans.filter(item=>item.id!==change.removePlan);
+  if(change.import){
+    const guest=change.import;
+    state={...state,decisions:{...guest.decisions,...state.decisions},plans:combined(state.plans,guest.plans,12),
+      trips:combined(state.trips||[],guest.trips,24),profile:state.profile||guest.profile};
+  }
   return state;
 }
-function apply(change) {
+async function apply(change) {
   if (!session.user) {
-    const next=changed({decisions,plans},change);
+    const next=changed(currentState(),change);
     const persisted=store(deviceKey,next);
     if (persisted && change.choice && change.choice[1] !== 'saved') {
       const saved = read('asw-saved-v2', []);
       if (Array.isArray(saved)) store('asw-saved-v2', saved.filter(item => item?.href !== change.choice[0]));
     }
     if (!persisted && !change.choice) return Promise.reject(new Error('This browser couldn’t save the change.'));
-    decisions=next.decisions; plans=next.plans; return Promise.resolve(persisted);
+    restore(next); return Promise.resolve(persisted);
   }
   const viewer=session.user.id;
   syncing=syncing.catch(()=>{}).then(async ()=>{
     if (session.user?.id!==viewer) return;
-    let next=changed({decisions,plans},change);
+    let next=changed(currentState(),change);
     for(let attempt=0;attempt<2;attempt++) {
       try {
-        const saved=await request('/visit-app/state',{method:'PUT',payload:{state:next,version}});
+        const saved=await request('/visit-app/state',{method:'PUT',payload:{state:next,version,viewer}});
         if (session.user?.id!==viewer) return;
-        version=saved.version; decisions=next.decisions; plans=next.plans;
+        version=saved.version; restore(next);
         return;
       } catch(error) {
         if (error.status!==409 || attempt) throw error;
@@ -234,35 +268,47 @@ function apply(change) {
 async function decision(id,value,animation) {
   try {
     const persisted=await apply({choice:[id,value]});
-    if (value==='saved') announce(persisted===false?'Saved for this visit only.':'Saved to My Collection.');
+    if (value==='saved') announce(persisted===false?'Saved for this visit only.':'Added to Saved.');
     if (value==='passed') announce(persisted===false?'Passed for this visit only.':'Passed.');
   } catch(error) { announce(error.message); }
   await animation;
   draw();
 }
-async function loadSession() {
+async function importDevice(guest) {
+  await apply({import:guest});
+  try { for(const key of [deviceKey,'asw-saved-v2','asw-itineraries-v1'])localStorage.removeItem(key); }
+  catch { announce('Some local copies remain on this device.'); }
+}
+async function loadSession(importSaves=false) {
   try {
     session=await request('/visit-app/session');
     if (session.user) {
       const result=await request('/visit-app/state');
-      decisions=result.state.decisions;plans=result.state.plans;version=result.version;
+      restore(result.state);version=result.version;
+      const guest=deviceState();
+      if(importSaves && (Object.keys(guest.decisions).length||guest.plans.length||guest.trips.length||guest.profile)){
+        try{await importDevice(guest);} catch(error){announce('Your device saves are still here. '+error.message);}
+      }
     } else {
-      ({ decisions, plans } = deviceState());
+      restore(deviceState());
     }
     updatePlanCount();
     headerAccount.textContent=session.user?'Account':'Sign in';
     headerAccount.hidden=!session.user && !session.signInAvailable;
-    if (tab==='collection') draw();
-  } catch { headerAccount.textContent='Account'; }
+    if(!new URLSearchParams(location.search).has('city') && tab==='collection' && profile?.city)setCity(visitCity(profile.city));
+    if (tab==='collection'||session.user && !busy && !view.contains(document.activeElement)) draw();
+  } catch {
+    session={user:null};restore(deviceState());account.reset();draw();announce('Could not reach your account. Showing device saves.');
+  }
 }
 function showSignIn() {
   const content=el('div');
   if (session.user) {
     content.append(el('p','Your account keeps your choices and named plans across devices.'));
     const guest = deviceState();
-    if (guest.plans.length || Object.keys(guest.decisions).length) {
+    if (guest.trips.length || guest.plans.length || Object.keys(guest.decisions).length) {
       content.append(button('Import saves from this device',async ()=>{
-        try { await apply({import:guest});draw();announce('Device saves imported.');dialog.close(); }
+        try { await importDevice(guest);draw();announce('Device saves imported.');dialog.close(); }
         catch(error) { announce(error.message); }
       }));
     }
@@ -288,7 +334,7 @@ function showSignIn() {
       try {
         if (sent) {
           await request('/visit-app/sign-in',{method:'POST',payload:{email:email.value,otp:otp.value}});
-          await loadSession();draw();dialog.close();announce('Signed in. You can import any device saves from Account.');
+          await loadSession(true);draw();dialog.close();
         } else {
           await request('/visit-app/sign-in/code',{method:'POST',payload:{email:email.value}});
           sent=true;codeLabel.hidden=false;otp.required=true;email.readOnly=true;resend.hidden=false;go.textContent='Sign in';
@@ -319,17 +365,21 @@ function citySelect() {
   });
   return labeled('Explore a city',select);
 }
+let lineupDay='';
 function cardsFor(kind) {
+  if(kind==='lineup')return data.events.filter(item=>item.city===city && (!lineupDay||item.start<=lineupDay&&item.end>=lineupDay));
   if (kind==='art') return data.works.filter(item=>item.city===city);
   const visited = data.venues.filter(item=>item.city===city).map(item=>{
     const position=locationPoint;const point=stopPoints[item.planId];
     return { ...item, travel:point ? 'About '+travel(position||visitMarkets[city].origin,point) : '' };
   });
-  const events=data.events.filter(item=>item.city===city);
+  const near=dayAfter(dayAfter(localNow().date));
+  const events=data.events.filter(item=>item.city===city && (!item.start||item.start<=near));
+  if(!events.length)events.push(...data.events.filter(item=>item.city===city).slice(0,1));
   return [...events,...visited];
 }
 async function refreshCalendar() {
-  if (data.standalone || tab!=='now' || Date.now()-calendarCheckedAt<90000) return;
+  if (data.standalone || !['now','lineup','collection','plan'].includes(tab) || Date.now()-calendarCheckedAt<90000) return;
   calendarCheckedAt=Date.now();
   try {
     const { entries }=await request('/editorial/calendar');
@@ -337,11 +387,11 @@ async function refreshCalendar() {
     for (const event of data.events) indexed.delete(event.id);
     for (const event of events) indexed.set(event.id,event);
     data.events=events;
-    if (tab==='now' && !dialog.open && !actionPending && !view.querySelector('.is-dragging')) draw();
+    if (['now','lineup'].includes(tab) && !dialog.open && !actionPending && !view.querySelector('.is-dragging')) draw();
   } catch { /* Keep the last reviewed calendar if refresh is unavailable. */ }
 }
 function orderForDiscovery(items) {
-  const scores=new Map();
+  const scores=new Map((profile?.interests||[]).map(tag=>[tag,2]));
   const tags=item=>[item.kind,item.medium].filter(Boolean);
   for (const item of items) {
     const feedback=decisions[item.id];
@@ -350,7 +400,7 @@ function orderForDiscovery(items) {
   }
   const score=item=>tags(item).reduce((sum,tag)=>sum+(scores.get(tag)||0),0);
   return items.filter(item=>!decisions[item.id]).sort((a,b)=>{
-    if(a.type==='event' || b.type==='event') return Number(b.type==='event')-Number(a.type==='event');
+    if(a.type!==b.type && (a.type==='event' || b.type==='event')) return Number(b.type==='event')-Number(a.type==='event');
     return score(b)-score(a) || Number(Boolean(b.image))-Number(Boolean(a.image));
   });
 }
@@ -370,6 +420,15 @@ function review(cards,filter) {
 function drawDeck(kind) {
   const all=cardsFor(kind);
   const unseen=orderForDiscovery(all);
+  if(kind==='now'){
+    const events=unseen.filter(item=>item.type==='event');
+    const lead=all.filter(item=>decisions[item.id]).length%2;
+    const places=unseen.filter(item=>item.type!=='event');
+    unseen.length=0;
+    for(let i=0;i<Math.max(events.length,places.length);i++){
+      for(const item of lead?[places[i],events[i]]:[events[i],places[i]])if(item)unseen.push(item);
+    }
+  }
   const card=unseen.find(item=>item.id===pinned)||unseen[0];
   const deck=el('div',null,'visit-deck');
   const stacks=el('div',null,'visit-stacks');
@@ -378,14 +437,19 @@ function drawDeck(kind) {
   }
   deck.append(stacks,el('span',unseen.length+' cards left','visit-deck-count'));
   if (!card) {
-    view.append(deck,el('p',all.length?'You’ve reviewed this deck. Open a stack to change a choice.':'New artwork appears here after curator approval.'));
-    if (!all.length) view.append(link('Browse the '+(city==='santa-fe'?'Santa Fe':'Taos')+' catalog','/'+city+'/art','text-link'));
+    view.append(deck,el('p',all.length?'You’ve reviewed this deck. Open a stack to change a choice.':kind==='lineup'?'No listings for this date. Choose another day or browse the calendar.':'New artwork appears here after curator approval.'));
+    if (!all.length && kind!=='lineup') view.append(link('Browse the '+(city==='santa-fe'?'Santa Fe':'Taos')+' catalog','/'+city+'/art','text-link'));
     return;
   }
   const current=el('article',null,'visit-card'); current.dataset.kind=card.type;
   const photo=image(card);if(photo) {photo.draggable=false;current.append(photo);}
   const front=el('div',null,'visit-card-body');
   front.append(el('p',card.kind,'eyebrow'),el('h2',card.title),el('p',card.area));
+  if(card.type==='event'){
+    front.append(el('p',when(card),'visit-when'),el('p',card.description,'visit-muted'));
+    if(card.credit)front.append(el('small',card.credit,'visit-muted'));
+    if(!card.demo)front.append(button('Add to itinerary',()=>planner.add(card,lineupDay)));
+  }
   const flip=button(flipped===card.id?'Hide details':'See details',()=>{
     flipped=flipped===card.id?null:card.id;draw();view.querySelector('.visit-flip')?.focus();
   },'visit-flip');
@@ -501,7 +565,7 @@ function planForm() {
   form.addEventListener('submit',event=>{event.preventDefault();input=Object.fromEntries(new FormData(form));build().then(announce,error=>announce(error.message));});
   return form;
 }
-async function planner(payload) {
+async function requestPlan(payload) {
   return request('/itinerary',{method:'POST',payload});
 }
 async function build({first,swap,move,bring}={}) {
@@ -529,7 +593,7 @@ async function build({first,swap,move,bring}={}) {
     const requestInput={...input, city:routeCity, location:locationPoint, priority:priorities,
       avoid:[...new Set([...deferred,...omitted])].slice(0,7), afternoonCutoff:beforeClosing, first, only:Boolean(move)&&priorities.some(id=>!deferred.has(id)),
       retain:swap ? (previousToday?.stops||[]).map(stop=>stop.id).filter(id=>id!==swap) : [] };
-    let next=await planner(requestInput);
+    let next=await requestPlan(requestInput);
     if(routeCity!==city) return '';
     if (move && previousToday?.stops.length===1 && !next.stops.length) {
       next={...next,note:'This stop moved to tomorrow. Add another priority or rebuild for today.'};
@@ -538,7 +602,7 @@ async function build({first,swap,move,bring}={}) {
     const selected=new Set(next.stops.map(stop=>stop.id));
     const overflow=priorities.filter(id=>!selected.has(id));
     const nextDate=dayAfter(date);
-    const following=overflow.length ? await planner({...requestInput,location:undefined,date:nextDate,startTime:'10:00',first:undefined,avoid:[],retain:[],
+    const following=overflow.length ? await requestPlan({...requestInput,location:undefined,date:nextDate,startTime:'10:00',first:undefined,avoid:[],retain:[],
       priority:overflow,only:true,afternoonCutoff:true}) : null;
     if(routeCity!==city) return '';
     if (move && !following?.stops.some(stop=>stop.id===move)) return 'That stop does not fit tomorrow. The existing route is still here.';
@@ -633,14 +697,46 @@ function drawArt() {
   }
   view.append(profiles.length?list:el('p','Approved artist profiles will appear here.'));
 }
-function draw({showSaved=false}={}) {
+function draw() {
+  root.dataset.mode=tab;
+  root.querySelector('.visit-tabs').hidden=tab==='collection';
+  root.querySelector('[data-ask]').hidden=tab==='collection';
   updatePlanCount();
   root.querySelector('[data-visit-catalog]').href=(data.standalone?'https://artsouthwest.com':'')+'/'+city;
   for(const anchor of root.querySelectorAll('[data-visit-tab]')) {
-    anchor.href=visitHref(anchor.dataset.visitTab,city,data.standalone);
+    anchor.href=visitHref(anchor.dataset.visitTab,city,data.standalone)+(anchor.dataset.visitTab==='collection'?'#saved':'');
     if(anchor.dataset.visitTab===tab) anchor.setAttribute('aria-current','page');else anchor.removeAttribute('aria-current');
   }
-  if(tab==='plan') drawPlan();
+  if(tab==='plan') {
+    drawPlan();
+    const layout=el('div',null,'patron-pair');
+    const tools=el('section'), result=el('section');
+    const [,intro,select,form,...route]=view.children;
+    tools.append(intro,select,form);
+    if(route.length)result.append(...route);
+    else {
+      result.className='patron-panel';
+      result.append(el('h2','Planning more than a day?'),el('p','Put places and calendar listings together by date, then share your itinerary.'),
+        link('My Itineraries',visitState.href('collection')+'#itineraries','button secondary'));
+      const saved=planner.saved().filter(item=>!item.demo && ['place','event'].includes(item.type));
+      for(const item of saved.slice(0,6)){
+        const line=el('div',null,'patron-row');
+        line.append(el('span',item.title),button('Add to itinerary',()=>planner.add(item,input.date)));result.append(line);
+      }
+    }
+    layout.append(tools,result);view.append(layout);
+    const calendar=el('section');view.append(calendar);
+    function showDates(){calendar.replaceChildren();planner.lineup(calendar,input.date);}
+    form.elements.date.addEventListener('change',showDates);showDates();
+  }
+  if(tab==='lineup'){
+    heading(visitTitle(tab,city),'Swipe through exhibitions, openings and performances. Save a favorite or add it to a day.');
+    const controls=el('div',null,'visit-discovery-controls');
+    const day=field('input','lineup',lineupDay,{type:'date',min:localNow().date});
+    day.onchange=()=>{lineupDay=day.value;draw();};
+    controls.append(citySelect(),labeled('Filter by date',day),button('All dates',()=>{lineupDay='';draw();}),link('Full calendar','/'+city+'/whats-on','text-link'));
+    view.append(controls);drawDeck('lineup');refreshCalendar();
+  }
   if(tab==='now') {
     heading(visitTitle(tab, city),'Swipe right to save or left to pass. Tap a card for details.');
     const controls=el('div',null,'visit-discovery-controls');
@@ -649,12 +745,12 @@ function draw({showSaved=false}={}) {
     refreshCalendar();
   }
   if(tab==='art') drawArt();
-  if(tab==='collection') account.draw({showSaved});
+  if(tab==='collection') planner.draw();
 }
 function activate(section, { replace=false, showSaved=false }={}) {
   tab=section;
   flipped=null;pinned=null;
-  const route=visitHref(section,city,data.standalone)+(showSaved?'#saved':'');
+  const route=showSaved && data.standalone?'#saved':visitHref(section,city,data.standalone)+(showSaved?'#saved':'');
   history[replace?'replaceState':'pushState'](null,'',route);
   draw({showSaved});view.focus({preventScroll:true});window.scrollTo(0,0);
 }
@@ -664,7 +760,7 @@ function fromRoute() {
 }
 for(const anchor of root.querySelectorAll('[data-visit-tab]')) anchor.addEventListener('click',event=>{
   if (event.altKey||event.metaKey||event.ctrlKey||event.shiftKey) return;
-  event.preventDefault();activate(anchor.dataset.visitTab);
+  event.preventDefault();activate(anchor.dataset.visitTab,{showSaved:anchor.dataset.visitTab==='collection'});
 });
 if(!data.standalone) planLink.addEventListener('click',event=>{
   if(event.altKey||event.metaKey||event.ctrlKey||event.shiftKey) return;
@@ -695,9 +791,13 @@ async function respond(text) {
   if (item && /first|bring back|do.*today/.test(lower)) return build({first:item.id,bring:item.id});
   if (item && /tomorrow/.test(lower)) return build({move:item.id});
   if (/what.?s on|events|openings|exhibitions/.test(lower) && !/plan|route|itinerary|hours?/.test(lower)) {
-    const events=data.events.filter(event=>event.city===city).slice(0,4);
-    return events.length ? events.map(event=>event.title+' · '+event.start+' · '+event.area).join('\n') :
-      'There are no published calendar events for '+visitMarkets[city].name+' in the current week. Check its calendar and venue pages for updates.';
+    const now=localNow().date;
+    const day=lower.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0] || (/tomorrow/.test(lower)?dayAfter(now):/today|tonight/.test(lower)?now:'');
+    const events=data.events.filter(event=>event.city===city && (!day||event.start<=day&&event.end>=day)).slice(0,4);
+    lineupDay=day;
+    activate('lineup');
+    return events.length ? events.map(event=>event.title+' · '+when(event)+' · '+event.area).join('\n') :
+      'There are no published calendar events for '+visitMarkets[city].name+' for those dates. Check its calendar and venue pages for updates.';
   }
   const words={one:1,two:2,couple:2,three:3,four:4,five:5,six:6,seven:7,eight:8};
   const wordsDuration=lower.match(/\b(one|two|couple|three|four|five|six|seven|eight)(?: of)? hours?\b/);
@@ -834,11 +934,23 @@ function concierge() {
     else if(box.value.trim())send();
     else record();
   });
-  section.append(el('p','Ask by typing or using your browser’s dictation.'),log);
-  form.append(labeled('Ask the concierge',box),labeled('Read answers aloud',speak),recording,controls,response);section.append(form);
-  open('ArtSouthwest concierge',section,()=>{
+  section.append(el('p','Try “What’s on tomorrow?” or “Plan a two-hour art walk.”'),log);
+  const lineup=button('Show Lineup',()=>{dialog.close();activate('lineup');});
+  controls.append(lineup);
+  form.append(labeled('Ask Spark',box),labeled('Read answers aloud',speak),recording,controls,response);section.append(form);
+  open('Ask Spark',section,()=>{
     disposed=true;stopRecording(false);release();window.speechSynthesis?.cancel();
   });
 }
 root.querySelector('[data-visit-concierge]').addEventListener('click',concierge);
-tab=fromRoute();draw();loadSession();
+root.querySelector('[data-ask]').addEventListener('click',concierge);
+tab=fromRoute();draw();
+loadSession().then(()=>{
+  const query=new URLSearchParams(location.search);
+  if(tab!=='plan'||!query.has('event'))return;
+  const event=indexed.get('/'+city+'/whats-on/'+query.get('event'));
+  if(!event){announce('This listing is no longer available.');return;}
+  const day=query.get('day');
+  if(day>=event.start && day<=event.end && day>=localNow().date)input.date=day;
+  history.replaceState(null,'',visitHref('plan',city));draw();planner.add(event,input.date);
+});

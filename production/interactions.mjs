@@ -1,6 +1,6 @@
 const savedKey = 'asw-saved-v2';
 const deviceKey = 'asw-visit-device-v1';
-const legacy = location.hash.match(/^#\/(taos|santa-fe)(?:\/(artists|galleries|experiences|food|lodging)(?:\/([a-z\d-]+)(?:\/([a-z\d-]+))?)?)?\/?$/i);
+const legacy = location.hash.match(/^#\/(taos|santa-fe)(?:\/(artists|galleries|experiences|food|lodging|whats-on)(?:\/([a-z\d-]+)(?:\/([a-z\d-]+))?)?)?\/?$/i);
 if (legacy) location.replace('/' + legacy.slice(1).filter(Boolean).join('/'));
 if (location.hash === '#/plan') location.replace('/plan');
 if (location.hash === '#/') history.replaceState(null, '', location.pathname + location.search);
@@ -13,7 +13,7 @@ function node(tag, text, className) {
 }
 
 function isPublicPath(value) {
-  return typeof value === 'string' && /^\/(taos|santa-fe)\/(artists|galleries|experiences|food|lodging)\/[a-z0-9-]+(?:\/[a-z0-9-]+)?$/i.test(value);
+  return typeof value === 'string' && /^\/(taos|santa-fe)\/(artists|galleries|experiences|food|lodging|whats-on)\/[a-z0-9-]+(?:\/[a-z0-9-]+)?$/i.test(value);
 }
 
 function readSaved() {
@@ -60,7 +60,26 @@ function savedView() {
 // Guest visitors can save from either the catalog or the discovery cards.
 const buttons = [...document.querySelectorAll('[data-save]')];
 const usesCollection = document.querySelector('.plan-link')?.hash === '#saved';
+let account, queue;
+async function visitRequest(path, payload) {
+  const response = await fetch('/api/visit-app/'+path, {
+    headers:{'X-Intake-Request':'1',...(payload?{'Content-Type':'application/json'}:{})},
+    method:payload?'PUT':'GET',body:payload?JSON.stringify(payload):undefined,signal:AbortSignal.timeout(9000),
+  });
+  if (!response.ok) throw Object.assign(new Error('Could not sync your saves. Please try again.'),{status:response.status});
+  return response.json();
+}
+async function connectSaves() {
+  if (!usesCollection || document.querySelector('[data-visit-app]')) return;
+  account=null;
+  try {
+    const {user}=await visitRequest('session');
+    if (user) account={...await visitRequest('state'), user:user.id};
+  } catch { /* Device saves remain available offline. */ }
+  updateButtons();
+}
 function savedPaths() {
+  if (account) return new Set(Object.keys(account.state.decisions).filter(key=>account.state.decisions[key]==='saved'));
   const paths = new Set(saved.map(item => item.href));
   if (usesCollection) {
     try {
@@ -88,7 +107,25 @@ function updateButtons() {
   }
 }
 
-function toggle(item) {
+async function saveChange(item) {
+  if(account){
+    const remove=savedPaths().has(item.href);
+    for(let attempt=0;attempt<2;attempt++){
+      try {
+        const decisions={...account.state.decisions};
+        if(remove) delete decisions[item.href]; else decisions[item.href]='saved';
+        const state={...account.state,decisions};
+        const {version}=await visitRequest('state',{version:account.version,state,viewer:account.user});
+        account={...account,state,version};
+        updateButtons();
+        announce(remove?'Removed from Saved.':'Saved to your account.');
+        return;
+      }catch(error){
+        if(error.status!==409 || attempt) throw error;
+        account={...account,...await visitRequest('state')};
+      }
+    }
+  }
   const exists = savedPaths().has(item.href);
   if (!exists && saved.length >= 50) return announce('Remove an item to save another.');
   saved = exists ? saved.filter(savedItem => savedItem.href !== item.href) : [...saved, item];
@@ -100,12 +137,16 @@ function toggle(item) {
       else device.decisions[item.href] = 'saved';
       localStorage.setItem(deviceKey, JSON.stringify(device));
     }
-  } catch {}
+  } catch { announce('This browser could not store the change.');return; }
   updateButtons();
   savedView();
   announce(exists ? 'Removed from your plan.' : 'Saved to your plan.');
 }
 
+function toggle(item) {
+  queue=queue.then(()=>saveChange(item)).catch(error=>announce(error.message));
+}
+queue=connectSaves();
 for (const button of buttons) {
   const { save, title, label } = button.dataset;
   if (isPublicPath(save)) button.addEventListener('click', () => toggle({ href: save, title, label }));
@@ -115,6 +156,7 @@ savedView();
 window.addEventListener('pageshow', event => {
   if (!event.persisted) return;
   saved = readSaved();
+  queue=connectSaves();
   updateButtons();
   savedView();
 });
@@ -367,19 +409,138 @@ for (const button of document.querySelectorAll('[data-share]')) {
   });
 }
 
+for (const form of document.querySelectorAll('.event-dates')) {
+  const toggle=document.querySelector('.event-range');
+  toggle.hidden=false;
+  toggle.addEventListener('click',()=>{
+    const expanded=toggle.getAttribute('aria-expanded')==='true';
+    toggle.setAttribute('aria-expanded',String(!expanded));
+    if(!expanded) from.focus();
+  });
+  const from=form.elements.namedItem('day');
+  const through=form.elements.namedItem('until');
+  from.addEventListener('change',()=>{
+    through.min=from.value||from.min;
+    if(through.value<through.min) through.value='';
+  });
+}
+
+function eventSubmission(form) {
+  const control=name=>form.elements.namedItem(name);
+  const value=name=>control(name).value.trim();
+  const kind=control('kind');
+  const start=control('startDate');
+  const end=control('endDate');
+  const today=end.min;
+  const picture=control('image');
+  const photo=form.querySelector('[data-image-preview]');
+  const placeholder=form.querySelector('[data-image-placeholder]');
+  const remove=form.querySelector('[data-image-remove]');
+  const notice=form.querySelector('[data-image-status]');
+  const dateFormat=new Intl.DateTimeFormat('en-US',{ dateStyle:'medium' });
+  const displayDate=day=>day?dateFormat.format(new Date(day+'T12:00:00')):'';
+  const displayTime=time=>time?new Date('2000-01-01T'+time).toLocaleTimeString('en-US',{timeStyle:'short'}):'';
+  const preview=(name,text)=>{form.querySelector('[data-preview-'+name+']').textContent=text;};
+  let previousStart=start.value;
+  function update() {
+    const exhibition=kind.value==='exhibition';
+    for (const [selector,active] of [['timed',!exhibition],['exhibition',exhibition],['opening',kind.value==='opening']]) {
+      const section=form.querySelector('[data-'+selector+']');
+      section.hidden=!active;
+      for(const input of section.querySelectorAll('input')) {
+        input.disabled=!active;
+        input.required=active&&selector!=='opening';
+      }
+    }
+    if(start.value!==previousStart) {
+      if(!end.value||end.value===previousStart||end.value<start.value) end.value=start.value;
+      previousStart=start.value;
+    }
+    end.min=start.value>today?start.value:today;
+    const invalid=!exhibition&&start.value===end.value&&value('endTime')&&value('endTime')<=value('startTime');
+    control('endTime').setCustomValidity(invalid?'Choose a later time or change the end date.':'');
+    control('source').setCustomValidity(value('source')&&!/^https:\/\//i.test(value('source'))?'Enter an address starting with https://.':'');
+    const dates=[displayDate(start.value),start.value!==end.value&&displayDate(end.value)].filter(Boolean).join(' – ');
+    const hours=exhibition?value('hours'):[displayTime(value('startTime')),displayTime(value('endTime'))].filter(Boolean).join(' – ');
+    preview('date',dates);
+    preview('title',value('title')||'Event title');
+    preview('when',[hours,value('admission')].filter(Boolean).join(' · '));
+    preview('where',[value('venue'),value('address'),control('city').selectedOptions[0].textContent].filter(Boolean).join(', '));
+    preview('summary',value('summary'));
+    preview('credit',value('imageCredit'));
+    photo.alt=value('imageAlt');
+  }
+  function clearPhoto() {
+    if(photo.hasAttribute('src')) URL.revokeObjectURL(photo.src);
+    photo.removeAttribute('src');
+    photo.hidden=true;
+    placeholder.hidden=false;
+    remove.hidden=true;
+    notice.textContent='';
+    picture.setCustomValidity('');
+  }
+  async function selectPhoto() {
+    clearPhoto();
+    const file=picture.files[0];
+    if(!file) return;
+    remove.hidden=false;
+    picture.setCustomValidity('Wait for the image check to finish.');
+    notice.textContent='Checking image…';
+    try {
+      if(file.size>12*1024*1024) throw new Error('Choose an image no larger than 12 MB.');
+      if(!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Choose a JPEG, PNG or WebP image.');
+      photo.src=URL.createObjectURL(file);
+      await photo.decode();
+      if(file!==picture.files[0]) return;
+      const {naturalWidth:width,naturalHeight:height}=photo;
+      if(Math.max(width,height)<1080) throw new Error('This image is '+width+' by '+height+' pixels. Choose an image at least 1,080 pixels on its longest side.');
+      if(width*height>52000000) throw new Error('Choose an image no larger than 52 megapixels.');
+      picture.setCustomValidity('');
+      notice.textContent='';
+      photo.hidden=false;
+      placeholder.hidden=true;
+    } catch(error) {
+      if(file!==picture.files[0]) return;
+      notice.textContent=error.name==='EncodingError'?'Choose a readable JPEG, PNG or WebP.':error.message;
+      picture.setCustomValidity(notice.textContent);
+    }
+  }
+  picture.addEventListener('change',selectPhoto);
+  remove.addEventListener('click',()=>{
+    picture.value='';
+    control('imageRights').checked=false;
+    clearPhoto();
+    picture.focus();
+  });
+  form.addEventListener('input',update);
+  update();
+  return function receipt(id) {
+    clearPhoto();
+    const confirmation=node('div','','event-confirm');
+    const heading=node('h2','Sent for review');
+    heading.tabIndex=-1;
+    const actions=node('div','','event-actions');
+    const back=node('a','What’s On','button');
+    back.href='/'+value('city')+'/whats-on';
+    const more=node('a','Submit another event','button secondary');
+    more.href='/submit-event?city='+value('city');
+    actions.append(back,more);
+    confirmation.append(heading,node('p','A curator will check “'+value('title')+'” before publication. Your reference is '+id+'.'),actions);
+    form.replaceWith(confirmation);
+    heading.focus();
+  };
+}
+
 for (const form of document.querySelectorAll('[data-editorial-form]')) {
   const status = form.querySelector('[data-editorial-result]');
   const errors = form.querySelector('[data-editorial-errors]');
   const receipt = form.querySelector('[data-editorial-receipt]');
   const button = form.querySelector('button[type="submit"]');
-  const kind = form.querySelector('[data-event-kind]');
-  const times = form.querySelectorAll('[data-event-time]');
+  const confirmEvent = form.dataset.editorialForm==='calendar'?eventSubmission(form):null;
   const key = crypto.randomUUID();
-  if (kind) kind.addEventListener('change', () => {
-    for (const time of times) time.required = kind.value !== 'exhibition';
-  });
   form.addEventListener('submit', async event => {
     event.preventDefault();
+    if(button.disabled) return;
     errors.replaceChildren();
     button.disabled = true;
     status.textContent = 'Submitting…';
@@ -391,12 +552,14 @@ for (const form of document.querySelectorAll('[data-editorial-form]')) {
       const result = await response.json();
       if (!response.ok) {
         for (const [name,message] of Object.entries(result.fields||{})) {
-          const label=form.elements.namedItem(name)?.labels?.[0]?.textContent?.trim();
+          const label=form.elements.namedItem(name)?.labels?.[0]?.firstChild?.textContent?.trim();
           errors.append(node('li',(label ? label+'. ' : '')+message));
         }
         throw new Error(result.message || 'Check the form and try again.');
       }
-      status.textContent='We received your submission. Reference '+result.id.slice(0,8).toUpperCase()+'.';
+      const reference=result.id.slice(0,8).toUpperCase();
+      if(confirmEvent) return confirmEvent(reference);
+      status.textContent='We received your submission. Reference '+reference+'.';
       if (result.token) {
         const next=node('a','Save your private sponsorship link','text-link');
         next.href='/advertise/status#'+result.id+':'+result.token;
@@ -405,8 +568,10 @@ for (const form of document.querySelectorAll('[data-editorial-form]')) {
       form.reset();
       for (const control of form.elements) control.disabled=true;
     } catch (error) {
-      status.textContent=error.name==='TimeoutError' ? 'The upload timed out. Try the same submission again.' : error.message;
+      status.textContent=error.name==='TimeoutError' ? 'The upload timed out. Try the same submission again.' :
+        ['TypeError','SyntaxError'].includes(error.name)?'We could not confirm receipt. Try the same submission again.':error.message;
       button.disabled = false;
+      status.focus();
     }
   });
 }

@@ -1,4 +1,4 @@
-.photo-credits { max-width: 84rem; }
+.photo-credits { max-width: var(--max); }
 .photo-credits .page-lead {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);

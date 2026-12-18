@@ -2,78 +2,188 @@ const cityNames={ taos:'Taos','santa-fe':'Santa Fe' };
 const kinds={ exhibition:'Exhibition',opening:'Opening',event:'Event' };
 const states={ canceled:'Canceled',postponed:'Postponed',rescheduled:'Rescheduled' };
 const dateText=date=>new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+const formatDate=new Intl.DateTimeFormat('en-US',{ weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC' });
+const dayDate=day=>new Date(day+'T12:00:00Z');
+const shift=(day,n)=>new Date(dayDate(day).getTime()+n*86400000).toISOString().slice(0,10);
+const valid=day=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(dayDate(day).getTime())&&shift(day,0)===day;
+const dateLabel=({startDate,endDate})=>formatDate.format(dayDate(startDate))+
+  (endDate&&endDate!==startDate?' – '+formatDate.format(dayDate(endDate)):'');
 const timeText=time=>{
   const [hour,minute]=time.split(':').map(Number);
   return (hour%12||12)+':'+String(minute).padStart(2,'0')+(hour<12?' a.m.':' p.m.');
 };
-const dateLabel=row=>row.kind==='exhibition' ? dateText(row.startDate)+' to '+dateText(row.endDate) :
-  dateText(row.startDate)+', '+timeText(row.startTime)+(row.endTime?' to '+(row.startDate===row.endDate?'':dateText(row.endDate)+', ')+timeText(row.endTime):' · End time unlisted');
+const hoursLabel=row=>row.hours || (row.startTime ? timeText(row.startTime)+(row.endTime?' – '+timeText(row.endTime):'') : 'Check hours with the venue');
+const statusLabel=row=>row.ended?'Ended':states[row.scheduleStatus];
+const available=row=>!row.ended&&!['canceled','postponed'].includes(row.scheduleStatus);
 const href=row=>'/'+row.city+'/whats-on/'+row.id;
-const room='<div class="editorial-empty">';
-const nextDates=date=>new Date(new Date(date+'T12:00:00Z').valueOf()+86400000).toISOString().slice(0,10);
 const nicePrice=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);
+const todayInNM=()=>new Intl.DateTimeFormat('en-CA',{ timeZone:'America/Denver',year:'numeric',month:'2-digit',day:'2-digit' }).format(new Date());
 
-export function createEditorialPages({esc,image,link,lead}) {
-  function editorialImage(row, { detail = false, portrait = false } = {}) {
+function calendarRange(editorial,query) {
+  const today=editorial.day||todayInNM();
+  const last=editorial.through||shift(today,366);
+  const from=query.get('day');
+  const to=query.get('until');
+  const day=valid(from)&&from>=today&&from<=last ? from : '';
+  const until=day&&valid(to)&&to>=day&&to<=last ? to : day;
+  const dow=dayDate(today).getUTCDay();
+  const weekend=shift(today,dow<5?5-dow:0);
+  const presets=[['Upcoming','',''],['Today',today,today],[dow===0?'Next weekend':'This weekend',weekend,shift(today,7-dow)],['Next 7 days',today,shift(today,6)]];
+  return {today,last,day,until,presets};
+}
+
+export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
+  function editorialImage(row, { detail = false, portrait = false, calendar = false } = {}) {
     if (!row.image) return '';
     const photo = image(row.image, row.imageAlt, { eager: detail });
-    const caption = !portrait && row.imageCredit ? `<figcaption>${esc(row.imageCredit)}</figcaption>` : '';
-    return `<figure class="${detail ? 'place-detail-art' : 'weekly-image'}">${photo}${caption}</figure>`;
+    const credit=(detail||calendar) && row.imageCredit && /^https:\/\//i.test(row.imageSource) ? link(row.imageSource,row.imageCredit,'event-credit',{newTab:true}) : esc(row.imageCredit);
+    const caption = !portrait && row.imageCredit ? `<figcaption>${credit}</figcaption>` : '';
+    return `<figure class="${detail ? 'place-detail-art' : calendar?'event-figure':'weekly-image'}">${photo}${caption}</figure>`;
   }
-  const card=row=>`<article class="calendar-row">${row.image ? `<a class="calendar-image" href="${href(row)}" tabindex="-1" aria-hidden="true">${image(row.image,'')}</a>` : ''}
-    <div><p class="calendar-date">${esc(dateLabel(row))}</p><h3><a href="${href(row)}">${esc(row.title)}</a></h3><p>${esc(row.venue)}</p>
-    <p>${esc(row.summary)}</p></div></article>`;
   const wrap=body=>'<section class="full-section inset bottom-space">'+body+'</section>';
+  const eventSave=(row,inline=false)=>save(href(row),row.title,[dateLabel(row),hoursLabel(row),row.venue].join(' · '),inline);
+  function plan(row,day) {
+    const when=day&&day>=row.startDate&&day<=row.endDate ? day : row.startDate;
+    return link('/plan?'+new URLSearchParams({city:row.city,event:row.id,day:when}),'Add to itinerary','button secondary');
+  }
+  const detailHref=(row,day)=>href(row)+(day&&day>row.startDate&&day<=row.endDate?'?day='+day:'');
+  function card(row,day) {
+    const detail=detailHref(row,day);
+    return `<article class="calendar-row">
+      <div class="event-photo">${row.image?`<a class="calendar-image" href="${esc(detail)}" tabindex="-1">${image(row.image,row.imageAlt)}</a>`:''}
+        ${available(row)?eventSave(row):''}
+        ${row.imageCredit?`<small>${esc(row.imageCredit)}</small>`:''}</div>
+      <div class="event-card-copy">
+        <p class="calendar-date">${statusLabel(row)?esc(statusLabel(row))+' · ':''}${esc(dateLabel(row))}</p>
+        <h3>${link(detail,row.title,'event-title')}</h3>
+        <p class="event-when">${esc(hoursLabel(row))} · ${esc(row.admission||'Check admission with the venue')}</p>
+        <p class="event-where">${esc(row.venue)}${row.address?'<br>'+esc(row.address):''}</p>
+        <p class="event-summary">${esc(row.summary)}</p>
+        <div class="event-actions">${link(detail,'View details')}${available(row)?plan(row,day):''}</div>
+      </div></article>`;
+  }
   function cityFeature(city,editorial) {
-    const rows=editorial?.week?.filter(row=>row.city===city)||[];
-    const pick=rows.find(row=>row.kind==='exhibition'&&row.image)||rows.find(row=>row.image);
+    const choices=(editorial?.week?.length ? editorial.week : editorial?.upcoming||[]).filter(row=>row.city===city&&row.image&&available(row));
+    const pick=choices.find(row=>row.kind!=='exhibition')||choices[0]||editorial?.upcoming?.find(row=>row.city===city&&row.image&&available(row));
     if (!pick) return '';
     return `<section class="section full-section inset calendar-feature"><div class="section-heading"><h2>What’s On in ${cityNames[city]}</h2>
-      ${link('/'+city+'/whats-on','See what’s on')}</div>${card(pick)}</section>`;
+      ${link('/'+city+'/whats-on','See what’s on')}</div>${card(pick,editorial.day)}</section>`;
+  }
+  // Aggregate matching showtimes only after filtering. Keep the original
+  // occurrence IDs on every link, save and itinerary action.
+  function programs(rows) {
+    const grouped=Map.groupBy(rows,row=>JSON.stringify([row.kind,row.title,row.venue,row.address,
+      row.summary,row.admission,row.image,row.imageAlt,row.imageCredit]));
+    return [...grouped.values()];
+  }
+  function occurrence(row,day) {
+    return `<li class="event-occurrence">
+      <div><span class="calendar-date">${statusLabel(row)?esc(statusLabel(row))+' · ':''}${esc(dateLabel(row))}</span>
+        <span>${esc(hoursLabel(row))}</span></div>
+      <div class="event-actions">${link(detailHref(row,day),'View details')}${plan(row,day)}${eventSave(row,true)}</div></li>`;
+  }
+  function program(items,day) {
+    const row=items[0];
+    const label=row.kind==='exhibition'?'Exhibition':row.kind==='opening'?'Opening':'';
+    return `<article class="event-program">
+      ${label?`<span class="eyebrow">${label}</span>`:''}
+      <h3>${link(detailHref(row,day),row.title,'event-title')}</h3>
+      <p>${esc(row.summary)}</p>
+      <p class="event-where">${esc([row.venue,row.address].filter(Boolean).join(' · '))}</p>
+      <p class="event-cost">${esc(row.admission)}</p>
+      <ul>${items.map(item=>occurrence(item,day)).join('')}</ul>
+    </article>`;
+  }
+  function calendarListings(rows,day) {
+    const venues=Map.groupBy(rows,row=>row.venueGroup||'');
+    const individual=[...Map.groupBy(venues.get('')||[],row=>JSON.stringify([
+      row.image,row.imageCredit,row.imageAlt,row.image.startsWith('/assets/event-')?'':row.title,
+    ])).values()];
+    venues.delete('');
+    // A show that opened last season should not bury tonight’s performances.
+    const nextProgram=items=>items.find(row=>row.kind!=='exhibition')?.startDate||'';
+    const institutions=[...venues].sort(([,a],[,b])=>(nextProgram(a)||'9999').localeCompare(nextProgram(b)||'9999'))
+      .map(([name,items],i)=>({id:'venue-'+(i+1),name,items}));
+    const groups=institutions.map(({id,name})=>link('#'+id,name));
+    if(individual.length) groups.unshift(link('#programs','Openings & events'));
+    const index=groups.length>1 ? `<nav class="event-index" aria-label="Jump to listings">${groups.join('')}</nav>` : '';
+    const gallery=individual.length ? `<section class="event-section" id="programs">
+      <div class="event-grid">${individual.map(items=>{
+        const row=items[0];
+        if(items.length===1) return card(row,day);
+        return `<div class="calendar-row">${editorialImage(row,{calendar:true})}
+          <div class="event-programs">${programs(items).map(entries=>program(entries,day)).join('')}</div></div>`;
+      }).join('')}</div></section>` : '';
+    const schedules=institutions.map(({id,name,items})=>`<section class="event-section event-venue" id="${id}" aria-labelledby="${id}-title">
+      <div class="event-venue-intro">
+        <h2 id="${id}-title">${esc(name)}</h2>
+        ${editorialImage(items[0],{calendar:true})}
+      </div>
+      <div class="event-programs">${programs(items).map(entries=>program(entries,day)).join('')}</div>
+    </section>`).join('');
+    return index+gallery+schedules;
   }
   function calendar(city,editorial,query) {
     const home='/'+city+'/whats-on';
-    const dates=editorial.day && editorial.end ? dateText(editorial.day)+' to '+dateText(editorial.end) : '';
-    const rows=(editorial.week||[]).filter(row=>row.city===city);
-    const dayOptions=[];
-    if (editorial.day && editorial.end) {
-      for (let day=editorial.day;day<=editorial.end;day=nextDates(day)) dayOptions.push(day);
-    }
-    const day=dayOptions.includes(query.get('day')) ? query.get('day') : '';
-    const view=rows.filter(row=>!day || row.startDate<=day&&row.endDate>=day);
-    const timed=view.filter(row=>row.kind!=='exhibition').sort((a,b)=>(a.startDate+a.startTime).localeCompare(b.startDate+b.startTime));
-    const shows=view.filter(row=>row.kind==='exhibition');
-    return wrap(`${lead(city,'What’s On in '+cityNames[city],dates)}
-      <nav class="tabs" aria-label="Calendar city"><a href="/taos/whats-on" ${city==='taos'?'aria-current="page" class="active"':''}>Taos</a>
-      <a href="/santa-fe/whats-on" ${city==='santa-fe'?'aria-current="page" class="active"':''}>Santa Fe</a></nav>
-      <div class="editorial-actions"><form method="get" action="${home}" class="calendar-filter"><label for="calendar-day">Date</label>
-      <select name="day" id="calendar-day"><option value="">Next 7 days</option>${dayOptions.map(value=>
-        `<option value="${value}" ${value===day?'selected':''}>${dateText(value)}</option>`).join('')}</select><button class="button secondary">Show</button></form>
-      ${link('/submit-event','Submit an Event')}${link('/weekly','Weekly roundup')}</div>
-      <div class="calendar-list"><h2>Openings &amp; events</h2>${timed.length?timed.map(card).join(''):room+'No openings or events on these dates.</div>'}
-      <h2>Exhibitions on view</h2>${shows.length?shows.map(card).join(''):room+'No exhibitions on these dates.</div>'}</div>`);
+    const {today,last,day,until,presets}=calendarRange(editorial,query);
+    const suffix=(start,end)=>start?'?day='+start+(end!==start?'&amp;until='+end:''):'';
+    const rows=(editorial.upcoming||editorial.week||[]).filter(row=>row.city===city&&available(row)&&row.image&&
+      row.startDate<=(until||last)&&(row.endDate||row.startDate)>=(day||today))
+      .sort((a,b)=>Number(a.kind==='exhibition')-Number(b.kind==='exhibition')||
+        (a.startDate+(a.startTime||'')).localeCompare(b.startDate+(b.startTime||''))||a.title.localeCompare(b.title));
+    return wrap(`<div class="event-calendar">
+      <div class="event-heading"><h1>What’s On in ${cityNames[city]}</h1>
+        <div class="event-actions">${link('/discover?city='+city+'&tab=lineup','Swipe in Spark','button secondary')}
+        ${link('/submit-event?city='+city,'Submit an event','button secondary')}
+        ${editorial.issueList?.length?link('/weekly','Weekly roundup'):''}</div></div>
+      <nav class="tabs" aria-label="Calendar city">${Object.entries(cityNames).map(([key,label])=>
+        `<a href="/${key}/whats-on${suffix(day,until)}" ${city===key?'aria-current="page" class="active"':''}>${label}</a>`).join('')}</nav>
+      <div class="event-controls"><nav class="event-actions" aria-label="Calendar dates">${presets.map(([title,start,end])=>
+        `<a class="button secondary" href="${home}${suffix(start,end)}" ${start===day&&end===until?'aria-current="true"':''}>${title}</a>`).join('')}</nav>
+        <button type="button" hidden class="button secondary event-range" aria-controls="date-range" aria-expanded="${Boolean(day&&!presets.some(([,start,end])=>start===day&&end===until))}">Choose dates</button>
+        <form method="get" action="${home}" class="event-dates" id="date-range">
+          <label>From<input type="date" name="day" value="${day}" min="${today}" max="${last}" required></label>
+          <label>Through (optional)<input type="date" name="until" value="${until===day?'':until}" min="${day||today}" max="${last}"></label>
+          <button class="button" type="submit">Show dates</button>
+        </form></div>
+      <p class="event-meta">${day?esc(dateLabel({startDate:day,endDate:until}))+' · ':''}${rows.length} ${rows.length===1?'listing':'listings'} · Mountain Time</p>
+      ${calendarListings(rows,day||today)}
+      ${rows.length?'':`<div class="editorial-empty"><p>${day?'No listings for those dates.':'No upcoming listings in '+cityNames[city]+' yet.'}</p>
+        ${day?link(home,'See all upcoming dates'):link('/'+city+'/experiences','Explore '+cityNames[city])}</div>`}
+      </div>`);
   }
-  function detail(city,row,editorial) {
+  function detail(city,row,editorial,query) {
     const related=row.relatedId ? editorial.all?.find(item=>item.id===row.relatedId) : null;
-    const openings=editorial.week?.filter(item=>item.relatedId===row.id)||[];
-    return wrap(`${lead(city,row.title,'','/'+city+'/whats-on','What’s On')}
-      <div class="place-detail-hero">${editorialImage(row, { detail: true })}
-      <div class="place-detail-copy"><span class="eyebrow">${kinds[row.kind]} · ${esc(row.venue)}</span>
-      <p class="calendar-date">${esc(dateLabel(row))}</p>
-      ${states[row.scheduleStatus] || row.ended ? `<p class="editorial-status">${esc(states[row.scheduleStatus] || 'Ended')}</p>` : ''}
-      <p>${esc(row.summary)}</p>${row.admission ? `<p>${esc(row.admission)}</p>`:''}
+    const openings=(editorial.upcoming||editorial.week||[]).filter(item=>item.relatedId===row.id);
+    const today=editorial.day||todayInNM();
+    const day=query.get('day');
+    const when=valid(day)&&day>=today&&day<=row.endDate?day:today;
+    return wrap(`<div class="event-detail">${breadcrumb(city,'/'+city+'/whats-on','What’s On')}
+      <div class="place-detail-hero">${editorialImage(row,{detail:true})}
+      <div class="event-copy"><span class="eyebrow">${kinds[row.kind]||'Event'}</span>
+      <h1>${esc(row.title)}</h1>
+      ${statusLabel(row)?`<p class="editorial-status">${esc(statusLabel(row))}</p>`:''}
+      <p>${esc(row.summary)}</p>
+      <dl class="event-facts">
+        <div><dt>When</dt><dd>${esc(dateLabel(row))}<br>${esc(hoursLabel(row))} · Mountain Time</dd></div>
+        <div><dt>Where</dt><dd>${esc(row.venue)}${row.address?'<br>'+esc(row.address):''}</dd></div>
+        <div><dt>Admission</dt><dd>${esc(row.admission||'Check admission with the venue')}</dd></div>
+      </dl>
       ${related ? `<p>Exhibition ${link(href(related),related.title)}</p>` : ''}
-      ${openings.map(event=>`<p>Opening ${link(href(event),event.title)} · ${esc(dateLabel(event))}</p>`).join('')}
+      ${openings.map(event=>`<p>Opening ${link(href(event),event.title)} · ${esc(dateLabel(event))} · ${esc(hoursLabel(event))}</p>`).join('')}
       ${row.artistSlug ? `<p>${link('/'+city+'/artists/'+row.artistSlug,'Artist profile')}</p>` : ''}
-      <div class="listing-actions">${link(row.source,'Visit the official site','button')}<button class="text-link" type="button" data-share>Copy link</button>
-      <span aria-live="polite" data-share-status></span></div></div></div>`);
+      <div class="event-actions">${row.source?link(row.source,'Official event page','button',{newTab:true}):''}
+        ${available(row)?plan(row,when)+eventSave(row,true):''}</div>
+      <div class="event-actions">${row.address?link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(row.venue+', '+row.address),'Directions','text-link',{newTab:true}):''}
+        <button class="text-link" type="button" data-share>Copy link</button><span aria-live="polite" data-share-status></span></div>
+      </div></div></div>`);
   }
   function weekly(editorial, edition=false) {
     const issue=editorial.issue;
     const body=edition && issue ? `<article class="weekly-article"><p class="calendar-date">${esc(dateText(issue.date))}</p>
       ${Object.entries(cityNames).map(([city,name])=>{
         const rows=issue.events.filter(row=>row.city===city);
-        return rows.length ? '<h2>'+name+'</h2>'+rows.map(card).join('') : '';
+        return rows.length ? '<h2>'+name+'</h2>'+rows.map(row=>card(row)).join('') : '';
       }).join('')}${issue.artist ? `<h2>Artist story</h2><div class="weekly-story">${editorialImage(issue.artist, { portrait: true })}
       <h3>${esc(issue.artist.title)}</h3><p>${esc(issue.artist.summary)}</p>${link('/'+issue.artist.city+'/artists/'+issue.artist.slug,'Meet the artist')}</div>` : ''}
       ${issue.sponsor ? `<aside class="weekly-sponsor"><p class="eyebrow">PAID SPONSORSHIP</p><h3>${esc(issue.sponsor.title)}</h3>
@@ -86,33 +196,95 @@ export function createEditorialPages({esc,image,link,lead}) {
   }
   const field=(label,name,options='')=>`<label>${label}<input name="${name}" ${options}></label>`;
   const paragraph=(label,name,max)=>`<label>${label}<textarea name="${name}" rows="4" required maxlength="${max}"></textarea></label>`;
-  function submission(category,editorial) {
-    const sponsor=category==='sponsor';
-    if(sponsor&&!editorial.sponsorEnabled) return wrap(lead('taos','Advertising','Sponsorship submissions are currently closed.'));
-    const calendarFields=`<label>City<select name="city" required><option value="taos">Taos</option><option value="santa-fe">Santa Fe</option></select></label>
-      <label>Listing type<select name="kind" data-event-kind required><option value="exhibition">Exhibition</option><option value="opening">Opening</option><option value="event">Event</option></select></label>
-      ${field('Venue','venue','required maxlength="140"')}${field('Official event page','source','type="url" required maxlength="480"')}
-      ${field('Start date','startDate','type="date" required')}${field('End date','endDate','type="date" required')}
-      ${field('Start time in New Mexico','startTime','type="time" data-event-time')}${field('End time in New Mexico','endTime','type="time" data-event-time')}
-      ${field('Related exhibition','relatedTitle','maxlength="130"')}${field('Admission or RSVP details','admission','maxlength="150"')}`;
-    const sponsorFields=`${field('Organization','organization','required maxlength="120"')}${field('Thursday issue date','issueDate','type="date" required')}
-      ${field('Link for readers','destination','type="url" required maxlength="480"')}`;
-    const intro=sponsor ? 'One sponsor per issue. The price is '+nicePrice(editorial.sponsorPrice)+' after creative approval.' :
-      'Share a public art event in Taos or Santa Fe. Anyone can submit. A curator checks the details before the listing appears.';
-    return wrap(`${lead('taos',sponsor?'Advertise in ArtSouthwest Weekly':'Submit an Event',intro)}
-      <form class="editorial-form" data-editorial-form="${category}" method="post" action="/api/editorial/submissions/${category}" enctype="multipart/form-data">
-        <div class="editorial-fields">${field(sponsor?'Headline':'Title','title','required maxlength="'+(sponsor?85:130)+'"')}
-        ${field('Contact email','contact','type="email" required maxlength="254" autocomplete="email"')}${sponsor?sponsorFields:field('Organizer','organizer','required maxlength="140"')+calendarFields}</div>
-        ${paragraph(sponsor?'Ad copy':'Short description','summary',sponsor?250:900)}
+  const upload=(label,fieldId)=>`<label>${label}<input name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="${fieldId}" required></label>
+    <p id="${fieldId}">Use JPEG, PNG or WebP. Each image needs at least 1,080 pixels on its longest side. The limits are 12 MB and 52 megapixels per image.</p>`;
+  const imageInfo=`${field('What does the image show?','imageAlt','maxlength="180" required')}
+    ${field('Image credit (optional)','imageCredit','maxlength="180"')}
+    <label class="editorial-check"><input name="imageRights" type="checkbox" required> I have permission to share this image for publication.</label>`;
+  const submit=`<div hidden>${field('Website','website','tabindex="-1" autocomplete="off"')}</div>
+    <noscript><p>Enable JavaScript to upload a photo and submit this form.</p></noscript>
+    <button class="button" type="submit">Submit for review</button>
+    <p data-editorial-result role="status" tabindex="-1"></p><ul data-editorial-errors></ul><div data-editorial-receipt></div>`;
+  function eventForm(editorial,query) {
+    const city=query.get('city')==='santa-fe'?'santa-fe':'taos';
+    const today=editorial.day||todayInNM();
+    const last=editorial.through||shift(today,366);
+    return wrap(`<div class="event-submit">
+      ${breadcrumb(city,'/'+city+'/whats-on','What’s On')}
+      <h1>Submit an event</h1>
+      <p>Invite visitors to an opening, exhibition or gathering. A curator reviews your listing before it appears in What’s On.</p>
+      <form class="editorial-form event-form" data-editorial-form="calendar" method="post" action="/api/editorial/submissions/calendar" enctype="multipart/form-data">
+        <div class="event-form-column">
+          <section><h2>Event details</h2>
+            ${field('Title','title','required maxlength="130"')}
+            <label>Listing type<select name="kind" data-event-kind required><option value="event">Event</option><option value="opening">Opening</option><option value="exhibition">Exhibition</option></select></label>
+            <div data-opening hidden>${field('Related exhibition (optional)','relatedTitle','maxlength="130" disabled')}</div>
+            ${paragraph('Short description','summary',900)}
+            ${field('Official event page','source','type="url" required maxlength="480" placeholder="https://"')}
+          </section>
+          <section><h2>When &amp; where</h2>
+            <p>Use local Mountain Time. For a one-day event, the dates should match.</p>
+            <div class="editorial-fields">
+              ${field('Start date','startDate','type="date" required max="'+last+'"')}
+              ${field('End date','endDate','type="date" required min="'+today+'"')}
+            </div>
+            <div class="editorial-fields" data-timed>
+              ${field('Start time','startTime','type="time" required')}
+              ${field('End time','endTime','type="time" required')}
+            </div>
+            <div data-exhibition hidden>${field('Exhibition hours','hours','disabled maxlength="160" placeholder="Tuesday to Sunday, 10 a.m. to 5 p.m."')}</div>
+            <div class="editorial-fields">
+              <label>City<select name="city" required>${Object.entries(cityNames).map(([key,label])=>`<option value="${key}" ${city===key?'selected':''}>${label}</option>`).join('')}</select></label>
+              ${field('Venue','venue','required maxlength="140"')}
+            </div>
+            ${field('Street address','address','required maxlength="220" autocomplete="off"')}
+            ${field('Admission','admission','required maxlength="150" placeholder="Free, $15, or a range of ticket prices"')}
+          </section>
+          <section><h2>Organizer</h2>
+            <div class="editorial-fields">
+              ${field('Organizer name','organizer','required maxlength="140"')}
+              ${field('Contact email','contact','type="email" required maxlength="254" autocomplete="email"')}
+            </div>
+            <p>Only the review team sees your email address.</p>
+          </section>
+        </div>
+        <div class="event-form-column">
+          <section><h2>Event image</h2>
+            ${upload('Choose an image','event-image-guide')}
+            <p data-image-status role="status"></p>
+            <button type="button" class="button secondary" data-image-remove hidden>Remove image</button>
+            ${imageInfo}
+          </section>
+          <section class="event-check"><h2>Listing preview</h2>
+            <div class="event-sample">
+              <img data-image-preview hidden alt="">
+              <p data-image-placeholder>Your image will appear here.</p>
+              <p class="calendar-date" data-preview-date></p>
+              <h3 data-preview-title>Event title</h3>
+              <p data-preview-when></p>
+              <p data-preview-where></p>
+              <p data-preview-summary></p>
+              <small data-preview-credit></small>
+            </div>
+            ${submit}
+          </section>
+        </div>
+      </form>
+    </div>`);
+  }
+  function submission(category,editorial,query=new URLSearchParams()) {
+    if(category==='calendar') return eventForm(editorial,query);
+    if(!editorial.sponsorEnabled) return wrap(lead('taos','Advertising','Sponsorship submissions are currently closed.'));
+    return wrap(`${lead('taos','Advertise in ArtSouthwest Weekly','One sponsor per issue. The price is '+nicePrice(editorial.sponsorPrice)+' after creative approval.')}
+      <form class="editorial-form" data-editorial-form="sponsor" method="post" action="/api/editorial/submissions/sponsor" enctype="multipart/form-data">
+        <div class="editorial-fields">${field('Headline','title','required maxlength="85"')}
+          ${field('Contact email','contact','type="email" required maxlength="254" autocomplete="email"')}
+          ${field('Organization','organization','required maxlength="120"')}
+          ${field('Thursday issue date','issueDate','type="date" required')}
+          ${field('Link for readers','destination','type="url" required maxlength="480"')}</div>
+        ${paragraph('Ad copy','summary',250)}
         <p>Your contact email goes to the review team.</p>
-        <label>${sponsor?'Image':'Image (optional)'}<input name="image" type="file" accept="image/jpeg,image/png,image/webp" ${sponsor?'required':''}></label>
-        <p>Choose a JPEG, PNG or WebP up to 12 MB and at least 1,080 pixels on its longest side.</p>
-        ${field('What does the image show?','imageAlt','maxlength="180"'+(sponsor?' required':''))}${field('Image credit','imageCredit','maxlength="180"')}
-        <label class="editorial-check"><input name="imageRights" type="checkbox" ${sponsor?'required':''}> I have permission to share this image for publication.</label>
-        <div hidden>${field('Website','website','tabindex="-1" autocomplete="off"')}</div>
-        <noscript><p>Enable JavaScript to upload a photo and submit this form.</p></noscript>
-        <button class="button" type="submit">Submit for review</button>
-        <p data-editorial-result role="status"></p><ul data-editorial-errors></ul><div data-editorial-receipt></div>
+        ${upload('Image','sponsor-image-guide')}${imageInfo}${submit}
       </form>`);
   }
   function sponsorshipStatus() {

@@ -321,3 +321,4 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 .art-checkout [data-order-receipt] dl div:last-child { font-weight:600; }
 .art-checkout [data-order-receipt] p { margin:.65rem 0; }
 .art-checkout [data-checkout-status]:not(:empty) { margin-bottom:.6rem; }
+.site-frame .page-lead h1 { font-size: clamp(2rem, 3.25vw, 2.75rem); }
