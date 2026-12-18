@@ -56,8 +56,9 @@ function sectionHeading(label, title, href, cta) {
   return `<div class="section-heading"><div>${label ? `<span class="eyebrow">${esc(label)}</span>` : ''}<h2>${esc(title)}</h2></div>${href ? link(href, cta) : ''}</div>`;
 }
 
-function breadcrumb(city, parent, parentLabel) {
-  return `<div class="breadcrumb"><a href="/" class="sun-brand">${wordmark}</a><span>/</span><a href="/${city}">${cities[city]}</a>${parent ? `<span>/</span><a href="${parent}">${esc(parentLabel)}</a>` : ''}</div>`;
+function breadcrumb(city, parent, parentLabel, cityHref = '/' + city) {
+  const category = parent ? `<span aria-hidden="true">/</span><a href="${esc(parent)}">${esc(parentLabel)}</a>` : '';
+  return `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="${esc(cityHref)}">${cities[city]}</a>${category}</nav>`;
 }
 
 function lead(city, title, copy, parent, parentLabel) {
@@ -242,28 +243,35 @@ function listingPage(city, category, places, now, mobileVisit) {
     ${filter(staying ? 'Find a stay or neighborhood' : 'Find a restaurant or neighborhood')}<div class="hospitality-grid">${places.map(hospitalityCard).join('')}</div>${askBand(city,mobileVisit)}</section>`;
 }
 
+// The heading supplies the subject only when the paragraph continues the sentence.
+function afterHeading(text, name) {
+  const rest = text.slice(name.length);
+  return text.startsWith(name) && /^\s+\p{Ll}/u.test(rest) ? rest.trimStart() : text;
+}
+
 function detailPlace(place) {
   const href = placeHref(place);
   const visual = placeVisual(place, 'place-detail-art', { eager: true, showCaption: true });
-  const copy = (place.detail || [place.description]).map(paragraph => `<p>${esc(paragraph)}</p>`).join('');
+  const [opening, ...body] = place.detail || [place.description];
+  const subject = opening.startsWith('The ' + place.name + ' ') ? 'The ' + place.name : place.name;
+  const copy = [afterHeading(opening, subject), ...body].map(paragraph => `<p>${esc(paragraph)}</p>`).join('');
+  const section = placeSections[place.category];
   const contact = place.visitContact;
   const direct = contact?.phone ? link('tel:' + contact.phone, contact.phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3'), 'visit-contact-link') :
     contact?.email ? link('mailto:' + contact.email, contact.email, 'visit-contact-link') : '';
   const visitDetails = contact ? `<p class="visit-contact">${esc(contact.address)}${contact.locationLabel ? ' (' + esc(contact.locationLabel) + ')' : ''}${direct ? '<br>' + direct : ''}${contact.phoneLabel ? ' (' + esc(contact.phoneLabel) + ')' : ''}</p>` : '';
-  return `<section class="full-section inset bottom-space">${lead(place.city, place.name, '', href.slice(0, href.lastIndexOf('/')), sections[placeSections[place.category]])}
-    <div class="place-detail-hero">${visual}<div class="place-detail-copy"><span class="eyebrow">${esc(place.locality)}</span>${copy}${visitDetails}
+  return `<section class="full-section inset bottom-space">
+    <div class="page-lead detail-lead">${breadcrumb(place.city, '/' + place.city + '/' + section, sections[section])}</div>
+    <div class="place-detail-hero">${visual}<div class="place-detail-copy">
+    <span class="eyebrow locality">${esc(place.locality)}</span>
+    <h1>${esc(place.name)}</h1>
+    ${copy}${visitDetails}
     <div class="listing-actions">${place.publicPhone && !contact ? link('tel:' + place.publicPhone, 'Call ' + place.name, 'button') :
       link(place.source, place.sourceLabel || 'Visit the official site', 'button', { newTab: place.category !== 'gallery' })}${save(href, place.name, place.locality, true)}</div></div></div></section>`;
 }
 
 function artDetailLead(city, href, label) {
-  return `<div class="page-lead detail-lead">
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="/${city}/art">${cities[city]}</a>
-      <span aria-hidden="true">/</span>
-      <a href="${esc(href)}">${esc(label)}</a>
-    </nav>
-  </div>`;
+  return `<div class="page-lead detail-lead">${breadcrumb(city, href, label, '/' + city + '/art')}</div>`;
 }
 
 function detailArtist(artist) {
@@ -271,9 +279,7 @@ function detailArtist(artist) {
   const contact = external(artist.contactLink) || external(artist.website);
   const portrait = media(artist.portrait);
   const bio = (artist.bio || '').trim();
-  // Let the heading start the sentence only when the full name introduces it.
-  const continuation = bio.startsWith(artist.name) && /^\s+\p{Ll}/u.test(bio.slice(artist.name.length));
-  const body = continuation ? bio.slice(artist.name.length).trimStart() : bio;
+  const body = afterHeading(bio, artist.name);
   return `<section class="full-section inset bottom-space">
     ${artDetailLead(city, '/' + city + '/artists', 'Artists')}
     <div class="catalog-detail artist-story">
