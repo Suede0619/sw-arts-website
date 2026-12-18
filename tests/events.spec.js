@@ -28,10 +28,10 @@ test.beforeEach(async({page})=>{
   });
 });
 
-test('calendar saves, local dates and itinerary links work beyond the first week',async({page})=>{
+test('calendar saves, local dates and route links work beyond the first week',async({page})=>{
   await page.goto('https://events.test/taos/whats-on');
   await expect(page.locator('.calendar-row')).toHaveCount(3);
-  await expect(page.locator('.event-heading a').first()).toHaveAttribute('href','/discover?city=taos&tab=lineup');
+  await expect(page.locator('.event-heading a').first()).toHaveAttribute('href','/discover?city=taos&tab=events');
   await page.getByRole('link',{name:'This weekend'}).click();
   await expect(page.locator('.calendar-row')).toHaveCount(2);
   await page.getByLabel('From',{exact:true}).fill('2027-05-08');
@@ -43,14 +43,14 @@ test('calendar saves, local dates and itinerary links work beyond the first week
   await expect(exhibit).toContainText('Free');
   await expect(exhibit).toContainText('123 Example Street');
   await expect(exhibit.locator('img')).toHaveAttribute('alt','Test print on a studio wall');
-  await expect(exhibit.getByRole('link',{name:'Add to itinerary'})).toHaveAttribute('href','/plan?city=taos&event=ongoing&day=2027-05-08');
+  await expect(exhibit.getByRole('link',{name:'Add to route'})).toHaveAttribute('href','/routes?city=taos&event=ongoing&day=2027-05-08');
   await expect(page.getByRole('navigation',{name:'Calendar city'}).getByText('Santa Fe')).toHaveAttribute('href','/santa-fe/whats-on?day=2027-05-08&until=2027-05-10');
   await exhibit.getByRole('button').click();
   await expect(exhibit.getByRole('button')).toHaveAttribute('aria-pressed','true');
   await exhibit.getByText('View details').click();
   await expect(page.locator('.event-detail [data-save]')).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('.event-detail h1')).toHaveText('An exhibition of cyanotypes');
-  await expect(page.getByRole('link',{name:'Add to itinerary'})).toHaveAttribute('href','/plan?city=taos&event=ongoing&day=2027-05-08');
+  await expect(page.getByRole('link',{name:'Add to route'})).toHaveAttribute('href','/routes?city=taos&event=ongoing&day=2027-05-08');
   await expect(page.getByRole('link',{name:'Example photographer'})).toHaveAttribute('href','https://example.test/photo');
   await page.goto('https://events.test/taos/whats-on?day=2027-09-27');
   await expect(page.getByText('No listings for those dates.')).toBeVisible();

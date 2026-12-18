@@ -1,8 +1,11 @@
-import { visitHref, visitTitle } from './visit-routing.mjs';
+import { visitTitle } from './visit-routing.mjs';
 import { visitEvents } from './visit-events.mjs';
 
 const labels = { gallery:'Gallery', experience:'Experience', food:'Dining', lodging:'Lodging' };
 const plannerStops = {
+  'la-cueva':'la-cueva', 'doc-martins':'doc-martins', juliette:'juliette', 'untitled-fine-art':'untitled-fine-art',
+  'r-c-gorman-navajo-gallery-taos':'r-c-gorman-navajo-gallery-taos', 'momo-taos':'momo-taos', 'taos-inn':'taos-inn', 'the-shed':'sf-the-shed', santacafe:'sf-santacafe',
+  owings:'sf-owings','hecho-a-mano':'sf-hecho-a-mano','la-fonda':'sf-la-fonda',
   'harwood-museum-of-art':'harwood', 'couse-sharp-historic-site':'couse-sharp',
   'taos-art-museum-at-fechin-house':'fechin', 'wilder-nightingale':'wilder',
   'manzanita-market':'manzanita', 'lamberts-of-taos':'lamberts', 'taos-plaza':'historic-plaza',
@@ -17,7 +20,7 @@ export function renderVisit({ city, selected, places, artists, editorial, demo, 
     id:urls.place(place), kind:labels[place.category], type:'place', title:place.name,
     city:place.city, area:place.locality, description:place.description, address:place.visitContact?.exhibitionsOnly ? undefined : place.visitContact?.address,
     image:place.image && (!standalone || place.image.storage!=='neon') ? '/'+place.image.src : null, alt:place.image?.alt, link:urls.place(place),
-    planId: plannerStops[place.id],
+    planId: plannerStops[place.id] || place.id,
   }));
   const events = visitEvents(editorial?.upcoming || editorial?.week || [],venues);
   const works = artists.flatMap(artist => artist.availableWorks.map(work=>({
@@ -57,34 +60,17 @@ export function renderVisit({ city, selected, places, artists, editorial, demo, 
   }
   const serialized = JSON.stringify({ venues, events, works, profiles, demo, standalone }).replace(/</g,'\\u003c');
   const title = visitTitle(selected, city);
-  const cityName=city==='santa-fe' ? 'Santa Fe' : 'Taos';
-  const inCity=rows=>rows.filter(row=>row.city===city);
-  const first=selected==='now' ? inCity(events)[0] || inCity(venues).find(venue=>venue.image) || inCity(venues)[0] :
-    selected==='art' ? inCity(works)[0] : null;
-  const tabLink=(name,label)=>`<a href="${esc(visitHref(name,city,standalone))}" data-visit-tab="${name}"${name===selected?' aria-current="page"':''}>${label}</a>`;
   return `<section class="visit-shell full-section inset" data-visit-app data-visit-default="${selected}" data-visit-city="${city}">
     <div class="visit-top">
       <a data-visit-catalog href="/${city}">Catalog</a>
-      <button type="button" class="spark-ask" data-ask>Ask Spark</button>
+      <a class="button secondary" data-visit-other hidden></a>
       <button type="button" data-visit-account hidden>Sign in</button>
     </div>
     <div id="visit-view" class="visit-view" tabindex="-1">
       <h1>${esc(title)}</h1>
-      ${first ? `<p>${cityName} · Swipe right to save or left to pass.</p><article class="visit-card" data-kind="${esc(first.type)}">
-        ${first.image ? `<img src="${esc(first.image)}" alt="${esc(first.alt || first.title)}" decoding="async">` : ''}
-        <div class="visit-card-body"><p class="eyebrow">${esc(first.kind)}</p><h2>${esc(first.title)}</h2><p>${esc(first.area)}</p>
-        ${first.link ? `<a class="text-link" href="${esc(first.link)}">View details</a>` : ''}</div></article>` : ''}
-      <noscript><p>Enable JavaScript to swipe and save. <a href="/${city}">Browse the catalog</a> or <a href="/plan?classic=1">open the basic planner</a>.</p></noscript>
+      <noscript><p>Enable JavaScript to swipe and save. <a href="/${city}">Browse the catalog</a> or <a href="/routes?classic=1">open the basic planner</a>.</p></noscript>
     </div>
     <p class="visit-status" role="status" aria-live="polite"></p>
-    <nav class="visit-tabs" aria-label="ArtSouthwest discovery">
-      ${tabLink('now','Now')}
-      ${tabLink('lineup','Lineup')}
-      ${tabLink('plan','Plan')}
-      <button type="button" class="visit-mic" aria-label="Open Spark" data-visit-concierge><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v4m-3 0h6"/></svg></button>
-      ${tabLink('art','Art')}
-      ${tabLink('collection','Saved<span data-visit-count hidden></span>')}
-    </nav>
     <dialog class="visit-dialog" aria-labelledby="visit-dialog-title">
       <header><h2 id="visit-dialog-title"></h2><form method="dialog"><button aria-label="Close">×</button></form></header><div data-visit-dialog-body></div>
     </dialog>

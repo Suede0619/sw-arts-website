@@ -26,65 +26,149 @@ function sunset(date,[latitude,longitude]) {
   const midnight = Date.parse(date+'T00:00:00Z');
   return localNow(new Date(midnight + minutes*60_000)).time;
 }
-function svg(tag,properties) {
-  const el = document.createElementNS('http://www.w3.org/2000/svg',tag);
-  for (const [name,value] of Object.entries(properties||{})) el.setAttribute(name,value);
-  return el;
-}
-function drawRoute(plan,open) {
-  const source = [plan.originPoint,...plan.stops.map(stop=>stop.point)];
-  if (!source.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))) return null;
-  const northwest = [Math.max(...source.map(p=>p[0])), Math.min(...source.map(p=>p[1]))];
-  const southeast = [Math.min(...source.map(p=>p[0])), Math.max(...source.map(p=>p[1]))];
-  const northDelta = Math.max(northwest[0]-southeast[0],.001);
-  const eastDelta = Math.max(southeast[1]-northwest[1],.001);
-  const points = source.map(([lat,lon])=>[32+(lon-northwest[1])/eastDelta*296,32+(northwest[0]-lat)/northDelta*146]);
-  const map=svg('svg',{viewBox:'0 0 360 210', class:'visit-map', role:'group','aria-label':'Schematic route with a starting point and numbered stops'});
-  map.append(svg('polyline',{points:points.map(p=>p.join(',')).join(' ')}));
-  points.forEach(([x,y],index)=>{
-    const label = index ? 'Stop '+index+': '+plan.stops[index-1].name : 'Start: '+plan.origin;
-    const pin=svg('g',index ? { tabindex:'0', role:'button','aria-label':label } : {'aria-label':label});
-    const tip=svg('title'); tip.textContent=label;
-    const number=svg('text',{x,y:y+4,'text-anchor':'middle',fill:'#fff'});number.textContent=index||'S';
-    pin.append(tip,svg('circle',{cx:x,cy:y,r:14}),number);
-    if (index) {
-      pin.addEventListener('click',()=>open(index-1));
-      pin.addEventListener('keydown',event=>{
-        if (event.key==='Enter'||event.key===' ') {event.preventDefault();open(index-1);}
-      });
-    }
-    map.append(pin);
+// A local projection keeps the pin positions in the browser. Only the visible
+// public street tiles are requested. This preview doesn't claim to trace roads.
+function streetMap(places,{el,link,button,openStop}) {
+  const points=places.filter(({point})=>point?.length===2 && point.every(Number.isFinite));
+  if (!points.length)return null;
+  const wrap=el('div',null,'route-streets');
+  const map=el('div',null,'street-map');
+  map.setAttribute('role','group');map.setAttribute('aria-label','Route stops on a street map');
+  const projected=points.map(({point:[lat,lng]})=>[(lng+180)/360,(1-Math.asinh(Math.tan(lat*radians))/Math.PI)/2]);
+  const bounds=[0,1].map(axis=>{
+    const values=projected.map(pair=>pair[axis]);
+    return [Math.min(...values),Math.max(...values)];
   });
-  return map;
+  const attribution=link('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright','map-credit');
+  const note=el('p',places.length===1?'Open Google Maps for directions.':points.length<places.length?'Some stops have no map coordinates. Open Google Maps for all addresses.':
+    'The line shows stop order. Open Google Maps for street directions.','visit-muted');
+  wrap.append(map,attribution,note);
+  let lastWidth=0,lastHeight=0;
+  const observer=new ResizeObserver(()=>{
+    if(!map.isConnected){observer.disconnect();return;}
+    const w=map.clientWidth,h=map.clientHeight;
+    if(!w||lastWidth===w&&lastHeight===h)return;
+    lastWidth=w;lastHeight=h;
+    const zoom=Math.max(8,Math.min(16,...bounds.map(([lo,hi],i)=>Math.floor(Math.log2(((i?h:w)-72)/(256*(hi-lo)))))));
+    const scale=256*2**zoom;
+    const [left,top]=bounds.map(([lo,hi],i)=>Math.round(scale*(lo+hi)/2-(i?h:w)/2));
+    const layers=document.createDocumentFragment();
+
+    for(let x=Math.floor(left/256);x*256<left+w;x++)for(let y=Math.floor(top/256);y*256<top+h;y++){
+      const tile=el('img');tile.alt='';tile.referrerPolicy='origin';
+      tile.style.left=(x*256-left)+'px';tile.style.top=(y*256-top)+'px';
+      tile.onerror=()=>{tile.hidden=true;note.textContent='Street tiles unavailable. Use Google Maps for directions.';};
+      tile.src='https://tile.openstreetmap.org/'+zoom+'/'+x+'/'+y+'.png';
+      layers.append(tile);
+    }
+    const graphic=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    graphic.setAttribute('viewBox','0 0 '+w+' '+h);
+    graphic.setAttribute('aria-hidden','true');
+    layers.append(graphic);
+    const positions=projected.map(([x,y])=>[Math.round(x*scale-left),Math.round(y*scale-top)]);
+    function line(coords,kind){
+      const segment=document.createElementNS(graphic.namespaceURI,'polyline');
+      segment.setAttribute('points',coords.map(pair=>pair.join(',')).join(' '));
+      segment.setAttribute('class',kind);graphic.append(segment);
+    }
+    if(points.length===places.length && points.length>1)line(positions,'map-order');
+    const pins=[];
+    points.forEach(({name,index},i)=>{
+      const [x,y]=positions[i];
+      if(index===-1&&positions[1]?.[0]===x&&positions[1]?.[1]===y)return;
+      // Separate adjacent labels without moving the actual stop on the map.
+      let px=x,py=y;
+      for(let n=0;n<120 && pins.some(([a,b])=>Math.hypot(px-a,py-b)<37);n++){
+        const radius=32+Math.floor(n/12)*16;
+        px=Math.max(20,Math.min(w-20,x+Math.round(radius*Math.cos(n*Math.PI/6))));
+        py=Math.max(20,Math.min(h-20,y+Math.round(radius*Math.sin(n*Math.PI/6))));
+      }
+      pins.push([px,py]);
+      if(px!==x||py!==y)line([[x,y],[px,py]],'map-leader');
+      const label=index<0?'Start':String(index+1);
+      const pin=openStop && index>=0 ? button(label,()=>openStop(index),'street-pin') : el('span',label,'street-pin');
+      pin.title=label+' · '+name;
+      pin.setAttribute('aria-label',pin.title);
+      pin.style.left=px+'px';pin.style.top=py+'px';
+      layers.append(pin);
+    });
+    map.replaceChildren(layers);
+  });
+  observer.observe(map);
+  return wrap;
 }
-export function routeView({ plan, date, label, openStop, el, link }) {
+export function routeMap(plan,ui) {
+  const {el,link,button,key,lookup}=ui;
+  const ending=plan.city==='santa-fe'?', Santa Fe, NM':', Taos, NM';
+  const current=plan.origin==='Your location';
+  const origin=current?plan.originPoint?.join(','):plan.origin==='Your original starting point'?null:plan.origin;
+  const places=plan.stops.map((stop,index)=>({
+    index,name:stop.name,point:stop.point||lookup(stop.href),
+    address:stop.street && (plan.originHref||/,\s*(NM|New Mexico)\b/i.test(stop.street)?stop.street:stop.street+ending),
+  })).filter(place=>place.address);
+  if(origin)places.unshift({index:-1,name:plan.origin,address:origin,point:plan.originPoint||lookup(plan.originHref)});
+  if(!places.length)return null;
+  const node=el('div',null,'route-directions');
+  const mode=plan.transport==='drive'?'driving':'walking';
+  const parameters=rows=>({
+    origin:rows[0].address,destination:rows.at(-1).address,
+    ...(rows.length>2?{waypoints:rows.slice(1,-1).map(p=>p.address).join('|')}:{})
+  });
+  function display() {
+    if(key && places.length<=22){
+      const directions=places.length>1;
+      const params=directions?{mode,...parameters(places)}:{q:places[0].address};
+      const frame=el('iframe',null,'street-map');
+      frame.referrerPolicy='strict-origin-when-cross-origin';frame.title='Google Maps · '+(directions?'Route directions':'Stop');
+      frame.loading='lazy';frame.allowFullscreen=true;
+      frame.src='https://www.google.com/maps/embed/v1/'+(directions?'directions':'place')+'?'+new URLSearchParams({key,...params});
+      node.prepend(frame);
+    } else {
+      const preview=streetMap(places,ui);
+      if(preview)node.prepend(preview);
+    }
+  }
+  if(current) {
+    const show=button('Show map using my location',()=>{show.remove();display();});
+    node.append(show);
+  } else display();
+  const actions=el('div',null,'visit-actions');
+  // Mobile browsers accept three intervening waypoints. Overlap the last
+  // address with the next leg so a long day never silently drops stops.
+  if(places.length===1) {
+    actions.append(link('Open in Google Maps','https://www.google.com/maps/search/?'+new URLSearchParams({api:'1',query:places[0].address}),'button secondary'));
+  } else for(let i=0;i<places.length-1;i+=4){
+    const segment=places.slice(i,i+5);
+    const label=places.length<=5?'Open the route in Google Maps':'Google Maps · part '+(i/4+1);
+    actions.append(link(label,'https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',travelmode:mode,...parameters(segment)}),'button secondary'));
+  }
+  node.append(actions);
+  return node;
+}
+export function routeView({plan,date,label,openStop,el,button,image,stopItem,mapForRoute}) {
   const block=el('section');
-  block.append(el('h2',label),el('p',plan.note || 'Check venue hours and access before you leave.','visit-muted'));
-  if (!plan.stops.length) return block;
-  const map=drawRoute(plan,openStop);
-  if (map) block.append(map,el('p','Route overview. Lines connect stops in order.','visit-muted'));
+  block.append(el('p',plan.mode==='ai'?'Spark · AI-assisted':'Spark · Catalog suggestions','eyebrow'),
+    el('h2',label),el('p',plan.note || 'Check venue hours and access before you leave.','visit-muted'));
+  if(!plan.stops.length)return block;
+  const map=mapForRoute(plan,openStop);
+  if(map)block.append(map);
   const list=el('ol',null,'visit-timeline');
-  const lines=[];
+  const entries=plan.stops.map((stop,index)=>({time:stop.time,stop,index}));
   const now=localNow();
-  if (date===now.date) lines.push([now.time,'Current time']);
-  if (plan.originPoint?.every(Number.isFinite)) lines.push([sunset(date,plan.originPoint),'Estimated sunset']);
-  const entries=[...plan.stops.map((stop,index)=>({ time:stop.time,stop,index })),
-    ...lines.map(([time,title])=>({time,title}))].sort((a,b)=>a.time.localeCompare(b.time));
-  for (const entry of entries) {
-    const row=el('li',null,entry.stop?'visit-stop':'visit-time-line');
-    if (entry.stop) {
-      const { stop,index }=entry;
-      const button=el('button',String(index+1)+'. '+stop.name);
-      button.type='button';
-      button.addEventListener('click',()=>openStop(index));
-      row.append(el('p',stop.time+'–'+stop.endTime),button,
-        el('p',[stop.travelMinutes && stop.travelMinutes+' min travel',stop.wait && stop.wait+' min until open'].filter(Boolean).join(' · '),'visit-muted'));
-    } else row.append(el('span',entry.time+' · '+entry.title));
+  if(date===now.date)entries.push({time:now.time,title:'Current time'});
+  if(plan.originPoint?.every(Number.isFinite))entries.push({time:sunset(date,plan.originPoint),title:'Estimated sunset'});
+  for(const {time,title,stop,index} of entries.sort((a,b)=>a.time.localeCompare(b.time))) {
+    const row=el('li',null,stop?'visit-stop':'visit-time-line');
+    if(stop) {
+      const text=el('div');
+      const action=button(String(index+1)+'. '+stop.name,()=>openStop(index),'stop-title');
+      text.append(el('p',stop.time+'–'+stop.endTime,'eyebrow'),action,el('p',stop.street,'visit-muted'));
+      const transit=[stop.travelMinutes && stop.travelMinutes+' min travel',stop.wait && stop.wait+' min until open'].filter(Boolean);
+      if(transit.length)text.append(el('p',transit.join(' · '),'visit-muted'));
+      row.append(image(stopItem(stop)),text);
+    } else row.append(el('span',time+' · '+title));
     list.append(row);
   }
   block.append(list);
-  if (typeof plan.map==='string' && plan.map.startsWith('https://www.google.com/maps/dir/')) {
-    block.append(link('Open the route in Google Maps',plan.map,'button'));
-  }
   return block;
 }

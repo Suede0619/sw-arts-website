@@ -8,7 +8,6 @@ export function collections(ui, state) {
   let market={mine:[],others:[],offers:[]}, loaded, pending, section='My art', filter='All';
   if (['#stripe-success','#stripe-canceled'].includes(location.hash)) section='Purchases';
   let demoPurchases=read('asw-visit-demo-purchases',[]);
-  const badge=document.querySelector('[data-visit-count]');
 
   function card(item,openCard) {
     const article=el('article',null,'visit-card');
@@ -46,12 +45,10 @@ export function collections(ui, state) {
     pending=Promise.all([request('/visit-app/works'),request('/visit-app/offers')]).then(([rows,offers])=>{
       if(state.session().user?.id!==account)return;
       market={ ...rows, offers };loaded=account;
-      const turns=offers.filter(offer=>offer.turn&&!['complete','declined','withdrawn'].includes(offer.state)).length;
-      badge.hidden=!turns;badge.textContent=turns+' your turn';
     }).finally(()=>{pending=null;});
     return pending;
   }
-  function reset() {onlyFollowing=false;section='My art';filter='All';market={mine:[],others:[],offers:[]};loaded=null;badge.hidden=true;badge.textContent='';}
+  function reset() {onlyFollowing=false;section='My art';filter='All';market={mine:[],others:[],offers:[]};loaded=null;}
   function demoCheckout(item) {
     if (!item.demo || !state.session().demo) return;
     const box=el('div');

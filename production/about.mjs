@@ -19,7 +19,7 @@ export function renderAbout({ wordmark, title, artistOrigin, link }) {
       <div>
         <p>In Taos, the easel and tools at the ${link('/taos/experiences/couse-sharp-historic-site', 'Couse-Sharp Historic Site', 'essay-link')} give you a sense of how a painter arranged a day’s work. Across town, ${link('/taos/galleries/203-fine-art', '203 Fine Art', 'essay-link')} picks up the story with exhibitions of postwar and contemporary art.</p>
         <p>In Santa Fe, you can follow a single museum across two parts of the city. Start at the ${link('/santa-fe/experiences/nm-museum-art', 'New Mexico Museum of Art', 'essay-link')} near the Plaza and continue to ${link('/santa-fe/experiences/vladem', 'Vladem Contemporary', 'essay-link')} in the Railyard. Notice how the scale of a room changes the distance you choose to stand from a work.</p>
-        <p>Even a good idea for an afternoon can come undone over a missed appointment or a late lunch. We choose places to eat and stay with the same care we give to galleries. A good recommendation explains why a stop belongs in your day and what you need to know before you go. The guide lets you save a few favorites, ${link('/plan', 'plan a route', 'essay-link')} and leave an hour free for the place you’d like to see twice.</p>
+        <p>Even a good idea for an afternoon can come undone over a missed appointment or a late lunch. We choose places to eat and stay with the same care we give to galleries. A good recommendation explains why a stop belongs in your day and what you need to know before you go. The guide lets you save a few favorites, ${link('/routes', 'plan a route', 'essay-link')} and leave an hour free for the place you’d like to see twice.</p>
       </div>
     </section>
 

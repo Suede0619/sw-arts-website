@@ -1,0 +1,51 @@
+/* Discovery shares the catalog's category order. Keep all six choices in view. */
+.discover-tabs {
+  display:flex; flex-wrap:wrap; gap:.35rem clamp(1.25rem,2.3vw,2.5rem); margin:1.5rem 0 1.25rem;
+  border-bottom:1px solid var(--line);
+}
+.discover-tabs a { padding-block:.65rem; border-bottom:2px solid transparent; text-decoration:none; color:var(--ink); }
+.discover-tabs a:is([aria-current],:hover,:focus-visible) { color:var(--clay); border-color:currentColor; }
+.discover-tools, .discover-empty { grid-column:1/-1; min-width:0; }
+.discover-tools, .discover-tools .visit-stacks, .discover-remaining {
+  display:flex; align-items:center; gap:.625rem; flex-wrap:wrap;
+}
+.discover-tools { margin-bottom:.375rem; }
+.discover-tools .visit-stacks button { box-shadow:none; margin:0; }
+.discover-tools :is(select,input) { width:auto; min-height:var(--control-height); }
+.discover-tools label { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+.discover-remaining { margin-left:auto; gap:1rem; }
+.discover-empty { border-block:1px solid var(--line); padding-block:1.5rem; }
+.visit-deck .visit-card { overflow-wrap:anywhere; }
+.visit-deck .visit-card:focus-visible { outline-offset:2px; }
+.visit-deck .visit-card > img { background:var(--wash); }
+.visit-deck .visit-card[data-kind="artist"] > img { object-position:center 35%; }
+.visit-deck .visit-card .visit-card-body { min-width:0; padding:clamp(1rem,3vw,3rem); }
+.visit-card-body .eyebrow { color:var(--clay); }
+.visit-card-body h2 { margin:.45rem 0 .875rem; line-height:1.1; }
+.visit-deck .visit-card-body .visit-when { margin:.5rem 0; }
+.visit-card-body .discover-copy { margin:1rem 0 .65rem; max-width:64ch; white-space:pre-line; }
+.visit-card-body small { display:block; line-height:1.45; }
+.visit-deck .discover-links { margin:1.25rem 0 0; gap:.625rem; }
+.visit-deck .visit-deck-actions {
+  display:flex; gap:.75rem; border-top:1px solid var(--line); margin:1.25rem 0 0; padding-top:1.25rem;
+}
+.visit-deck .visit-actions button { margin:0; }
+.visit-deck .visit-deck-actions button { min-width:min(7.5rem,46%); min-height:2.625rem; gap:.5rem; }
+.discover-row {
+  display:grid; grid-template-columns:clamp(3.5rem,12vw,6.5rem) minmax(0,1fr);
+  gap:1rem; align-items:start; padding-block:1rem; border-top:1px solid var(--line);
+}
+.discover-row img { width:100%; aspect-ratio:1; object-fit:contain; background:var(--wash); }
+.discover-row h3 { margin:0; line-height:1.2; overflow-wrap:anywhere; }
+.discover-row .visit-actions { margin:.75rem 0 0; }
+@media(max-width:720px) {
+  .discover-tabs { display:grid; grid-template-columns:repeat(3,auto); gap:.125rem .5rem; justify-content:space-between; margin-block:1rem; }
+  .discover-tabs a { justify-self:start; padding-block:.55rem; }
+  .discover-remaining { margin:0; width:100%; justify-content:space-between; }
+  .discover-tools :is(select,input) { font-size:1rem; }
+}
+@media(max-width:380px) {
+  .discover-tabs { grid-template-columns:repeat(2,auto); }
+  .discover-tools { gap:.375rem; }
+  .discover-tools select { max-width:6.3rem; padding-inline-start:.35rem; }
+}

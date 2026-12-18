@@ -44,7 +44,7 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
   const eventSave=(row,inline=false)=>save(href(row),row.title,[dateLabel(row),hoursLabel(row),row.venue].join(' · '),inline);
   function plan(row,day) {
     const when=day&&day>=row.startDate&&day<=row.endDate ? day : row.startDate;
-    return link('/plan?'+new URLSearchParams({city:row.city,event:row.id,day:when}),'Add to itinerary','button secondary');
+    return link('/routes?'+new URLSearchParams({city:row.city,event:row.id,day:when}),'Add to route','button secondary');
   }
   const detailHref=(row,day)=>href(row)+(day&&day>row.startDate&&day<=row.endDate?'?day='+day:'');
   function card(row,day) {
@@ -70,7 +70,7 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
       ${link('/'+city+'/whats-on','See what’s on')}</div>${card(pick,editorial.day)}</section>`;
   }
   // Aggregate matching showtimes only after filtering. Keep the original
-  // occurrence IDs on every link, save and itinerary action.
+  // occurrence IDs on every link, save and route action.
   function programs(rows) {
     const grouped=Map.groupBy(rows,row=>JSON.stringify([row.kind,row.title,row.venue,row.address,
       row.summary,row.admission,row.image,row.imageAlt,row.imageCredit]));
@@ -133,7 +133,7 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
         (a.startDate+(a.startTime||'')).localeCompare(b.startDate+(b.startTime||''))||a.title.localeCompare(b.title));
     return wrap(`<div class="event-calendar">
       <div class="event-heading"><h1>What’s On in ${cityNames[city]}</h1>
-        <div class="event-actions">${link('/discover?city='+city+'&tab=lineup','Swipe in Spark','button secondary')}
+        <div class="event-actions">${link('/discover?city='+city+'&tab=events','Swipe events','button secondary')}
         ${link('/submit-event?city='+city,'Submit an event','button secondary')}
         ${editorial.issueList?.length?link('/weekly','Weekly roundup'):''}</div></div>
       <nav class="tabs" aria-label="Calendar city">${Object.entries(cityNames).map(([key,label])=>
