@@ -35,7 +35,7 @@ export function visitTab(path, query, hash = '') {
 }
 export const visitMarkets={
   taos:{name:'Taos',bounds:[36.30,36.53,-105.79,-105.44],
-    landmarks:[['plaza','Taos Plaza'],['ledoux','Ledoux Street'],['fechin','Fechin House']],
+    landmarks:[['plaza','Taos Plaza'],['ledoux','Ledoux Street'],['fechin','Fechin House','Taos Art Museum at Fechin House']],
     origin:[36.4070,-105.5734]},
   'santa-fe':{name:'Santa Fe',bounds:[35.58,35.75,-106.05,-105.85],
     landmarks:[['sf-plaza','Santa Fe Plaza'],['sf-okeeffe','Georgia O’Keeffe Museum'],['sf-site','SITE SANTA FE']],

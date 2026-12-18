@@ -208,7 +208,7 @@ if (itinerary) {
       return Array.isArray(records) ? records.filter(item =>
         typeof item?.id === 'string' && typeof item.name === 'string' &&
         item.input && planFields.every(field => typeof item.input[field] === 'string') &&
-        Array.isArray(item.plan?.stops) && item.plan.stops.length > 0 && item.plan.stops.length <= 3 &&
+        Array.isArray(item.plan?.stops) && item.plan.stops.length > 0 && item.plan.stops.length <= 8 &&
         item.plan.stops.every(stop => typeof stop?.id === 'string' && typeof stop.name === 'string')
       ).slice(0, planLimit) : [];
     } catch { return []; }

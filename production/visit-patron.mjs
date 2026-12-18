@@ -336,10 +336,15 @@ export function patron(ui,state,collection) {
           return {item,title:stop.name,address:stop.street,time:hours(stop),duration:stop.duration,
             info:metadata([stop.travelMinutes && stop.travelMinutes+' min travel',stop.wait && stop.wait+' min until open'])};
         });
-        // A saved plan can originate at a landmark, never a visitor's private location.
-        const landmark=visitMarkets[city]?.landmarks.some(([,name])=>name===plan.origin);
+        // GPS routes can retain the form's start selection. Check the saved origin too.
+        const landmark=visitMarkets[city]?.landmarks.find(([id,label,name=label])=>
+          (!record.input.start || record.input.start===id) &&
+          [label,name,name+', '+markets[city]+', NM'].includes(plan.origin));
         const map={city,transport:record.input.transport,stops:plan.stops};
-        if(landmark){map.origin=plan.origin;map.originPoint=plan.originPoint;}
+        if(landmark){
+          map.origin=plan.origin;
+          map.originPoint=state.session().waypoints?.[landmark[0]] || plan.originPoint;
+        }
         return [{day,label:dayLabel(day),stops,map}];
       });
     }
@@ -358,11 +363,11 @@ export function patron(ui,state,collection) {
   }
   function mapForDay(day) {
     if(day.map)return day.map;
-    const located=day.stops.filter(stop=>stop.item?.address);
-    if(!located.length)return null;
-    const [start,...rest]=located;
-    return {origin:start.item.address,originHref:start.item.id,city:start.item.city,transport:'walk',
-      stops:rest.map(({title,item})=>({name:title,street:item.address,href:item.id}))};
+    const first=day.stops.find(stop=>stop.item?.address);
+    if(!first)return null;
+    // Preserve list positions until the map numbers the stops, even for missing addresses.
+    return {city:first.item.city,transport:'walk',
+      stops:day.stops.map(({title,item})=>({name:title,address:item?.address,href:item?.id}))};
   }
   async function saveChange(change,message) {
     if(busy)return false;

@@ -357,6 +357,7 @@ function showSignIn() {
       try {
         if (sent) {
           await request('/visit-app/sign-in',{method:'POST',payload:{email:email.value,otp:otp.value}});
+          announce('');
           await loadSession(true);draw();dialog.close();
         } else {
           await request('/visit-app/sign-in/code',{method:'POST',payload:{email:email.value}});

@@ -530,6 +530,52 @@ test('calendar bookmarks, dated stops, sharing and Discover use the same listing
   await expect(page.locator('.visit-stacks')).toContainText('Saved 1');
 });
 
+test('manual map numbers match the route across an unavailable stop',async({page})=>{
+  await preview(page);
+  await page.route('https://tile.openstreetmap.org/**',route=>route.abort());
+  await page.route('**/api/visit-app/session',route=>route.fulfill({json:{user:null,
+    waypoints:{harwood:[36.4054,-105.5765],juliette:[36.4027,-105.5747]}}}));
+  await page.addInitScript(()=>{
+    const stops=['experiences/harwood-museum-of-art','whats-on/past-show','food/juliette']
+      .map(path=>({day:'2029-10-11',href:'/taos/'+path,duration:60}));
+    const trips=[{id:crypto.randomUUID(),name:'Afternoon',stops}];
+    localStorage.setItem('asw-visit-device-v1',JSON.stringify({trips}));
+  });
+  await page.goto('https://visit.test/saved#routes');
+  await page.getByRole('button',{name:'View map'}).click();
+  await expect(page.locator('.street-pin')).toHaveText(['1','3']);
+  const directions=new URL(await page.getByRole('link',{name:'Open the route in Google Maps'}).getAttribute('href'));
+  expect(directions.searchParams.get('origin')).toContain('238 Ledoux');
+  expect(directions.searchParams.get('destination')).toContain('233 Paseo');
+});
+
+test('saved Spark maps restore public landmarks and omit private starts',async({page})=>{
+  await preview(page);
+  await page.route('https://tile.openstreetmap.org/**',route=>route.abort());
+  await page.addInitScript(()=>{
+    const plans=[
+      ['taos','fechin','Taos Art Museum at Fechin House, Taos, NM'],
+      ['santa-fe','sf-plaza','Santa Fe Plaza, Santa Fe, NM'],
+      ['taos','plaza','Taos Plaza'],
+      ['taos','plaza','Your original starting point'],
+      ['taos','plaza','Your location'],
+    ].map(([city,start,origin],i)=>({id:crypto.randomUUID(),name:'Route '+i,
+      input:{city,start,date:'2029-10-1'+i,transport:'walk'},
+      plan:{origin,originPoint:[36.42,-105.58],stops:[
+        {id:'example',name:'Gallery',street:'1 Main St',time:'10:00',endTime:'10:30',duration:30}]}}));
+    localStorage.setItem('asw-visit-device-v1',JSON.stringify({plans}));
+  });
+  await page.goto('https://visit.test/saved#routes');
+  const toggles=page.getByRole('button',{name:'View map'});
+  await expect(toggles).toHaveCount(5);
+  for(let i=0;i<5;i++)await toggles.first().click();
+  const links=page.locator('.route-directions a[href*="google.com/maps"]');
+  await expect(links).toHaveCount(5);
+  expect(await links.evaluateAll(nodes=>nodes.map(link=>new URL(link.href).searchParams.get('origin'))))
+    .toEqual(['Taos Art Museum at Fechin House, Taos, NM','Santa Fe Plaza, Santa Fe, NM','Taos Plaza',null,null]);
+  await expect(page.locator('.my-routes article .street-map')).toHaveCount(3);
+});
+
 test('Saved builds editable manual routes alongside Spark routes in visit date order',async({page})=>{
   await preview(page);
   await page.goto('https://visit.test/saved#saved');
@@ -607,4 +653,27 @@ test('account bookmarks and preferences survive a catalog write and keep private
   await page.locator('.patron-nav').getByText('My Collection').click();
   await expect(page.getByText('Artist Studio')).toHaveCount(0);
   await expect(page.getByText('Stripe sandbox for artists')).toHaveCount(0);
+});
+
+test('signing back in clears the previous sign-out notice',async({page})=>{
+  await preview(page);
+  let user={id:'first'};
+  await page.route('**/api/visit-app/session',route=>route.fulfill({json:{user,signInAvailable:true}}));
+  await page.route('**/api/visit-app/state',route=>route.fulfill({json:{state:{decisions:{},plans:[]},version:0}}));
+  await page.route('**/api/visit-app/sign-out',route=>{user=null;return route.fulfill({json:{}});});
+  await page.route('**/api/visit-app/sign-in/code',route=>route.fulfill({json:{}}));
+  await page.route('**/api/visit-app/sign-in',route=>{user={id:'second'};return route.fulfill({json:{}});});
+  await page.goto('https://visit.test/saved#account');
+  const account=page.locator('[data-visit-account]');
+  await expect(account).toHaveText('Sign out');
+  await account.click();
+  await expect(page.getByText('Signed out.',{exact:true})).toBeVisible();
+  await account.click();
+  const dialog=page.getByRole('dialog');
+  await dialog.getByLabel('Email address').fill('second@example.test');
+  await dialog.getByRole('button',{name:'Email me a code'}).click();
+  await dialog.getByLabel('Email code').fill('123456');
+  await dialog.getByRole('button',{name:'Sign in'}).click();
+  await expect(account).toHaveText('Sign out');
+  await expect(page.getByText('Signed out.',{exact:true})).toHaveCount(0);
 });
