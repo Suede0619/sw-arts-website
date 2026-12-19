@@ -41,7 +41,7 @@ async function preview(page,{published=[],artCheckout=false,events=[exampleEvent
       const chosen=all.filter(stop=>!request.avoid?.includes(stop.id)&&(!request.only||request.priority.includes(stop.id)))
         .sort((a,b)=>Number(b.id===request.first)-Number(a.id===request.first));
       const santaFe=request.city==='santa-fe';
-      return handler.fulfill({json:{mode:'suggested',note:'Fixture hours',origin:santaFe?'Santa Fe Plaza':'Taos Plaza',originPoint:santaFe?[35.6874,-105.9385]:[36.407,-105.5734],
+      return handler.fulfill({json:{mode:'suggested',note:'Fixture hours',origin:santaFe?'Santa Fe Plaza':'Ledoux Street',originPoint:santaFe?[35.6874,-105.9385]:[36.4054,-105.5761],
         stops:chosen.map((stop,index)=>({...stop,time:index?'13:00':'12:00',endTime:index?'13:30':'12:30',duration:30,
           travelMinutes:10,wait:0,reason:'Fixture visit',availability:'Fixture hours'})),map:'https://www.google.com/maps/dir/?api=1'}});
     }
@@ -359,6 +359,7 @@ test('Spark keeps the map and actual dates linked and reopens a named route',asy
   await page.getByRole('checkbox',{name:'Galleries'}).check();
   await page.getByRole('button',{name:'Build route',exact:true}).click();
   await expect(page.getByRole('group',{name:'Route stops on a street map'})).toBeVisible();
+  expect(requests[0].start).toBe('ledoux');
   expect(requests[0].interests).toEqual(['art','galleries','food']);
   expect(requests[0].preference).toContain('lunch');
   await expect(page.locator('.visit-stop > img')).toHaveCount(2);

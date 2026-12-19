@@ -53,12 +53,13 @@ test('a removed hero is replaced immediately and returning IDs cannot claim a se
 test('all categories preserve their pending first positions across multiple edits and empty directories', () => {
   for (const category of ['experience', 'food', 'lodging', 'gallery']) {
     const before = simulate([first], category);
-    const second = publication(5, initial.filter(id => id !== before(5).order[0]));
-    const third = publication(6, [...second.ids, 'h']);
+    // Noon and 6 p.m. are after each Taos directory's daily change.
+    const second = publication(6, initial.filter(id => id !== before(6).order[0]));
+    const third = publication(7, [...second.ids, 'h']);
     const updated = simulate([first, second, third], category);
     for (let day = 1; day < initial.length - 1; day++) {
-      const current = updated(day * 4 + 2);
-      expect(current.order[0]).toBe(before((day + 1) * 4).order[0]);
+      const current = updated(day * 4 + 3);
+      expect(current.order[0]).toBe(before((day + 1) * 4 + 3).order[0]);
       expect(new Set(current.order)).toEqual(new Set(third.ids));
       if (category !== 'gallery') expect(current.hero).toBeUndefined();
     }

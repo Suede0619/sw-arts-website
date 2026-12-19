@@ -20,7 +20,7 @@ test('a visitor can save, reopen and remove a Taos route on this device', async 
     const input = route.request().postDataJSON();
     const swap = input.avoid.length > 0;
     return route.fulfill({ json: {
-      mode: 'suggested', origin: 'Taos Plaza', note: 'Check hours before leaving.',
+      mode: 'suggested', origin: 'Ledoux Street', note: 'Check hours before leaving.',
       stops: [{ id: swap ? 'second' : 'first', time: '10:00', endTime: '11:00',
         name: swap ? 'Second gallery' : 'First gallery', source: 'https://example.test/venue' },
         ...Array.from({ length: 7 }, (_, index) => ({
@@ -29,6 +29,7 @@ test('a visitor can save, reopen and remove a Taos route on this device', async 
     } });
   });
   await page.goto('/routes');
+  await expect(page.getByLabel('Starting point')).toHaveValue('ledoux');
   await page.getByLabel('Other preferences').fill('Private test preference');
   await page.getByRole('button', { name: 'Make my route' }).click();
   await page.getByRole('button', { name: 'Swap First gallery' }).click();

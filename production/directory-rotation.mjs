@@ -2,14 +2,30 @@ import { createHash } from 'node:crypto';
 
 const local = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/Denver', year: 'numeric', month: 'numeric', day: 'numeric',
-  hour: 'numeric', hourCycle: 'h23',
+  hour: 'numeric', minute: 'numeric', hourCycle: 'h23',
 });
 
-// Count local calendar boundaries, including the short and long nights at clock changes.
-function clock(now) {
+// One slot per daily surface. The four gallery spotlight turns run independently.
+const dailyKeys = ['taos', 'santa-fe'].flatMap(city =>
+  ['gallery', 'hero', 'experience', 'artists', 'food', 'guide', 'lodging'].map(section => city + '/' + section));
+export const dailyMinutes = new Map(dailyKeys.map((key, i) => [key, Math.round(1440 * i / dailyKeys.length)]));
+
+function clock(now, key) {
   const date = Object.fromEntries(local.formatToParts(now).map(({ type, value }) => [type, Number(value)]));
   const day = (Date.UTC(date.year, date.month - 1, date.day) - Date.UTC(2026, 11, 18)) / 86_400_000;
-  return { day, slot: day * 4 + Math.floor(date.hour / 6) };
+  // The second 1 a.m. after fall-back has already passed the first 1:59.
+  const repeated = date.hour === 1 && local.formatToParts(+now - 3600000).some(p => p.type === 'hour' && +p.value === 1);
+  const minute = repeated ? 119 : date.hour * 60 + date.minute;
+  return { day: day - Number(minute < dailyMinutes.get(key)), slot: day * 4 + Math.floor(date.hour / 6) };
+}
+
+export function dailySelection(city, section, items, count, now) {
+  if (!items.length) return [];
+  const key = city + '/' + section;
+  const { day } = clock(now, key);
+  const byId = new Map(items.map(item => [item.id ?? item.slug, item]));
+  const ids = shuffle([...byId.keys()], key);
+  return Array.from({ length: Math.min(count, ids.length) }, (_, i) => byId.get(ids[mod(day + i, ids.length)]));
 }
 
 // The same schedule must be reproducible across processes, reloads and releases.
@@ -97,7 +113,7 @@ function makePlan(key, ids, history) {
   for (const [i, event] of history.entries()) {
     const roster = event.ids;
     if (!roster.length) { plan = undefined; continue; }
-    const { day, slot } = clock(event.at);
+    const { day, slot } = clock(event.at, key);
     const seed = key + '/' + i;
     if (!plan) {
       plan = {
@@ -147,7 +163,7 @@ export function createDirectories(places, cities, categories) {
       const key = city + '/' + category;
       const plan = plans.get(key);
       if (!plan) return { rows: [] };
-      const { day, slot } = clock(now);
+      const { day, slot } = clock(now, key);
       const lookup = byKey.get(key);
       const rows = directoryRows(plan, day).map(id => lookup.get(id));
       if (!plan.hero) return { rows };

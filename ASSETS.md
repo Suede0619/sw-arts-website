@@ -43,3 +43,43 @@ Use case: stylized-concept. Create an original sophisticated abstract oil painti
 ## Production replacement
 
 Obtain approved artists' masters, biographies and seller authority separately. Associate each image with the exact work/version/room and record creator, rights holder, permitted channels/term, credit and withdrawal rules. Do not reuse a demo image as if it documents real inventory or a listed business.
+
+## City homepage assets, December 19, 2026
+
+These generated illustrations live in `production/assets/`. The Taos scenes evoke the area without identifying an actual building, studio or geographic feature. The horse is a category illustration. None of these images represents a listing or an offer. The original PNGs remain in local storage. WebP filenames include a content fingerprint.
+
+### `home-courtyard`
+
+```text
+Produce one horizontal 3:2 beautiful photorealistic travel photograph for a high-end independent Taos, New Mexico art guide. A tactile fine-grain photograph in honest color with warm highlights and rich shadow detail, natural light. No text, logos, captions, borders, signage, faces, replica landmarks, sharp mountain peaks, saguaros, or red rock formations. Details within central 75% for crop. A quiet art district courtyard near Bent Street in Taos. A low ochre adobe studio with a sun-faded turquoise wooden door, a pair of tall divided wooden framed windows showing the soft reflection of cottonwood leaves, exposed round viga ends and hand plastered adobe walls. Weathered wooden bench and a single terracotta pot of vivid geraniums. Gravel, angled shadows, dappled cottonwood branches in upper corner. Strong composition with turquoise door central; architecture native to northern New Mexico, authentic, warm and lived in.
+```
+
+### `home-mesa`
+
+```text
+Produce one horizontal 3:2 beautiful photorealistic travel photograph for a high-end independent Taos, New Mexico art guide. A tactile fine-grain photograph in honest color with warm highlights and rich shadow detail, natural light. No text, logos, captions, borders, signage, faces, replica landmarks, sharp mountain peaks, saguaros, or red rock formations. Details within central 75% for crop. On the Taos Plateau west of town looking out over dusty sagebrush across the high late-summer landscape. A sage-lined dirt path receding from one edge, tiny yellow rabbitbrush flowers and grasses, a distant nearly flat low blue mesa; sculptural white cumulus billowing in a luminous deep blue sky. Patch of sun amidst cloud shadows. Horizon just below center, painterly light.
+```
+
+### `home-studio`
+
+```text
+Produce one horizontal 3:2 beautiful photorealistic travel photograph for a high-end independent Taos, New Mexico art guide. A tactile fine-grain photograph in honest color with warm highlights and rich shadow detail, natural light. No text, logos, captions, borders, signage, faces, replica landmarks, sharp mountain peaks, saguaros, or red rock formations. Details within central 75% for crop. A working artist studio inside a hand-plastered northern New Mexico adobe. Wide close up, worn wood table with jars of paintbrushes to the right, palette of oil paints in rust and peacock blue, original small unsigned impressionist landscape study of sagebrush and cloud sky on a wooden easel. Deep square inset window with divided lights left, sunlit courtyard and golden cottonwood leaves outside, raking sunlight. Objects show signs of use.
+```
+
+### `home-acequia`
+
+```text
+Produce one horizontal 3:2 beautiful photorealistic travel photograph for a high-end independent Taos, New Mexico art guide. A tactile fine-grain photograph in honest color with warm highlights and rich shadow detail, natural light. No text, logos, captions, borders, signage, faces, replica landmarks, sharp mountain peaks, saguaros, or red rock formations. Details within central 75% for crop. A narrow grassy acequia beside an earthen field in the Taos valley of northern New Mexico, soft morning in October. Reflections in a ribbon of clear water and a rough gray split-rail fence leading back through tall glowing yellow cottonwoods, a low flat-roof adobe outbuilding partially obscured by foliage, soft shadows in foreground.
+```
+
+### `home-clay`
+
+```text
+Produce one horizontal 3:2 beautiful photorealistic travel photograph for a high-end independent Taos, New Mexico art guide. A tactile fine-grain photograph in honest color with warm highlights and rich shadow detail, natural light. No text, logos, captions, borders, signage, faces, replica landmarks, sharp mountain peaks, saguaros, or red rock formations. Details within central 75% for crop. Inside a sunlit Taos pottery studio. Close detail of an adult potter shaping a curve on a red earthenware bowl on a wheel. Only hands with streaks of slip on the rim of the bowl, a little indigo work apron, warm clay in sunlight, earthen walls and soft focus rough wood shelf with a few unfired pots. No designs.
+```
+
+### `home-portrait`
+
+```text
+A single original fine-art painted portrait. Vertical 4:5, full bleed, unframed edge-to-edge painting. A chestnut mare in profile with a bright pale blaze, head and a curved neck seen against broad painterly blocks of muted teal, ochre and soft desert rose. Asymmetrical composition with distinctive gestural brushwork and a lively warm intelligence in the eye. Opaque gouache texture, deliberate planes of simple color in the manner of contemporary American Southwest painting. NO photorealism, text, signature, watermark, decorative border, wall, scene of a painting, tack or extra horses.
+```

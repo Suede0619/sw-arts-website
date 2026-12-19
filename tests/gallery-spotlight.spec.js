@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { dailyMinutes } from '../production/directory-rotation.mjs';
 import { createCatalog } from '../production/site.mjs';
 
 const places = JSON.parse(readFileSync(new URL('../production/content/places.json', import.meta.url)));
@@ -37,12 +38,13 @@ for (const city of cities) {
     const path = `/${city}/${section}`;
     test(`${path} gives every listing every daily position once`, () => {
       const venues = roster(city, section);
+      const offset = dailyMinutes.get(city + '/' + sections[section]) * 60000;
       const days = venues.map((_, day) => {
-        const { html, rows } = directory(path, slotStart(day * 4));
+        const { html, rows } = directory(path, slotStart(day * 4) + offset);
         if (section !== 'galleries') expect(html).not.toContain('gallery-spotlight');
         expect(rows).toHaveLength(venues.length);
         expect(new Set(rows)).toEqual(new Set(venues));
-        expect(directory(path, slotStart((day + 1) * 4) - 1).rows).toEqual(rows);
+        expect(directory(path, slotStart((day + 1) * 4) + offset - 1).rows).toEqual(rows);
         return rows;
       });
       for (let rank = 0; rank < venues.length; rank++) {
@@ -61,7 +63,7 @@ for (const city of cities) {
       const { hero, rows } = directory(path, time);
       expect(rows).toContain(hero);
       expect(directory(path, slotStart(slot + 1) - 1).hero).toBe(hero);
-      if (slot % 4) expect(rows).toEqual(directory(path, time - 1).rows);
+      if (slot % 4 && dailyMinutes.get(city + '/gallery') !== (slot % 4) * 360) expect(rows).toEqual(directory(path, time - 1).rows);
       // With only two galleries, swapping time slots requires adjacent turns between passes.
       if (slot && count > 2) expect(hero).not.toBe(heroes.at(-1));
       heroes.push(hero);
@@ -113,7 +115,8 @@ test('New Mexico midnight and 6 a.m. hold across both clock changes without Java
         const today = await order();
         const first = await link.getAttribute('href');
         expect(today).toHaveLength(count);
-        expect(today).not.toEqual(yesterday);
+        if (dailyMinutes.get(city + '/gallery') === 0) expect(today).not.toEqual(yesterday);
+        else expect(today).toEqual(yesterday);
         expect(first).not.toBe(previous);
         await expect(spotlight.locator('img')).toHaveAttribute('fetchpriority', 'high');
         now = Date.parse(morning) - 1;
