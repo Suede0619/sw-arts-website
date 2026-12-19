@@ -8,7 +8,7 @@ const plannerStops = {
   owings:'sf-owings','hecho-a-mano':'sf-hecho-a-mano','la-fonda':'sf-la-fonda',
   'harwood-museum-of-art':'harwood', 'couse-sharp-historic-site':'couse-sharp',
   'taos-art-museum-at-fechin-house':'fechin', 'wilder-nightingale':'wilder',
-  'manzanita-market':'manzanita', 'lamberts-of-taos':'lamberts', 'taos-plaza':'historic-plaza',
+  'manzanita-market':'manzanita', 'lamberts-of-taos':'lamberts',
   'okeeffe-museum':'sf-okeeffe','nm-museum-art':'sf-art-museum','site-santa-fe':'sf-site',
 };
 const studies = ['landscape','abstract','ceramic','sage'];

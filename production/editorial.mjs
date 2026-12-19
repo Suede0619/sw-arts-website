@@ -63,11 +63,23 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
       </div></article>`;
   }
   function cityFeature(city,editorial) {
-    const choices=(editorial?.week?.length ? editorial.week : editorial?.upcoming||[]).filter(row=>row.city===city&&row.image&&available(row));
-    const pick=choices.find(row=>row.kind!=='exhibition')||choices[0]||editorial?.upcoming?.find(row=>row.city===city&&row.image&&available(row));
-    if (!pick) return '';
-    return `<section class="section full-section inset calendar-feature"><div class="section-heading"><h2>What’s On in ${cityNames[city]}</h2>
-      ${link('/'+city+'/whats-on','See what’s on')}</div>${card(pick,editorial.day)}</section>`;
+    if (!editorial) return '';
+    const today=editorial.day||todayInNM();
+    const rows=(editorial.upcoming||editorial.week||[])
+      .filter(row=>row.city===city && row.image && available(row) && (row.endDate||row.startDate)>=today)
+      .sort((a,b)=>Number(a.startDate<today)-Number(b.startDate<today) ||
+        a.startDate.localeCompare(b.startDate) || (a.startTime||'').localeCompare(b.startTime||''));
+    const picks=programs(rows).slice(0,5).map(group=>group[0]);
+    return `<section class="section full-section inset home-events">
+      <div class="section-heading"><div><span class="eyebrow">Calendar</span><h2>What’s On in ${cityNames[city]}</h2></div>
+        ${link('/'+city+'/whats-on','Full calendar','button secondary')}</div>
+      ${picks.length ? `<div class="event-lineup">${picks.map(row=>{
+        const url=detailHref(row,today);
+        const when=row.startDate<today ? 'Through '+dateText(row.endDate) : dateText(row.startDate);
+        return `<article><div class="program-image">${image(row.image,row.imageAlt||row.title)}${eventSave(row)}</div>
+          <p>${esc(when)}</p><h3>${link(url,row.title,'program-title')}</h3>
+          ${link(url,'Learn More','button secondary')}</article>`;
+      }).join('')}</div>` : '<p class="muted">No upcoming listings yet.</p>'}</section>`;
   }
   // Aggregate matching showtimes only after filtering. Keep the original
   // occurrence IDs on every link, save and route action.

@@ -155,10 +155,17 @@ updateButtons();
 savedView();
 window.addEventListener('pageshow', event => {
   if (!event.persisted) return;
+  document.querySelector('.art-tags')?.reset();
   saved = readSaved();
   queue=connectSaves();
   updateButtons();
   savedView();
+});
+
+document.querySelector('#art-tag')?.addEventListener('change', event => {
+  const select = event.currentTarget;
+  if (select.value) select.form.requestSubmit();
+  else location.assign(select.form.action);
 });
 
 const filter = document.querySelector('[data-catalog-filter]');

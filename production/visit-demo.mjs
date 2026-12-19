@@ -1,5 +1,6 @@
+const ledoux = {name:'Ledoux Street',point:[36.4054,-105.5761]};
+const plaza = {name:'Taos Plaza',point:[36.4070,-105.5734]};
 const places = [
-  { id:'historic-plaza', name:'Taos Plaza', point:[36.4070,-105.5734], street:'Taos Plaza' },
   { id:'harwood', name:'Harwood Museum of Art', point:[36.4054,-105.5765], street:'238 Ledoux St' },
   { id:'wilder', name:'Wilder Nightingale Fine Art', point:[36.4066,-105.5722], street:'119-A Kit Carson Rd' },
   { id:'fechin', name:'Taos Art Museum at Fechin House', point:[36.4138,-105.5709], street:'227 Paseo Del Pueblo Norte' },
@@ -13,7 +14,8 @@ const santaFe = [
 
 export function demoRoute(input) {
   const market=input.city==='santa-fe'?santaFe:places;
-  const origin=market.find(stop=>stop.id===input.start) || market[0];
+  const origin=market.find(stop=>stop.id===input.start) ||
+    (input.city==='santa-fe' ? santaFe[0] : input.start==='plaza' ? plaza : ledoux);
   const [hour,minute]=input.startTime.split(':').map(Number);
   const begin=hour*60+minute;
   const finish=Math.min(input.afternoonCutoff?1020:1200,begin+Number(input.hours)*60);

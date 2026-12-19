@@ -59,8 +59,9 @@ const designStyles = await readFile(new URL('../dist/styles.css', import.meta.ur
 const readableStyles = designStyles.replace(/(\bfont(?:-size)?:\s*)(\d+(?:\.\d+)?)px\b/g,
   (rule, declaration, size) => Number(size) < 14 ? declaration + '14px' : rule);
 const css = readableStyles + '\n' +
+  await readFile(new URL('art-categories.css', source), 'utf8') + '\n' +
   await readFile(new URL('layout.css', source), 'utf8') + '\n' + await readFile(new URL('events.css', source), 'utf8') + '\n' + await readFile(new URL('about.css', source), 'utf8') + '\n' +
-  await readFile(new URL('photo-credits.css', source), 'utf8') + '\n' + (await Promise.all(['visit.css','discovery.css','patron-routes.css','spark.css']
+  await readFile(new URL('home.css', source), 'utf8') + '\n' + await readFile(new URL('photo-credits.css', source), 'utf8') + '\n' + (await Promise.all(['visit.css','discovery.css','patron-routes.css','spark.css']
     .map(file => readFile(new URL(file, source), 'utf8')))).join('\n');
 
 async function versionedAsset(body, extension) {
@@ -92,7 +93,7 @@ for (const file of prototypeImages) {
   await cp(new URL('../dist/assets/' + file, import.meta.url), new URL('assets/' + file, publicRoot));
 }
 for (const file of await readdir(new URL('assets/',source))) {
-  if (!file.startsWith('event-') && !file.startsWith('route-')) continue;
+  if (!file.startsWith('event-') && !file.startsWith('route-') && !file.startsWith('home-')) continue;
   const asset = new URL('assets/'+file,source);
   const hash = createHash('sha256').update(await readFile(asset)).digest('hex').slice(0,12);
   assert.ok(file.endsWith('-'+hash+'.webp'), 'Incorrect photo fingerprint');
@@ -102,7 +103,8 @@ for (const {image} of places) if (image && image.storage !== 'neon') {
   await cp(new URL(image.src, source), new URL(image.src, publicRoot));
 }
 await writeFile(new URL('venue-photos.json', output), JSON.stringify(storedPhotos));
-for (const file of ['site.mjs','about.mjs','photo-credits.mjs','editorial.mjs','visit-page.mjs','visit-routing.mjs','visit-events.mjs']) await cp(new URL(file, source), new URL(file, output));
+await cp(new URL('art-categories.mjs', source), new URL('art-categories.mjs', output));
+for (const file of ['site.mjs','directory-rotation.mjs','about.mjs','photo-credits.mjs','editorial.mjs','visit-page.mjs','visit-routing.mjs','visit-events.mjs']) await cp(new URL(file, source), new URL(file, output));
 await writeFile(new URL('catalog-renderer.mjs', output),
   'import { createCatalog } from "./site.mjs";\n' +
   'export const catalog = createCatalog(' + JSON.stringify(places) + ', ' + JSON.stringify(assets) + ');\n');

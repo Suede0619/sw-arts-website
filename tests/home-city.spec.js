@@ -1,0 +1,128 @@
+import { readFileSync } from 'node:fs';
+import { test, expect } from '@playwright/test';
+import { dailyMinutes } from '../production/directory-rotation.mjs';
+import { createCatalog } from '../production/site.mjs';
+
+const places = JSON.parse(readFileSync(new URL('../production/content/places.json', import.meta.url)));
+const catalog = createCatalog(places, { css: '/styles.css', script: '/interactions.mjs', icon: '/icon.svg' });
+const markets = { taos: 'Taos', 'santa-fe': 'Santa Fe' };
+const artists = Object.entries(markets).flatMap(([market, city]) => Array.from({ length: 6 }, (_, index) => ({
+  city, market, name: 'Studio ' + index, slug: market + '-studio-' + index, bio: 'Printmaker.',
+  portrait: { id: 'portrait-' + index }, works: [],
+})));
+function event(id, date, startTime, extra = {}) {
+  return {
+    id, title: 'Program ' + id, city: 'taos', kind: 'event', venue: 'Studio', address: 'Main Street',
+    startDate: date, endDate: date, startTime, image: '/assets/' + id + '.webp', imageAlt: 'Studio ' + id,
+    ...extra,
+  };
+}
+const upcoming = [
+  event('future', '2026-12-31', '14:00'),
+  event('ended', '2026-12-18', '10:00', { ended: true }),
+  event('evening', '2026-12-20', '17:00'),
+  event('santa-fe-only', '2026-12-19', '13:00', { city: 'santa-fe' }),
+  event('canceled', '2026-12-20', '08:00', { scheduleStatus: 'canceled' }),
+  event('weekend', '2026-12-26', '12:00'),
+  event('today', '2026-12-19', '18:00'),
+  event('morning', '2026-12-20', '09:00'),
+  event('midweek', '2026-12-23', '11:00'),
+];
+const editorial = { day: '2026-12-19', week: [upcoming[6]], upcoming, all: upcoming };
+const midnight = Date.parse('2026-12-19T00:00:00-07:00');
+
+function home(city, time = midnight, published = artists) {
+  const { status, html } = catalog.render('/' + city, published, { editorial, mobileVisit: true, now: new Date(time) });
+  expect(status).toBe(200);
+  return html;
+}
+const links = locator => locator.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
+
+for (const [city, label] of Object.entries(markets)) {
+  test(label + ' has seven sections, four category destinations and three ways to plan', async ({ page }) => {
+    const html = home(city);
+    if (city === 'taos') expect(home('')).toBe(html);
+    await page.setContent(html);
+    const sections = await page.locator('main > section').evaluateAll(nodes => nodes.map(node =>
+      [...node.classList].find(name => name.startsWith('home-') || name === 'hero' || name === 'mission-block')));
+    expect(sections).toEqual(['hero', 'home-collection', 'home-artists', 'mission-block', 'home-guide', 'home-events', 'home-planning']);
+    await expect(page.locator('main')).not.toContainText('Secrets of the Southwest');
+    await expect(page.locator('h1')).toHaveText('Explore ' + label);
+    const suffix = city === 'taos' ? '' : '?city=santa-fe';
+    expect(await links(page.locator('.hero-actions .button'))).toEqual(['/routes' + suffix, '/discover' + suffix]);
+    await expect(page.locator('.hero-actions .secondary')).toHaveText('Discover');
+    const cards = page.locator('.home-collection .art-card');
+    await expect(cards.locator('h3')).toHaveText(['Landscape', 'Abstraction', 'Ceramics', 'Portraits']);
+    await expect(cards.locator('img[alt]')).toHaveCount(4);
+    const paths = await links(cards);
+    expect(paths).toEqual(['landscape', 'abstraction', 'ceramics', 'portraits'].map(slug => '/' + city + '/art/' + slug));
+    for (const path of paths) expect(catalog.render(path, artists).status).toBe(200);
+    await expect(page.locator('.home-collection .button')).toHaveAttribute('href', '/' + city + '/galleries');
+    await expect(page.locator('.home-artists .artist-card img')).toHaveCount(3);
+    await expect(page.locator('.mission-block .button')).toHaveAttribute('href', '/about');
+    await expect(page.locator('.home-guide article .button')).toHaveCount(3);
+    await expect(page.locator('.home-planning h2')).toHaveText('A Day in ' + label);
+    await expect(page.locator('.home-planning article img')).toHaveCount(3);
+    expect(await links(page.locator('.home-planning article .button'))).toEqual([
+      '/saved' + suffix + '#saved', '/routes' + suffix, '/discover' + suffix,
+    ]);
+  });
+}
+
+test('Taos highlights Bent Street and links the next five local events in date and time order', async ({ page }) => {
+  await page.setContent(home('taos'));
+  await expect(page.locator('.hero-copy')).toContainText('Bent Street');
+  await expect(page.locator('.hero-copy')).not.toContainText('Taos Plaza');
+  expect(places.filter(p => p.city === 'taos' && p.category === 'experience')
+    .some(p => p.name === 'Taos Plaza' || p.id === 'taos-plaza')).toBe(false);
+  const cards = page.locator('.home-events article');
+  await expect(cards).toHaveCount(5);
+  await expect(cards.locator('img[alt]')).toHaveCount(5);
+  const ids = ['today', 'morning', 'evening', 'midweek', 'weekend'];
+  await expect(cards.locator('h3')).toHaveText(ids.map(id => 'Program ' + id));
+  const actions = cards.getByRole('link', { name: /learn more/i });
+  const paths = await links(actions);
+  expect(paths).toEqual(ids.map(id => '/taos/whats-on/' + id));
+  for (const path of paths) expect(catalog.render(path, [], { editorial }).status).toBe(200);
+});
+
+async function selection(page, city, time, published) {
+  return page.evaluate(html => {
+    const document = new DOMParser().parseFromString(html, 'text/html');
+    const paths = selector => [...document.querySelectorAll(selector)].map(a => a.getAttribute('href'));
+    return {
+      hero: document.querySelector('.hero-image img').getAttribute('src'),
+      artists: paths('.home-artists h3 a'),
+      guide: paths('.home-guide h3 a'),
+    };
+  }, home(city, time, published));
+}
+
+test('each city changes only the scheduled selection and keeps it stable until the next day', async ({ page }) => {
+  const times = [...dailyMinutes.values()].sort((a, b) => a - b);
+  expect(new Set(times).size).toBe(times.length);
+  for (const [index, minute] of times.entries()) expect(minute).toBe(Math.round(index * 1440 / times.length));
+  for (const city of Object.keys(markets)) {
+    for (const section of ['hero', 'artists', 'guide']) {
+      const at = midnight + dailyMinutes.get(city + '/' + section) * 60_000;
+      const before = await selection(page, city, at - 1);
+      const current = await selection(page, city, at);
+      expect(current[section]).not.toEqual(before[section]);
+      expect(current).toEqual({ ...before, [section]: current[section] });
+      expect(await selection(page, city, at, [...artists].reverse())).toEqual(current);
+      expect((await selection(page, city, at + 86_400_000 - 1))[section]).toEqual(current[section]);
+    }
+  }
+  const scenes = [];
+  for (let day = 0; day < 5; day++) scenes.push((await selection(page, 'taos', midnight + day * 86_400_000)).hero);
+  expect(new Set(scenes).size).toBe(5);
+});
+
+test('the repeated Mountain Time hour never rolls the Taos hero back', async ({ page }) => {
+  const at = Date.parse('2027-11-07T00:00:00-06:00') + dailyMinutes.get('taos/hero') * 60_000;
+  const heroAt = async time => (await selection(page, 'taos', time)).hero;
+  const first = await heroAt(at);
+  expect(await heroAt(at - 1)).not.toBe(first);
+  expect(await heroAt(Date.parse('2027-11-07T01:00:00-07:00'))).toBe(first);
+  expect(await heroAt(Date.parse('2027-11-07T02:00:00-07:00'))).toBe(first);
+});
