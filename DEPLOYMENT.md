@@ -33,3 +33,11 @@ GitHub Pages serves static files and cannot run our privileged server operations
 The prototype labels concierge, viewing and checkout simulations. It connects no payment, booking, email or model service and supplies no rights-cleared sale inventory. See [ASSETS.md](ASSETS.md).
 
 The earlier Sites registration `appgprj_6ad65ca64d54819198c8b45f3a72e475` has no saved version or deployed URL (verified October 19, 2026). The project pushed no source there and excludes that host. The repository contains no Sites manifest. No deletion operation was available, so the unused registration remains unpublished. Do not deploy it or recreate it.
+
+## Review guides and forms
+
+The [testing guides](https://suede0619.github.io/sw-arts-website/team-review/) use the existing Pages preview. For a role, share its HTML guide. The browser guide and its form open website links in separate tabs or windows. Page jumps stay in the form. Answers stay in the current tab until the reviewer downloads a copy. The built-in viewer uses the local PDF.js distribution. A standalone PDF reader controls its own link behavior.
+
+The ART document repository owns the guide text and blank PDFs. In the ART checkout, stage only approved public changes. With markdown-it-py and beautifulsoup4 available, run `python3 ArtSouthwest/tools/review_guides.py` at the ART root. The script reads the ART Git index and writes the HTML and blank forms into the independent website checkout. It leaves the reader and styles in place. Check that both repositories contain matching blank copies and no saved responses. Review and commit the two sets of changes separately.
+
+In the website checkout, run `npm ci`, `npm run build:review` and `npm run dev`. Open `/team-review/` on that local server. The Pages job runs the same build before publishing. The guide files stay outside the production catalog.

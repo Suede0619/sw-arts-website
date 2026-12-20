@@ -9,3 +9,6 @@ playwright-report/
 
 production-dist/
 production-release/
+
+# npm run build:review copies the locked PDF.js browser distribution here.
+dist/team-review/vendor/

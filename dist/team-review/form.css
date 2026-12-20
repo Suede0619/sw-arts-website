@@ -1,0 +1,98 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.4 system-ui, sans-serif;
+  color: #24362e;
+  background: #eeeee7;
+}
+body { margin: 0; }
+header {
+  background:#fffcf6;
+  border-bottom:1px solid #ced6cd;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.bar {
+  max-width:940px;
+  margin:auto;
+  padding:10px 16px;
+  display:flex;
+  gap:8px;
+  align-items:center;
+  justify-content:space-between;
+}
+nav { display:flex; gap:6px; }
+a { color:#254d40; text-underline-offset:3px; }
+#guide { font-family:Georgia, serif; font-size:19px; }
+button, select {
+  font:inherit;
+  font-size:15px;
+  color:inherit;
+  background:#fffcf6;
+  border:1px solid #89988a;
+  border-radius:0;
+  min-height:42px;
+  padding:6px 12px;
+  cursor:pointer;
+}
+#save { background:#284e41; color:white; border-color:#284e41; }
+button:disabled,select:disabled { opacity:.5; cursor:default; }
+button:enabled:hover, select:enabled:hover { border-color:#9e4627; }
+:focus-visible { outline:3px solid #a6401e; outline-offset:2px; }
+p { margin:12px auto; text-align:center; font-size:14px; padding:0 12px; }
+#paper {
+  margin:auto;
+  position:relative;
+  background:#fffcf6;
+  box-shadow:0 1px 9px #22352c24;
+  isolation:isolate;
+  --scale-round-x:1px;
+  --scale-round-y:1px;
+}
+canvas { width:100%; height:auto; display:block; }
+#paper .annotationLayer {
+  position:absolute;
+  inset:0;
+  width:100% !important;
+  height:100% !important;
+  --annotation-unfocused-field-background:none;
+  --input-focus-border-color:#994128;
+}
+#paper .annotationLayer .linkAnnotation a:focus-visible {
+  outline:3px solid #9e4627;
+}
+/* Keep radio targets the full size of their annotation, including on phones. */
+#paper .annotationLayer .radioButton {
+  border:0 !important;
+  border-radius:50%;
+  background:#fff;
+}
+#paper .annotationLayer .radioButton input {
+  border:1px solid #728976;
+  border-radius:50%;
+  background:white;
+  cursor:pointer;
+  margin:0;
+}
+#paper .annotationLayer .radioButton input:checked {
+  background:radial-gradient(circle closest-side,#245347 60%,#fff 64%);
+}
+#paper .annotationLayer .radioButton input:focus-visible {
+  outline:2px solid #9e4627;
+}
+@media (forced-colors:active) {
+  #paper .annotationLayer .radioButton input { appearance:auto; }
+}
+#paper .annotationLayer .textWidgetAnnotation :is(textarea,input) {
+  color:#24362e;
+  border-radius:0;
+  overflow:auto !important;
+}
+@media (max-width:640px) {
+  .bar { padding:7px 10px; flex-wrap:wrap; }
+  nav { order:3; width:100%; }
+  nav > * { flex:1 1 auto; padding:4px; }
+  #guide { font-size:17px; }
+  #save { padding:4px 9px; }
+  p { font-size:13px; margin:8px auto; }
+}

@@ -34,6 +34,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node --check dist/app.js
+      - run: npm run build:review
       - run: npm run check
       - run: npm test
       - name: Upload tested static files

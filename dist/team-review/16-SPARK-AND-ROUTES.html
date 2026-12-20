@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Spark and My Routes | ArtSouthwest</title>
+<link rel="stylesheet" href="guides.css">
+</head><body>
+<header><a class="brand" href="index.html">ArtSouthwest</a><a href="index.html">Testing guides</a></header>
+<main id="top"><h1>Spark and My Routes</h1>
+<p class="aside">Website links open in a new tab or window. Come back here for the next step.</p>
+
+<p>December 19, 2026 · Product decisions, patron walkthrough and voice specification</p>
+<p>A visitor can choose every stop in <a href="https://artsouthwest.com/saved#saved" rel="noopener noreferrer" target="_blank">Saved</a> or ask <a href="https://artsouthwest.com/routes" rel="noopener noreferrer" target="_blank">Spark</a> to make a schedule. Both routes appear in <a href="https://artsouthwest.com/saved#routes" rel="noopener noreferrer" target="_blank">My Routes</a>. <a href="https://artsouthwest.com/discover" rel="noopener noreferrer" target="_blank">Discover</a> helps people decide what to save. Swiping alone never puts a commitment on the calendar.</p>
+<h2 id="who-is-visiting">Who is visiting?</h2>
+<p>These are design scenarios for testing, not claims about actual customers. The <a href="https://github.com/Suede0619/taosarts/blob/main/ArtSouthwest/outreach/01-Personas-and-Decision-Roles.md" rel="noopener noreferrer" target="_blank">outreach personas</a> cover a separate audience.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Patron and moment</th>
+<th>First useful action</th>
+<th>Successful outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A weekend visitor at home</td>
+<td>Bookmark a performance with a fixed start, a gallery and a restaurant.</td>
+<td>Arrange the stops in Saved, check their dates and send the route to a companion.</td>
+</tr>
+<tr>
+<td>A visitor already on the plaza</td>
+<td>Give Spark a starting point, two hours and an interest.</td>
+<td>See what fits, open directions and change a stop without starting over.</td>
+</tr>
+<tr>
+<td>A local with an open evening</td>
+<td>Open What’s On in Discover and choose a date.</td>
+<td>See the venue, start time, cost and description together. Save a possibility or add it to a route.</td>
+</tr>
+<tr>
+<td>A returning art buyer</td>
+<td>Save an artist and a work, then reopen them in Art &amp; Artists.</td>
+<td>Reach the public listing and its appropriate inquiry or purchase option without disclosing a private studio address.</td>
+</tr>
+<tr>
+<td>A collector</td>
+<td>Use My Collection for owned work.</td>
+<td>Keep records private, selectively share an artwork and discuss an offer without sharing purchase notes.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="walkthrough">Walkthrough</h2>
+<ol>
+<li>Open <a href="https://artsouthwest.com/saved" rel="noopener noreferrer" target="_blank">My ArtSouthwest</a>. Overview brings the visitor back to their choices. The header’s bookmark opens Saved directly. Account holds preferences. A signed-in visitor can sign out in one step.</li>
+<li>Browse or swipe in <a href="https://artsouthwest.com/discover" rel="noopener noreferrer" target="_blank">Discover</a>. The category order matches the catalog and Saved. Art &amp; Artists includes artists and individual works. Galleries, Experiences, What’s On, Dining and Lodging each have their own deck. Pass and Save work by touch, keyboard and button. Review past decisions beside the city selector. Open the full calendar to compare dates.</li>
+<li>In <a href="https://artsouthwest.com/saved#saved" rel="noopener noreferrer" target="_blank">Saved</a>, enter a route name and date. Add a stop. The first stop saves the route. Use the same selector for another route or another date. Drag a stop within its day or use Move up and Move down. Changing the visit length changes the total. Removing a stop leaves the bookmark intact. Select a category a second time to see all saved items.</li>
+<li>For a suggested route, open <a href="https://artsouthwest.com/routes" rel="noopener noreferrer" target="_blank">Spark</a>. Pick a city, date, start time, landmark or current location, duration, travel mode and one or more interests. Try “include lunch.” Check the date, available time and estimated travel. Open a stop to swap it, move it to the next day or start there. Rebuild after editing the form. Save the result to My Routes.</li>
+<li>Open <a href="https://artsouthwest.com/saved#routes" rel="noopener noreferrer" target="_blank">My Routes</a>. Compare both sources in visit-date order. Each day groups numbered stops, photos, times or durations and addresses. Open a manual route in Saved to add stops. Reopen a generated route in Spark to recompute times. Rebuilding an existing route and choosing Update route keeps one record.</li>
+<li>Choose Share. Review the dated preview before handing off to the device share sheet, email, text message or clipboard. The share sheet can attach a public photo when supported and loaded. Plain-text options include the route name, daily headings, stops and available public links. No private account URL is needed. Anyone receiving the message can read it. Editing a route later will not change a message already sent.</li>
+<li>Open <a href="https://artsouthwest.com/saved#collection" rel="noopener noreferrer" target="_blank">My Collection</a> for owned artwork and <a href="https://artsouthwest.com/saved#account" rel="noopener noreferrer" target="_blank">Account</a> for personal settings. Saved favorites and owned works have different meanings. On a device-only site, clearing browser storage also clears the visitor’s choices. Rehearsal offers account sync. Production sign-in remains a separate release decision.</li>
+</ol>
+<h3 id="manual-visit-estimates">Manual visit estimates</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stop</th>
+<th>Default visit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dining or gallery</td>
+<td>60 minutes</td>
+</tr>
+<tr>
+<td>Museum or experience</td>
+<td>120 minutes</td>
+</tr>
+<tr>
+<td>What’s On</td>
+<td>Published duration when available, otherwise 120 minutes</td>
+</tr>
+<tr>
+<td>Art, artist or lodging</td>
+<td>60 minutes for planning purposes</td>
+</tr>
+</tbody>
+</table></div>
+<p>A manual total adds visit lengths. It excludes travel and does not check venue hours or reserve tickets. A lodging stop represents time at the property. An artwork or artist without a public address can remain a reference in a route. Only public locations go to directions.</p>
+<h2 id="what-spark-does">What Spark does</h2>
+<p>The earlier form searched a short, fixed list, allowed three stops and could end the day at 5 p.m. Its free-text preference depended on the optional model. The microphone dialog used browser dictation, a small set of commands and synthesized speech. It had no dependable way to reconcile a spoken correction with the form.</p>
+<p>The current planner uses a local schedule of public venues and landmarks in Taos and Santa Fe plus published calendar entries. It considers up to eight stops. Each candidate needs a usable location, duration and visiting window. Some gallery hours are secondary estimates. Check the venue before leaving. A new or removed listing must be reconciled with the planner’s venue hours and location data. New performances at known addresses can enter the schedule through the calendar. Entries at unknown addresses remain available manually until mapped.</p>
+<ul>
+<li>The server uses Mountain Time, a starting point and a budget of one to eight hours in half-hour steps. It estimates travel by distance and mode. It accounts for opening times, fixed event starts and waiting. It keeps public dates and addresses tied to the catalog. Art &amp; Artists favors public art venues. There is no inferred studio access.</li>
+<li>The scheduler recognizes requests for lunch, exclusions such as “skip lunch” and history preferences. If lunch fits, each route submitted for ranking contains lunch. If it cannot fit, explain the gap. A time budget is a limit. Free minutes are preferable to a visit outside opening hours. Natural-language requests beyond the supported rules may be missed.</li>
+<li>In catalog mode, the planner scores possible routes locally. On practice and production, GPT-6 Luna uses <a href="https://neon.com/docs/ai-gateway/openai-responses" rel="noopener noreferrer" target="_blank">Neon AI Gateway</a> to rank up to eight feasible schedules. Each site allows 60 model requests per day. After that, visitors still get catalog suggestions. It can choose only a supplied identifier. Failed, timed-out or invalid requests fall back to the catalog result. The UI labels an AI-assisted result only when the model actually selected it. A single feasible choice requires no model.</li>
+<li>Each site uses its own server-side <a href="https://neon.com/docs/ai-gateway/authentication" rel="noopener noreferrer" target="_blank">gateway credential</a> and draws from the same prepaid balance. Keep notes free of personal information. Only the selected interests, notes, time budget, travel mode and public candidates are sent for ranking. The server requests no stored response. No raw GPS, profile, account, private notes from My Collection or full bookmark history goes into the model request.</li>
+<li>Both sites use <a href="https://developers.google.com/maps/documentation/embed/embedding-map" rel="noopener noreferrer" target="_blank">Google Maps Embed</a> to draw directions through public addresses in route order. Spark uses the selected travel mode. Manual routes use walking. Spark estimates travel time locally, so Google's travel time may differ. A single address shows a pin. Without a configured key or above 22 addresses, the site can show an <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap</a> preview with numbered stops and lines indicating order where coordinates are available.</li>
+<li><a href="https://developers.google.com/maps/documentation/urls/get-started" rel="noopener noreferrer" target="_blank">Google Maps links</a> open the app or browser. Longer routes split into parts. Each part starts at the previous destination. A current-location preview requires a separate click. Saved and shared routes omit the private starting point and planning request.</li>
+<li>Existing bookmarks for the old planner and saved routes resolve to the new pages. Old records keep their IDs. The public vocabulary is “route.” Storage keys and compatible API aliases remain readable. Reordering, route snapshots and discovery choices belong to the patron. Staff see aggregate counts and artwork the owner has elected to share.</li>
+</ul>
+<h2 id="naming">Naming</h2>
+<p>Keep <strong>Spark</strong>. “Build with Spark” names an action and leaves room for a useful catalog-only result. Reserve “AI-assisted” for the route that used it. <strong>SparkAI</strong> makes a promise that would be inaccurate whenever the model is offline.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Alternative</th>
+<th>How it would read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scout</td>
+<td>Scout a route</td>
+</tr>
+<tr>
+<td>Rove</td>
+<td>Explore with Rove</td>
+</tr>
+<tr>
+<td>Arroyo</td>
+<td>Build with Arroyo</td>
+</tr>
+<tr>
+<td>Waypoint</td>
+<td>Plan with Waypoint</td>
+</tr>
+<tr>
+<td>Daymark</td>
+<td>Build a day with Daymark</td>
+</tr>
+<tr>
+<td>Luma</td>
+<td>Ask Luma</td>
+</tr>
+<tr>
+<td>Switchback</td>
+<td>Take a different route with Switchback</td>
+</tr>
+<tr>
+<td>Ramble</td>
+<td>Start a Ramble</td>
+</tr>
+<tr>
+<td>Mesa</td>
+<td>Plan with Mesa</td>
+</tr>
+<tr>
+<td>Sunline</td>
+<td>Follow a Sunline route</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are naming candidates. Trademark and domain availability have not been assessed.</p>
+<h2 id="voice-specification-and-release-decision">Voice specification and release decision</h2>
+<p><strong>Defer conversational voice to version 3.</strong> Device keyboard dictation can already put words in the text box. The earlier prototype demonstrated speech input and playback. It did not reliably understand a second request, handle interruptions or apply edits to a validated schedule. Capturing sound is relatively straightforward. Safely revising an active trip while someone walks, loses connectivity or changes their mind is the larger engineering and testing task.</p>
+<h3 id="version-2-prerequisite">Version 2 prerequisite</h3>
+<p>Enable text ranking on rehearsal with a project key, spending limits and usage monitoring. Check the result label and measure unmet requests in a test set without storing visitor text. Before expanding voice, support structured changes to city, date, start, available time, travel mode, included or excluded stops and meal windows. The server must validate each change and explain what could not fit. Keep the last valid route intact when an edit fails.</p>
+<h3 id="version-3-interaction">Version 3 interaction</h3>
+<ol>
+<li>Offer a microphone only in Spark, alongside typing. Explain the audio service and request permission on the first deliberate press. No recording on page load. Denial leaves the form fully usable.</li>
+<li>Show listening, elapsed time, a live transcript, Stop and Cancel. End listening on cancel, navigation, sign-out, tab backgrounding or permission loss. Stop after 30 seconds of speech or an extended silence. A canceled request makes no change.</li>
+<li>Display the interpreted date, start, duration and requested edits in the same form. Ask one short question for a missing city, ambiguous landmark or competing constraints. Show the interpreted spelling of local names. Never infer consent to share GPS from a spoken location.</li>
+<li>Turn “Have lunch first, then a gallery” into constraints. Resolve places against the current city catalog. Run the same scheduler used for typed requests. “Make it three hours” changes the duration and retains the starting point, date and lunch. Display inserted, removed and moved stops. Allow Undo and explicit acceptance before overwriting a saved route.</li>
+<li>Default to text and silent playback. Offer a voice preview, subdued starting volume, adjustable speed, captions, mute and immediate interruption. A short response summarizes the change and any unmet request. No autoplay on return visits. Voice cannot authorize a booking, sale, inquiry, payment, public post, deletion, email or text.</li>
+<li>Show the same photos, day list, directions and Save route action as typed Spark. A second planner, a spoken-only result and a second saved format would add avoidable complexity.</li>
+</ol>
+<h3 id="engineering-and-acceptance">Engineering and acceptance</h3>
+<ul>
+<li>Prototype push-to-talk transcription before full duplex. For a later live session, use a server-authorized <a href="https://developers.openai.com/api/docs/guides/realtime-webrtc" rel="noopener noreferrer" target="_blank">WebRTC connection</a>. Keep the durable API key server-side. Limit session duration, concurrent sessions and spend. Stop all media tracks on exit. Never keep audio or transcripts in local storage, analytics or staff screens. Explain provider processing and retention before recording.</li>
+<li>Associate each turn with the current route revision. Reject late replies, invented places and actions outside the planner. On interruption, model timeout, loss of signal or ambiguous speech, keep the existing route and offer an editable transcript and retry. No background recording or automatic retry with audio.</li>
+<li>Run physical iPhone and Android trials with permission denial, weak signal, outdoor noise, Bluetooth, reduced vision, keyboard-only controls and interrupted playback. Check Taos Plaza, Ledoux Street, Fechin House and Santa Fe pronunciations. Verify that a lunch request is honored or explained, a follow-up retains earlier constraints, a user can interrupt playback immediately and a canceled turn never changes the route.</li>
+<li>Require privacy review, route correctness, verified monthly cost controls and a working text fallback before enabling a small rehearsal trial. Compare completed, usable routes against the text form. Keep voice off by default until the trial supports expanding it.</li>
+</ul>
+</main><footer><a href="#top">Back to top</a><a href="index.html">All testing guides</a></footer>
+</body></html>

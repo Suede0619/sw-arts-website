@@ -1,0 +1,69 @@
+:root {
+  color-scheme: light;
+  --ink: #27332f;
+  --green: #245347;
+  --rust: #923d25;
+  --rule: #cdd6cf;
+}
+* { box-sizing: border-box; }
+body {
+  margin: auto;
+  max-width: 57rem;
+  padding: 0 clamp(1rem,4vw,3rem) 2rem;
+  color: var(--ink);
+  background: #fffcf6;
+  font: 1.065rem/1.62 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+header, footer, .buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem 1rem;
+}
+header, footer {
+  padding: 1.2rem 0;
+  justify-content: space-between;
+  font-size: .93rem;
+}
+header { border-bottom: 1px solid var(--green); }
+footer { margin-top: 2.75rem; border-top: 1px solid var(--rule); }
+a { color: var(--green); font-weight: 600; text-underline-offset: .18em; }
+a:hover { color: var(--rust); }
+a:focus-visible, summary:focus-visible { outline: 3px solid #b15736; outline-offset: 3px; }
+.brand { font: 1.44rem Georgia, serif; padding-left: .6rem; border-left: 4px solid var(--rust); text-decoration: none; }
+h1, h2 { color: var(--green); font: 400 clamp(1.9rem,5vw,2.85rem)/1.17 Georgia, serif; }
+h1 { margin: 1.95rem 0 .65rem; }
+h2 { font-size: clamp(1.55rem,4vw,2rem); margin: 2.2rem 0 .9rem; border-top: 1px solid var(--rule); padding-top: 1.3rem; }
+h3 { font-size: 1.25rem; color: var(--rust); margin: 2rem 0 .6rem; }
+.aside, .form-note { font-size: .96rem; margin-top: 0; color: #44574f; }
+.buttons { margin: 1.15rem 0; }
+.buttons a {
+  display: block;
+  padding: .72rem 1rem;
+  border: 1px solid var(--green);
+  text-decoration: none;
+  text-align: center;
+  font-size: 1rem;
+}
+.buttons .primary { background: var(--green); color: white; }
+.buttons a:hover { background: #15392f; color: white; }
+ol, ul { padding-left: 1.55rem; }
+li { margin-bottom: .84rem; }
+li > ul { margin-top: .6rem; }
+blockquote { margin: 1rem 0; padding: .75rem 1rem; border-left: 4px solid var(--green); background: #e7efe7; }
+blockquote p { margin: 0; }
+code { font-size: .94em; }
+summary { cursor: pointer; padding: .7rem 0; color: var(--green); font-weight: 650; }
+.table-wrap { max-width: 100%; overflow-x: auto; }
+table { border-collapse: collapse; font-size: .96rem; width: 100%; }
+th, td { border-bottom: 1px solid var(--rule); padding: .72rem .55rem; text-align: left; vertical-align: top; }
+th { color: white; background: var(--green); }
+tr:nth-child(even) { background: #f5f2e9; }
+@media(max-width: 37rem) {
+  .buttons a { flex: 1 0 100%; }
+  body { font-size: 1rem; }
+  th, td { padding: .58rem .4rem; }
+  table { font-size: .9rem; }
+  td:has(a) { min-width: 5.2rem; }
+}

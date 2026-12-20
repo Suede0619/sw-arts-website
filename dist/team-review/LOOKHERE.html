@@ -1,0 +1,1908 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>ArtSouthwest | Where to look | ArtSouthwest</title>
+<link rel="stylesheet" href="guides.css">
+</head><body>
+<header><a class="brand" href="index.html">ArtSouthwest</a><a href="index.html">Testing guides</a></header>
+<main id="top"><h1>ArtSouthwest | Where to look</h1>
+<p class="aside">Website links open in a new tab or window. Come back here for the next step.</p>
+
+<p><strong>For the next review</strong></p>
+<p><a href="https://github.com/Suede0619/taosarts/blob/main/ArtSouthwest/website-spec/17-USAGE-AND-SPENDING-DASHBOARD.md" rel="noopener noreferrer" target="_blank">Usage and spending dashboard proposal</a>. Review the visitor measures, read-only connections, cost estimates and warning thresholds before implementation.</p>
+<p><strong>December 18, 2026</strong> · Changes from December 16 at 1:25 p.m. through December 18 at 1:25 p.m. Mountain Time, plus the fixes from this review.</p>
+<p><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/" rel="noopener noreferrer" target="_blank">Open the practice site</a> · <a href="https://artsouthwest.com/" rel="noopener noreferrer" target="_blank">Open artsouthwest.com</a> · <a href="#journeys-by-persona">Personas</a> · <a href="#what-changed">What changed</a> · <a href="#page-directory">Page directory</a> · <a href="#every-listing">Every listing</a> · <a href="#test-results">Test results</a></p>
+<p><strong>Five defects fixed and released.</strong> The most important check is to save one route by hand and another with Spark, then reopen both after a refresh. <a href="#fixes-from-this-review">See the fixes</a> and <a href="#what-still-needs-attention">remaining limits</a>.</p>
+<p>Use <strong>practice</strong> for editing, account and payment tests. Use <strong>production</strong> to see what a visitor sees. The two sites keep separate records. Production forms can reach real people. The practice artist site uses test payments and has outgoing artist email disabled. Use an existing test artist session if a new email link is unavailable.</p>
+<h2 id="december-19--spark-is-live">December 19 · Spark is live</h2>
+<p><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/routes" rel="noopener noreferrer" target="_blank">Try Spark on practice</a> or <a href="https://artsouthwest.com/routes" rel="noopener noreferrer" target="_blank">open live Spark</a>. Choose Taos or Santa Fe, a future Saturday, 10 a.m., eight hours, driving, Art &amp; Artists and Experiences. Enter “Include lunch. I like local paintings and short drives.” Select <strong>Build route</strong>.</p>
+<p><strong>Spark · AI-assisted</strong> means the model chose among schedules that fit the catalog’s hours and travel estimates. <strong>Spark · Catalog suggestions</strong> appears when only one schedule fits or the model is unavailable. Manual routes stay independent. Both sites passed the two-city check, the single-option check and the guest save, reload and share preview.</p>
+<h2 id="afternoon-check">Afternoon check</h2>
+<p>December 18, 2026</p>
+<p>Both sites now list <strong>52 dates, 46 in Taos and six in Santa Fe</strong>. <a href="https://artsouthwest.com/taos/whats-on/7f36d724-33e1-43fd-a255-c9537787c158" rel="noopener noreferrer" target="_blank">Club Kid</a> and <a href="https://artsouthwest.com/taos/whats-on/abd704e2-c0a8-4178-a0be-96c348ce473a" rel="noopener noreferrer" target="_blank">Bitter Christmas</a> gained December 30 showtimes. <a href="https://artsouthwest.com/taos/whats-on/cc4103d4-82bc-40ce-b12e-c5686bc40c23" rel="noopener noreferrer" target="_blank">Mindful Moves</a> and <a href="https://artsouthwest.com/taos/whats-on/b22301ab-83db-4994-b61d-621e6d1a90e5" rel="noopener noreferrer" target="_blank">Behemoth!</a> gained December 31 dates. Confirm the December 19, 22, 24 and 26 classes with the <a href="https://tcataos.org/events/classes-mindful-moves-2/" rel="noopener noreferrer" target="_blank">organizer</a> before planning around them. Those four earlier dates disappeared from the venue calendar.</p>
+<p><strong>Production sign-in remains off.</strong> The production identity service is ready for sender setup. The <a href="ACCESS-NEEDED.html#patron-launch-controls" rel="noopener noreferrer" target="_blank">access instructions</a> cover sender approval, login testing and optional embedded maps.</p>
+<h2 id="a-weekend-in-six-steps">A weekend in six steps</h2>
+<p>Start with a weekend in Taos. Stay in the same browser. Each step builds on the previous one.</p>
+<ol>
+<li>Open <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on" rel="noopener noreferrer" target="_blank">What’s On</a>, choose a date and bookmark a performance. Check that the photo, venue, times and price make the decision easy.</li>
+<li>Bookmark <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/house-of-fire" rel="noopener noreferrer" target="_blank">HOUSE of FIRE</a>, <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/harwood-museum-of-art" rel="noopener noreferrer" target="_blank">Harwood Museum of Art</a> and <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/juliette" rel="noopener noreferrer" target="_blank">Juliette</a>. The bookmark count should follow you across pages.</li>
+<li>Open <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved#saved" rel="noopener noreferrer" target="_blank">Saved</a>. Name a route, set the visit date and add the stops. Drag the museum to the top, change a duration and reload. <strong>The order and visit lengths should stay the same.</strong></li>
+<li>Open <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/routes" rel="noopener noreferrer" target="_blank">Spark</a>. Try Taos Plaza, December 19, 2026, 10 a.m., eight hours, driving, Art &amp; Artists and Experiences. Leave Dining unchecked and type “Make sure I get to eat lunch.” Save the result under a different name. For a later review, choose a future date. Opening hours and results can change.</li>
+<li>Open <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved#routes" rel="noopener noreferrer" target="_blank">My Routes</a>. Find both routes by visit date. Compare their source labels. Open each map and match the pin numbers to the photos and stop numbers. Open Share and read the preview before choosing a destination.</li>
+<li>Visit <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover?tab=galleries" rel="noopener noreferrer" target="_blank">Discover</a>. Pass a card, find it in Passed, put it back and save it. Check <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved#saved" rel="noopener noreferrer" target="_blank">Saved</a> again. The bookmark should appear without changing either route.</li>
+</ol>
+<h2 id="how-the-site-fits-together">How the site fits together</h2>
+<p><strong>The catalog answers “What’s here?”</strong> Browse by city and category. Every city uses the same order across the main menu, Saved filters, Discover and Spark interests. Art &amp; Artists contains two views, Works and Artists. A dated performance has its own bookmark even when another showing uses the same image.</p>
+<p><strong>Saved answers “What do I want to keep?”</strong> Bookmarks are the shortlist. Adding the first stop saves a manual route. Removing a stop leaves the original bookmark in place. Select a category again to return to the complete shortlist.</p>
+<p><strong>Spark answers “What fits?”</strong> It uses a smaller set of mapped public places with visit windows, the selected date, travel mode, start and eligible calendar entries. It checks travel and waiting time before proposing up to eight stops. Known meal requests work in catalog mode. Free text has limits. New venues need usable hours and coordinates before Spark can schedule them. A public artist profile never implies access to a private studio.</p>
+<p><strong>Reading a map.</strong> The current street view uses OpenStreetMap tiles. Pins follow the stop numbers. A connecting line shows sequence only. Open Google Maps to follow the streets. Long routes can have several links with a stop in common. An artwork without a public address stays in the list and has no pin.</p>
+<p><strong>My Routes answers “What did we decide?”</strong> Manual and Spark routes share a chronological list, photo layout, maps and sharing controls. Return to Saved to edit a manual day. Open a generated day in Spark and choose Update route to keep one copy. Share sends a snapshot. Later edits do not change a message someone already received.</p>
+<p><strong>My Collection answers “What do I own?”</strong> Saved art is a bookmark. Collection records belong to an account. A collector decides which works to share. The staff Patrons view shows totals and intentionally shared artwork. Private route details, notes, preferences and offer messages stay out of that view.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Planning choice</th>
+<th>Manual in Saved</th>
+<th>Spark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who chooses the stops?</td>
+<td>The visitor selects each bookmark and order.</td>
+<td>Spark uses the city, time, interests and request to suggest a sequence.</td>
+</tr>
+<tr>
+<td>What does the time mean?</td>
+<td>Visit lengths only. Change them individually. Check opening hours and travel separately.</td>
+<td>Visit lengths, estimated travel, waiting and opening windows. Time available is a ceiling.</td>
+</tr>
+<tr>
+<td>How long is a visit?</td>
+<td>Dining, galleries, art, artist and lodging stops start at one hour. Museums and experiences start at two. An event uses its published length or two hours.</td>
+<td>The schedule uses the venue or event’s own duration. Check opening times before leaving.</td>
+</tr>
+<tr>
+<td>How do I get around?</td>
+<td>Map the public addresses in the order chosen.</td>
+<td>Choose walking or driving. Use a landmark or allow location access.</td>
+</tr>
+<tr>
+<td>What can I share?</td>
+<td>A preview with dates, photos, stops and public links.</td>
+<td>The same preview. The request text and private GPS starting point stay out of it.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="journeys-by-persona">Journeys by persona</h2>
+<p>These are review scenarios. They describe what a visitor should be able to do. They do not measure how customers actually behave.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Who</th>
+<th>Where to start and what to do</th>
+<th>What a good result looks like</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First-time guest</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos" rel="noopener noreferrer" target="_blank">Taos</a> → <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries" rel="noopener noreferrer" target="_blank">Galleries</a> → <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved#saved" rel="noopener noreferrer" target="_blank">Saved</a>. Bookmark a gallery and return after closing the tab.</td>
+<td>The browser remembers the selection. The guest can start a route without creating an account. Clearing site data removes local saves.</td>
+</tr>
+<tr>
+<td>Weekend planner</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on" rel="noopener noreferrer" target="_blank">Taos calendar</a> → <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food" rel="noopener noreferrer" target="_blank">Dining</a> → <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved#saved" rel="noopener noreferrer" target="_blank">Saved</a> → <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved#routes" rel="noopener noreferrer" target="_blank">My Routes</a>. Anchor the day to a performance, then add lunch and a museum.</td>
+<td>The time and venue stay attached to the event. The planner can reorder the day and share it with a companion.</td>
+</tr>
+<tr>
+<td>Visitor already in town</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover?city=santa-fe&amp;tab=experiences" rel="noopener noreferrer" target="_blank">Santa Fe Discover</a> → <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/routes?city=santa-fe" rel="noopener noreferrer" target="_blank">Santa Fe Spark</a>. Choose a two-hour walk from the Plaza.</td>
+<td>The route stays in Santa Fe. The visitor can swap a stop, rebuild and open directions.</td>
+</tr>
+<tr>
+<td>Local looking for tonight</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover?tab=events" rel="noopener noreferrer" target="_blank">Swipe What’s On</a> → <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on" rel="noopener noreferrer" target="_blank">full calendar</a>. Filter by date, check admission and put back a passed card.</td>
+<td>One-time programs are easy to distinguish from long exhibitions. The visitor can save the right performance.</td>
+</tr>
+<tr>
+<td>Returning art buyer</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/artists" rel="noopener noreferrer" target="_blank">Artists</a> → an artist → an artwork → <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved#saved" rel="noopener noreferrer" target="_blank">Saved</a>. Check the medium, dimensions, price and purchase action.</td>
+<td>The artist link returns to the profile. The inquiry form asks for consent. An inquiry reserves nothing and takes no payment.</td>
+</tr>
+<tr>
+<td>Collector or potential reseller</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved#account" rel="noopener noreferrer" target="_blank">Account</a> → <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved#collection" rel="noopener noreferrer" target="_blank">My Collection</a>. Add an owned work, leave a note, share just that work, then inspect Other collectors, Offers and Purchases.</td>
+<td>A second account sees only shared information. The purchase source and private note remain private. Offers and payments are test features.</td>
+</tr>
+<tr>
+<td>Returning visitor on another device</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved#account" rel="noopener noreferrer" target="_blank">Practice Account</a> → sign in → import device saves if offered → change a preference → sign out.</td>
+<td>Account choices follow the signed-in visitor. A different visitor cannot see the prior person’s preferences. Test this on practice. Production currently saves to the device.</td>
+</tr>
+<tr>
+<td>Artist or gallery-represented seller</td>
+<td><a href="https://mvp1-artist.artsouthwest.com/?campaign=taos-artists" rel="noopener noreferrer" target="_blank">Invitation</a> → <a href="https://mvp1-artist.artsouthwest.com/apply?campaign=taos-artists" rel="noopener noreferrer" target="_blank">application</a> → <a href="https://mvp1-artist.artsouthwest.com/apply?manage=1" rel="noopener noreferrer" target="_blank">dashboard</a>. Follow the portrait, biography, artwork, credit and permission steps.</td>
+<td>A draft can resume. Submission produces a reference. Approval, seller agreement, payout setup and publication are distinct steps in the payment pilot.</td>
+</tr>
+<tr>
+<td>Event organizer</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/submit-event" rel="noopener noreferrer" target="_blank">Submit an event</a> → <a href="https://mvp1-curator.artsouthwest.com/review?section=editorial" rel="noopener noreferrer" target="_blank">Editorial</a> → <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on" rel="noopener noreferrer" target="_blank">What’s On</a>. Use a permitted image and include price, place and time.</td>
+<td>The organizer receives a submission reference. Only staff can see the pending photo and contact email. Approval makes the listing public. Withdrawal removes it.</td>
+</tr>
+<tr>
+<td>Curator and support staff</td>
+<td><a href="https://mvp1-curator.artsouthwest.com/review" rel="noopener noreferrer" target="_blank">Submissions</a> → Open → private previews → <a href="https://mvp1-curator.artsouthwest.com/review?section=callbacks" rel="noopener noreferrer" target="_blank">Call requests</a> → <a href="https://mvp1-curator.artsouthwest.com/review?section=mail" rel="noopener noreferrer" target="_blank">Email queue</a>.</td>
+<td>The portrait helps identify the correct revision. Preview links stay private. Check the queue before retrying a delivery.</td>
+</tr>
+<tr>
+<td>Calendar editor</td>
+<td><a href="https://mvp1-curator.artsouthwest.com/review?section=editorial" rel="noopener noreferrer" target="_blank">Editorial</a> → source status → filter upcoming items → preview → <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on" rel="noopener noreferrer" target="_blank">public calendar</a>.</td>
+<td>The editor can distinguish a failed source from a successful check with no events. An outage leaves previously imported events intact.</td>
+</tr>
+<tr>
+<td>Publisher or sponsor</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/weekly" rel="noopener noreferrer" target="_blank">Weekly</a> → <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/advertise" rel="noopener noreferrer" target="_blank">Advertising</a> → <a href="https://mvp1-curator.artsouthwest.com/review?section=editorial" rel="noopener noreferrer" target="_blank">Editorial</a>. Review Weekly roundup and Sponsorship in the desk.</td>
+<td>Empty and closed states explain availability. No campaign, booking or sponsor payment is required for this review.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Read the <a href="16-SPARK-AND-ROUTES.html" rel="noopener noreferrer" target="_blank">Spark specification and ten naming alternatives</a> for the detailed route and voice design. The <a href="https://github.com/Suede0619/taosarts/blob/main/ArtSouthwest/outreach/01-Personas-and-Decision-Roles.md" rel="noopener noreferrer" target="_blank">outreach personas</a> cover people the organization contacts, a separate audience.</p>
+<h2 id="what-changed">What changed</h2>
+<h3 id="december-16--artists-sales-and-review">December 16 · artists, sales and review</h3>
+<ul>
+<li><strong>Application and profile.</strong> The invitation points to the listing terms at upload. The artist supplies three to five works. Each work records the disclosure version, seller and required permissions. Portraits lost the extra caption and credit fields. Artwork still requires the relevant credit and rights. The full portrait sits beside a biography headed by the artist’s name. When the name starts the opening sentence, the heading can supply it. The saved text stays intact. On phones, the biography follows the portrait.</li>
+<li><strong>Artwork and inquiries.</strong> The title, linked artist, medium, dimensions, price and action sit beside the work. Breadcrumbs lead back to the city’s art catalog and the artist. A direct, available work needs a matching seller agreement, eligible price and payout-ready Stripe setup for practice checkout. Eligible practice works show <strong>Acquire this work</strong>. Other available works can offer <strong>Inquire about this work</strong>. Production supports inquiries only. Upload age has no part in that choice. Call requests go to staff.</li>
+<li><strong>Seller pilot.</strong> The team tested six fictional submissions with three works each, three artists per city. Separate tests exercised a reservation, payment, private receipt and removal of sold inventory. The current test flow uses a 20% commission on the artwork price, records processing fees separately and includes collected tax in the test artist credit. Grouped off-site commissions use one payment. See the <a href="https://github.com/Suede0619/taosarts/blob/main/ArtSouthwest/website-spec/14-STOREFRONT-AND-STRIPE.md#money-and-cart-choices" rel="noopener noreferrer" target="_blank">test amounts and open decisions</a>.</li>
+<li><strong>Listing terms.</strong> The upload states that the 20% applies while listed, including direct and participating gallery sales. A represented work needs an agreed split. Reporting a sale removes the listing immediately. An unsold delisting request starts the 90-day period on receipt. Automated seller actions are a practice feature. Staff handle production requests. <a href="https://github.com/Suede0619/taosarts/blob/main/ArtSouthwest/website-spec/12-ARTIST-INVITATION-AND-INTAKE.md#commission-and-rollout" rel="noopener noreferrer" target="_blank">Artist intake terms</a></li>
+<li><strong>Staff and shared design.</strong> The sun and wordmark, browser icons and square controls align across the catalog and portals. Submission rows gained portraits. Review, navigation and preview actions use compact buttons with hover, pressed, current and keyboard focus states.</li>
+</ul>
+<h3 id="december-17--browsing-and-dashboards">December 17 · browsing and dashboards</h3>
+<ul>
+<li>The artist’s name appears above Reference and Status. The practice dashboard separates each sale and payout entry and groups unpaid commissions. The team removed the confusing withdrawal sentence. Eligibility rules stayed in place.</li>
+<li>Button text uses regular weight. Removing one pixel above and below each label brought standard artist and curator buttons to 34 px. Dashboard instructions and notices sit 12 px from their actions.</li>
+<li>Venue breadcrumbs show the city and category. A red area label leads into the 48 px title beside the photograph. Repeated opening names were removed where appropriate. The red address divider is 48 px wide and 2 px thick.</li>
+<li><strong>Practice rotation</strong> changes gallery spotlights at midnight, 6 a.m., noon and 6 p.m. Mountain Time. The four venue directories change order at midnight. Roster changes preserve turns, new listings join the rotation and withdrawn listings leave on the next page load. Open pages stay still. <strong>Production</strong> changes its gallery feature daily and retains editorial list order. Experiences, Dining and Lodging have no spotlight.</li>
+<li>Patron pages picked up the same header and footer as the catalog. Practice sign-in email branding changed to <strong>ArtSouthwest</strong>. The sender stayed the same. On December 18 the six category tabs above the swipe cards took the place of the earlier bottom navigation.</li>
+</ul>
+<h3 id="december-18--planning-events-and-accounts">December 18 · planning, events and accounts</h3>
+<ul>
+<li><strong>My ArtSouthwest</strong> groups Overview, Saved, My Routes, My Collection and Account. A signed-in visitor can sign out directly. Artist Studio and the Stripe test controls left the patron navigation. Artist, patron and staff pages share a responsive frame up to 1,600 px. Wider forms and queues stack on phones.</li>
+<li><strong>Discover</strong> moved the six categories above the cards. Cards show details once, group city and decision controls, and offer View Calendar. Pass and Save have equal height. The darker action signals the likely next step. The footer groups four links in two columns and reads “A local guide to art, artists and the places they call home.”</li>
+<li><strong>Routes</strong> replaced the old itinerary wording and URLs. Existing links still open the relevant page. The shared list uses dates, source labels, left-hand photos, prominent titles, quieter addresses and consistent actions. The share sheet can attach a public image on supported devices. Email, text and clipboard options use formatted text and public links.</li>
+<li><strong>Spark</strong> replaced the old three-stop limit and early finish with a schedule of up to eight stops. The old notes field relied on an optional model that was offline. The current scheduler recognizes meal requests in catalog mode. It can still leave time open if no suitable stop fits. The old voice dialog was removed. Version 3 is the proposed point for opt-in voice after reliable text edits, interruption handling, privacy checks and cost controls.</li>
+<li><strong>Calendar and admin.</strong> Staff cleared 17 earlier imports in practice and 15 in production. Trusted imports with the required fields can publish directly. Organizer uploads need staff approval. Staff gained source diagnostics, calendar filters, photo review, publication and withdrawal controls, and a Patrons section for aggregate activity. <a href="https://github.com/Suede0619/taosarts/blob/main/ArtSouthwest/EVENT-SOURCES.md" rel="noopener noreferrer" target="_blank">Source report and review instructions</a></li>
+<li><strong>Hosting.</strong> The practice catalog, artist portal and curator desk share one Render service. When it returned 502 with no running instance, redeploying the same revision restored access. This recurred at the start of this review. Production stayed available. The free hosting configuration remains a reliability risk.</li>
+</ul>
+<h3 id="fixes-from-this-review">Fixes from this review</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What failed</th>
+<th>What changed</th>
+<th>How to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A five-stop route appeared to save in the older planner but vanished on reload.</td>
+<td>The older planner now reloads routes with up to eight stops.</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/routes?classic=1" rel="noopener noreferrer" target="_blank">Older planner</a> → Full day → save → refresh → open → remove.</td>
+</tr>
+<tr>
+<td>Manual map pins treated stop 1 as an extra starting point.</td>
+<td>Map numbers use the original stop positions, even when an intermediate stop has no address.</td>
+<td>Add Harwood and Juliette. The pins should read 1 and 2.</td>
+</tr>
+<tr>
+<td>A saved Spark route could lose its starting landmark.</td>
+<td>The map recognizes full public landmark names while excluding a private GPS origin.</td>
+<td>Start at Fechin House, save, reload and check the Google Maps origin.</td>
+</tr>
+<tr>
+<td>Signing back in could leave “Signed out” above the page.</td>
+<td>A successful sign-in clears the previous notice before loading the new account.</td>
+<td>Sign out and back in on the practice account screen. Verify the identity and message agree.</td>
+</tr>
+<tr>
+<td>A sold work on the practice desk had a preview link that returned 404.</td>
+<td>The desk uses current sales and completed delistings when deciding which previews to show.</td>
+<td>Open a published submission. Compare sold and available works. Only eligible works should have active previews.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="page-directory">Page directory</h2>
+<p><a href="#catalog">Catalog</a> · <a href="#account-and-routes">Account and routes</a> · <a href="#discover">Discover</a> · <a href="#calendar-and-publishing">Calendar and publishing</a> · <a href="#artists">Artists</a> · <a href="#staff">Staff</a> · <a href="#every-listing">Detailed listing index</a></p>
+<p>The catalog, artist portal and curator desk use separate addresses. Start in the same column for each part of a test. A sign-in on one service does not grant access to another.</p>
+<h3 id="catalog">Catalog</h3>
+<p>For a quick visual comparison, open <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/house-of-fire" rel="noopener noreferrer" target="_blank">HOUSE of FIRE</a>, <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/san-francisco-de-asis-mission-church" rel="noopener noreferrer" target="_blank">San Francisco de Asís Mission Church</a>, <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/suchness" rel="noopener noreferrer" target="_blank">SUCHNESS</a> and <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/lodging/hotel-willa" rel="noopener noreferrer" target="_blank">Hotel Willa</a>. Check the area label, title, first paragraph and address rule in each category.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Practice</th>
+<th>Production</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Home</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Header, city menu, Saved count, route button and footer.</td>
+</tr>
+<tr>
+<td>Taos</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>City selection and the path back from a listing.</td>
+</tr>
+<tr>
+<td>Santa Fe</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Switch cities and check the category links.</td>
+</tr>
+<tr>
+<td>Our Purpose</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/about" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/about" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Story, navigation and footer.</td>
+</tr>
+<tr>
+<td>Photo Credits</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/photo-credits" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/photo-credits" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Search by venue, clear the search and check the image credit.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="taos">Taos</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Practice</th>
+<th>Production</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Art &amp; Artists · Works</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/art" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/art" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Switch to Artists. Open a work in practice.</td>
+</tr>
+<tr>
+<td>Art &amp; Artists · Artists</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/artists" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/artists" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Compare portrait, biography and work links.</td>
+</tr>
+<tr>
+<td>Galleries</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/galleries" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Spotlight, directory, filters and map links.</td>
+</tr>
+<tr>
+<td>Experiences</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check a museum, opening details and bookmark.</td>
+</tr>
+<tr>
+<td>What’s On</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check a date range, admission and venue.</td>
+</tr>
+<tr>
+<td>Dining</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check neighborhood, address, phone and directions.</td>
+</tr>
+<tr>
+<td>Lodging</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/lodging" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/lodging" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Inspect the photo and contact details on a phone.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="santa-fe">Santa Fe</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Practice</th>
+<th>Production</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Art &amp; Artists · Works</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/art" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/art" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Switch to Artists. Open a work in practice.</td>
+</tr>
+<tr>
+<td>Art &amp; Artists · Artists</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/artists" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/artists" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Compare portrait, biography and work links.</td>
+</tr>
+<tr>
+<td>Galleries</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Spotlight, directory, filters and map links.</td>
+</tr>
+<tr>
+<td>Experiences</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check a museum, opening details and bookmark.</td>
+</tr>
+<tr>
+<td>What’s On</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/whats-on" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/whats-on" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check a date range, admission and venue.</td>
+</tr>
+<tr>
+<td>Dining</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check neighborhood, address, phone and directions.</td>
+</tr>
+<tr>
+<td>Lodging</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Inspect the photo and contact details on a phone.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="account-and-routes">Account and routes</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Practice</th>
+<th>Production</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>My ArtSouthwest</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/saved" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Overview, counts, recent activity and nearby events.</td>
+</tr>
+<tr>
+<td>Saved</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved#saved" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/saved#saved" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Filter, create or edit a manual route, reorder stops and change times.</td>
+</tr>
+<tr>
+<td>My Routes</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved#routes" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/saved#routes" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Compare dates, source, map, directions, sharing and editing.</td>
+</tr>
+<tr>
+<td>My Collection</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved#collection" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/saved#collection" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Private artwork, visibility, other collectors, offers and purchases.</td>
+</tr>
+<tr>
+<td>Account</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved#account" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/saved#account" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check device storage and sign-in availability.</td>
+</tr>
+<tr>
+<td>Spark in Taos</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/routes?city=taos" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/routes?city=taos" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Test the lunch request with two interests.</td>
+</tr>
+<tr>
+<td>Spark in Santa Fe</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/routes?city=santa-fe" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/routes?city=santa-fe" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Choose walking, a short visit and a different starting point.</td>
+</tr>
+<tr>
+<td>Spark entry</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/routes" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/routes" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check the default city and selected date.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The collection views and route sharing open inside the account. Choose a route, then <strong>Share</strong> to review the preview. Leave the mail or messaging app without sending. For a private test, use two separate browser profiles and share only a test work.</p>
+<h3 id="discover">Discover</h3>
+<p><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover" rel="noopener noreferrer" target="_blank">Open Discover in practice</a> · <a href="https://artsouthwest.com/discover" rel="noopener noreferrer" target="_blank">Open Discover in production</a></p>
+<p>Each link opens the corresponding swipe deck. Try the buttons and a swipe. Switch cities, restore a passed card and check the Saved count. On What’s On, select a day and follow View Calendar.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Practice Taos</th>
+<th>Live Taos</th>
+<th>Practice Santa Fe</th>
+<th>Live Santa Fe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Art &amp; Artists</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover?city=taos&amp;tab=art" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/discover?city=taos&amp;tab=art" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover?city=santa-fe&amp;tab=art" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/discover?city=santa-fe&amp;tab=art" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Galleries</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover?city=taos&amp;tab=galleries" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/discover?city=taos&amp;tab=galleries" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover?city=santa-fe&amp;tab=galleries" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/discover?city=santa-fe&amp;tab=galleries" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Experiences</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover?city=taos&amp;tab=experiences" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/discover?city=taos&amp;tab=experiences" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover?city=santa-fe&amp;tab=experiences" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/discover?city=santa-fe&amp;tab=experiences" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>What’s On</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover?city=taos&amp;tab=events" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/discover?city=taos&amp;tab=events" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover?city=santa-fe&amp;tab=events" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/discover?city=santa-fe&amp;tab=events" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Dining</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover?city=taos&amp;tab=food" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/discover?city=taos&amp;tab=food" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover?city=santa-fe&amp;tab=food" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/discover?city=santa-fe&amp;tab=food" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Lodging</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover?city=taos&amp;tab=lodging" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/discover?city=taos&amp;tab=lodging" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover?city=santa-fe&amp;tab=lodging" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/discover?city=santa-fe&amp;tab=lodging" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="calendar-and-publishing">Calendar and publishing</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Practice</th>
+<th>Production</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Submit an event</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/submit-event" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/submit-event" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check the upload, permission and contact fields.</td>
+</tr>
+<tr>
+<td>Santa Fe submission</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/submit-event?city=santa-fe" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/submit-event?city=santa-fe" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check the selected city and image preview.</td>
+</tr>
+<tr>
+<td>Weekly roundup</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/weekly" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/weekly" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check the pre-publication message.</td>
+</tr>
+<tr>
+<td>Advertising</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/advertise" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/advertise" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check current availability.</td>
+</tr>
+<tr>
+<td>Sponsorship status</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/advertise/status" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/advertise/status" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check the response without a private sponsorship link.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each morning at 5 a.m. Mountain Time, the importer checks five calendars. Harwood supplied 14 programs and four exhibitions. Taos Center for the Arts supplied 24 listings. SITE Santa Fe and the Georgia O’Keeffe Museum supplied three each. The <a href="https://github.com/Suede0619/taosarts/blob/main/ArtSouthwest/EVENT-SOURCES.md" rel="noopener noreferrer" target="_blank">event source report</a> links to each calendar and explains how to correct an entry. Taos News is outside the current import list.</p>
+<p>A complete trusted import can go straight to the calendar. A public upload waits for a staff decision. Review the image credit and permission, title, description, venue, date, time and admission. After approval, check the public entry, Discover and Saved. The contact email stays private.</p>
+<h3 id="artists">Artists</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Practice</th>
+<th>Production</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Artist home</td>
+<td><a href="https://mvp1-artist.artsouthwest.com/" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artist.artsouthwest.com/" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Read the offer and review the two ways to begin.</td>
+</tr>
+<tr>
+<td>Taos invitation</td>
+<td><a href="https://mvp1-artist.artsouthwest.com/?campaign=taos-artists" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artist.artsouthwest.com/?campaign=taos-artists" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check campaign wording, terms and call option.</td>
+</tr>
+<tr>
+<td>Start an application</td>
+<td><a href="https://mvp1-artist.artsouthwest.com/apply?campaign=taos-artists" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artist.artsouthwest.com/apply?campaign=taos-artists" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check the portrait, biography, work uploads and permission steps.</td>
+</tr>
+<tr>
+<td>Manage submission</td>
+<td><a href="https://mvp1-artist.artsouthwest.com/apply?manage=1" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artist.artsouthwest.com/apply?manage=1" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>After authentication, check the artist name, reference, status and available actions.</td>
+</tr>
+<tr>
+<td>Recover access</td>
+<td><a href="https://mvp1-artist.artsouthwest.com/resume?recover=1" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artist.artsouthwest.com/resume?recover=1" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Review the recovery form. Do not request a live email during a walkthrough.</td>
+</tr>
+<tr>
+<td>Request a call</td>
+<td><a href="https://mvp1-artist.artsouthwest.com/callback" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artist.artsouthwest.com/callback" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check required fields and consent.</td>
+</tr>
+<tr>
+<td>Privacy</td>
+<td><a href="https://mvp1-artist.artsouthwest.com/privacy" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artist.artsouthwest.com/privacy" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Review how the intake uses contact and artwork information.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Artist dashboards, private receipts and return links require a session or a one-time link. In a practice seller account, inspect the agreement, artwork status, sold and unsold actions, then the separate sales and payout entries. Stop before starting a payment or submitting a change.</p>
+<h3 id="staff">Staff</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Practice</th>
+<th>Production</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Submissions</td>
+<td><a href="https://mvp1-curator.artsouthwest.com/review" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://curator.artsouthwest.com/review" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Find an application and open the relevant revision.</td>
+</tr>
+<tr>
+<td>Call requests</td>
+<td><a href="https://mvp1-curator.artsouthwest.com/review?section=callbacks" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://curator.artsouthwest.com/review?section=callbacks" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check requests, consent and follow-up controls.</td>
+</tr>
+<tr>
+<td>Email queue</td>
+<td><a href="https://mvp1-curator.artsouthwest.com/review?section=mail" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://curator.artsouthwest.com/review?section=mail" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Inspect delivery status and retry options.</td>
+</tr>
+<tr>
+<td>Editorial</td>
+<td><a href="https://mvp1-curator.artsouthwest.com/review?section=editorial" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://curator.artsouthwest.com/review?section=editorial" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check calendar sources, filters, event photos, Weekly roundup and Sponsorship.</td>
+</tr>
+<tr>
+<td>Patrons</td>
+<td><a href="https://mvp1-curator.artsouthwest.com/review?section=patrons" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://curator.artsouthwest.com/review?section=patrons" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Review totals, shared art and links back to Saved and Account.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sign in to the appropriate desk. Reopen the section link if sign-in returns to Submissions. In practice, use <strong>Open</strong> on an eligible submission to reach the artist, artwork and grid previews. These private links stay inside the desk. For calendar review, inspect the last source check and one photo before considering any edit. Sign out, then use Back to check that staff data is protected.</p>
+<h3 id="older-bookmarks">Older bookmarks</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Practice</th>
+<th>Production</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Previous planner</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/plan" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/plan" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Should lead to Spark.</td>
+</tr>
+<tr>
+<td>Previous route list</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved#itineraries" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/saved#itineraries" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Should select My Routes.</td>
+</tr>
+<tr>
+<td>Previous Lineup tab</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/discover?tab=lineup" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/discover?tab=lineup" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Should show What’s On.</td>
+</tr>
+<tr>
+<td>Classic planner</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/routes?classic=1" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/routes?classic=1" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Reopen a saved full day.</td>
+</tr>
+<tr>
+<td>Classic saved items</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/saved?classic=1" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/saved?classic=1" rel="noopener noreferrer" target="_blank">Production</a></td>
+<td>Check older device saves in the original browser.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="test-results">Test results</h2>
+<p>Before the four additional showtimes, the full browser scans covered <strong>220 practice pages and 210 production pages</strong>. Each scan included the same 136 venue pages, 48 calendar listings and 26 entry, directory and support pages. Practice also had three artist profiles and seven available works. The production art views had no listings during this review. The account, route, swipe, artist and staff workflows had separate interactive checks.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Automated checks</th>
+<th>Practice</th>
+<th>Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Catalog browser tests</td>
+<td>57 passed</td>
+<td>42 passed</td>
+</tr>
+<tr>
+<td>Server and application tests</td>
+<td>62 passed</td>
+<td>45 passed</td>
+</tr>
+<tr>
+<td>Artist and curator browser tests</td>
+<td>9 passed</td>
+<td>7 passed</td>
+</tr>
+<tr>
+<td>Total per configuration</td>
+<td><strong>128 passed</strong></td>
+<td><strong>94 passed</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The 222 results count both configurations. Several scenarios run in both. They include regression tests for the failures above.</p>
+<h3 id="what-the-browser-checks-covered">What the browser checks covered</h3>
+<ul>
+<li><strong>Catalog.</strong> Opened the listed pages, decoded visible images, checked headings and breadcrumbs and measured overflow at 320, 390, 768 and 1,440 px. Checked title and address divider styles on venue pages. Filtered and cleared each directory. Checked calendar date ranges, credits search, missing listings and event forms.</li>
+<li><strong>Calendar.</strong> Opened 42 Taos and six Santa Fe listings per site. All 48 had images and admission details. Matched the two databases by city, title, venue, date and start time. Repeated performances can share a poster. There were 27 distinct images. Two classes use the presenting museum’s photo.</li>
+<li><strong>Patrons.</strong> Checked 13 screens at six widths from 320 to 1,600 px. Tested both cities and all six swipe categories, pass and restore, bookmarks, dragging, keyboard ordering, changing durations, reloading, sharing options and updating a saved route without duplicating it. The manual map showed Harwood as 1 and Juliette as 2. A saved Spark map retained the Fechin House start.</li>
+<li><strong>Spark.</strong> The December 19 driving test used the request “finish filling the 8 hours and make sure I get to eat lunch.” The result ran from 10 a.m. to 6 p.m. It included Taos Plaza, Parsons Gallery of the West, La Cueva Café from 11:36 a.m. to 12:36 p.m., the Fechin House, Harwood Museum and R.C. Gorman Navajo Gallery. Each stop had a photo. This was a scheduling test. Confirm actual opening hours with venues.</li>
+<li><strong>Artists and staff.</strong> Checked the invitation, application and dashboard entry screens and the signed-in desk at 320, 390, 768, 1,024, 1,440 and 1,760 px. The content frame reached 1,600 px on wide screens. Checked submission detail, calls, mail, calendar photo, roundup, sponsorship and patron reporting. All 34 available practice previews from six submissions loaded for staff at 320 and 1,200 px. All 34 denied signed-out requests. The public catalog rejected staff data requests.</li>
+<li><strong>Isolated tests.</strong> Used test records to check application recovery and uploads, approval, sales and delisting, event submission through withdrawal, sign-in code retry, account sync, private notes, sharing and offers. Simulated identity, payment and provider responses where needed. The review left real customer and editor records alone.</li>
+<li><strong>Retests.</strong> Two practice photos failed to decode on one pass. One production bookmark missed a five-second assertion. Both pages and both bookmarks passed three more times per site in fresh browser sessions. The final full scans recorded zero page errors. The earlier planner, route list and Lineup links also opened the intended screens on both sites. The cause of the intermittent delays remains unconfirmed.</li>
+</ul>
+<h3 id="afternoon-retest">Afternoon retest</h3>
+<p>Both sites passed checks of all 52 public event pages, associated image files, prices and save controls. In WebKit with an iPhone 15 profile and Chromium with a Pixel 7 profile, the four new listings stayed in Saved after reloading. The mobile checks also covered swipe decisions, manual route edits, map pins and the share preview. The two configurations each passed 16 scheduling, account and staff privacy tests. The Maps Embed test used a simulated frame.</p>
+<h3 id="what-still-needs-attention">What still needs attention</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Current limit</th>
+<th>Next check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Practice uptime</td>
+<td><a href="https://status.render.com/incidents/lylmjyylqr15" rel="noopener noreferrer" target="_blank">Render resolved the incident</a>. A fresh instance started without a redeploy.</td>
+<td><a href="https://render.com/docs/free" rel="noopener noreferrer" target="_blank">Free hosting</a> still pauses after 15 idle minutes. Check it ahead of a demonstration.</td>
+</tr>
+<tr>
+<td>Patron sign-in</td>
+<td>Render access is verified. Public patron sign-in still needs a sender.</td>
+<td><a href="ACCESS-NEEDED.html#finish-production-patron-sign-in" rel="noopener noreferrer" target="_blank">Approve a sender and test inboxes</a>, then verify login on two devices.</td>
+</tr>
+<tr>
+<td>Spark and maps</td>
+<td>Both sites use prepaid Neon AI Gateway credits for ranking. Open in Google Maps provides directions.</td>
+<td>Monitor usage. <a href="ACCESS-NEEDED.html#connect-spark-and-maps" rel="noopener noreferrer" target="_blank">Embedded maps</a> are optional. Voice remains a later proposal.</td>
+</tr>
+<tr>
+<td>Imported events</td>
+<td>Both hosted readers still get HTTP 403 from Taos Center for the Arts. A separate local check covered the 24 current showtimes.</td>
+<td>Recheck the four missing classes after a day. Confirm third-party photo permissions. <a href="https://github.com/Suede0619/taosarts/blob/main/ArtSouthwest/EVENT-SOURCES.md" rel="noopener noreferrer" target="_blank">Source report</a></td>
+</tr>
+<tr>
+<td>Sales and delivery</td>
+<td>The SMTP server accepted authentication. No test message went out. Collector payments and automated seller tools remain in testing.</td>
+<td>Confirm test inboxes before checking delivery. Live payments need seller and financial approval.</td>
+</tr>
+<tr>
+<td>Devices</td>
+<td>The browser checks used desktop and mobile emulation.</td>
+<td>Check a physical iPhone and Android phone for camera upload, touch gestures, native sharing, location prompts and navigation app handoff.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="release-record">Release record</h3>
+<p>The <a href="https://github.com/Suede0619/taosarts/blob/main/ArtSouthwest/SESSION_STATE.md#december-19-spark-live-on-both-sites" rel="noopener noreferrer" target="_blank">December 19 release record</a> covers the Spark update. The table below records the December 18 releases.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Site</th>
+<th>Catalog revision</th>
+<th>Portal and service revision</th>
+<th>Deployment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Practice</td>
+<td><a href="https://github.com/Suede0619/sw-arts-website/commit/cbef019237c83832783d0d317a85c98872c78b6f" rel="noopener noreferrer" target="_blank">cbef019</a></td>
+<td><a href="https://github.com/Suede0619/asw_artist_webform/commit/fb591ffa1ae0b9f49b1c444e1759784712863aab" rel="noopener noreferrer" target="_blank">fb591ff</a> then <a href="https://github.com/Suede0619/asw_artist_webform/commit/a06b2049573a18eb7c5cba751de676899c77ec06" rel="noopener noreferrer" target="_blank">a06b204</a></td>
+<td><a href="https://dashboard.render.com/web/srv-dcb0lnbrjlhs73bimbd0/deploys/dep-dcipkd6k1f9s73bqu12g" rel="noopener noreferrer" target="_blank">Practice release</a></td>
+</tr>
+<tr>
+<td>Production</td>
+<td><a href="https://github.com/Suede0619/sw-arts-website/commit/9ca6cd043ac2040c282e3924215b4c254cb7f5b6" rel="noopener noreferrer" target="_blank">9ca6cd0</a></td>
+<td><a href="https://github.com/Suede0619/asw_artist_webform/commit/cb3a6212940348e624c3549aabff276c23263dfd" rel="noopener noreferrer" target="_blank">cb3a621</a></td>
+<td><a href="https://dashboard.render.com/web/srv-dc3sb8rl550s73ff5fq0/deploys/dep-dcipjhafngtc73efnpvg" rel="noopener noreferrer" target="_blank">Production release</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="https://github.com/Suede0619/sw-arts-website/actions/runs/50383216010" rel="noopener noreferrer" target="_blank">production catalog checks</a> and <a href="https://github.com/Suede0619/asw_artist_webform/actions/runs/50383666045" rel="noopener noreferrer" target="_blank">service build</a> passed. Repository and deployment details may require team access. The <a href="https://github.com/Suede0619/taosarts/blob/main/ArtSouthwest/SESSION_STATE.md" rel="noopener noreferrer" target="_blank">project handoff</a> records the earlier releases.</p>
+<h2 id="every-listing">Every listing</h2>
+<p>This is the December 18 snapshot. Expand a group to compare pages. The two sites assign different IDs to calendar listings. Each row links to the same performance or exhibition on both sites. Older entries may leave the upcoming calendar as dates pass. A withdrawn or sold listing may no longer open.</p>
+<p><a href="#practice-art">Practice art</a> · <a href="#taos-listings">Taos listings</a> · <a href="#santa-fe-listings">Santa Fe listings</a> · <a href="#page-directory">Back to the page directory</a></p>
+<h3 id="practice-art">Practice art</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test profile</th>
+<th>Profile and works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Santa Fe test artist</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/artists/artist-c11ffacb-6048-4c1d-aa8a-7e47e9ad8678" rel="noopener noreferrer" target="_blank">Artist</a> · <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/artists/artist-c11ffacb-6048-4c1d-aa8a-7e47e9ad8678/02d3bbfa-62d6-49e9-8a86-ef3832b8645b" rel="noopener noreferrer" target="_blank">Fictional Landscape 3</a> · <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/artists/artist-c11ffacb-6048-4c1d-aa8a-7e47e9ad8678/eafc5b66-3860-48ca-8274-566a02d3b04b" rel="noopener noreferrer" target="_blank">Fictional Landscape 1</a> · <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/artists/artist-c11ffacb-6048-4c1d-aa8a-7e47e9ad8678/ff843681-1e71-40cc-9a5e-95e9321f219e" rel="noopener noreferrer" target="_blank">Fictional Landscape 2</a></td>
+</tr>
+<tr>
+<td>Inés Naverra</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/artists/artist-2a9e35ef-8555-46bc-88a8-05e8705f0ff0" rel="noopener noreferrer" target="_blank">Artist</a> · <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/artists/artist-2a9e35ef-8555-46bc-88a8-05e8705f0ff0/7c3aad28-b215-436d-96c5-d9a97f0be644" rel="noopener noreferrer" target="_blank">Before the Smell of Rain</a></td>
+</tr>
+<tr>
+<td>Taos test profile</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/artists/artist-4bcd9517-d02d-4f03-a76f-51bc22c4e7c7" rel="noopener noreferrer" target="_blank">Artist</a> · <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/artists/artist-4bcd9517-d02d-4f03-a76f-51bc22c4e7c7/2114a52b-ded0-4092-bf03-b87a74cb2978" rel="noopener noreferrer" target="_blank">Artwork1</a> · <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/artists/artist-4bcd9517-d02d-4f03-a76f-51bc22c4e7c7/6ff10f6c-6b3b-45a9-abce-b86cae31ea9d" rel="noopener noreferrer" target="_blank">Artwork2</a> · <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/artists/artist-4bcd9517-d02d-4f03-a76f-51bc22c4e7c7/73b185f0-4792-4c85-831a-31f493c91af2" rel="noopener noreferrer" target="_blank">Artwork 3</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Open <strong>Artwork 3</strong> to review the inquiry path. It lets a buyer ask about availability and arrange a call. A work can appear in the catalog before it qualifies for online checkout. The review left the purchase rules unchanged.</p>
+<h3 id="taos-listings">Taos listings</h3>
+<p>Dates and times use Mountain Time. Open a multi-day listing for daily hours and exceptions.</p>
+<details>
+<summary>Galleries (15)</summary>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Listing</th>
+<th>Practice</th>
+<th>Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>203 Fine Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/203-fine-art" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/galleries/203-fine-art" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Chimayo Trading Del Norte</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/chimayo-trading-del-norte" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/galleries/chimayo-trading-del-norte" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>David Anthony Fine Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/david-anthony-fine-art" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/galleries/david-anthony-fine-art" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Ed Sandoval Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/ed-sandoval-gallery" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/galleries/ed-sandoval-gallery" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>HOUSE of FIRE</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/house-of-fire" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/galleries/house-of-fire" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Inger Jirby Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/inger-jirby-gallery" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/galleries/inger-jirby-gallery" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Lake Object</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/lake-object" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/galleries/lake-object" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Michael Gorman Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/michael-gorman-gallery" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/galleries/michael-gorman-gallery" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>MoMo Taos</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/momo-taos" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/galleries/momo-taos" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Parsons Gallery of the West</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/parsons-gallery-of-the-west" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/galleries/parsons-gallery-of-the-west" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>R.C. Gorman Navajo Gallery Taos</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/r-c-gorman-navajo-gallery-taos" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/galleries/r-c-gorman-navajo-gallery-taos" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>RB Ravens Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/rb-ravens-gallery" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/galleries/rb-ravens-gallery" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Robert L. Parsons Fine Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/parsons-gallery-group" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/galleries/parsons-gallery-group" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Untitled Fine Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/untitled-fine-art" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/galleries/untitled-fine-art" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Wilder Nightingale Fine Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/galleries/wilder-nightingale" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/galleries/wilder-nightingale" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>Experiences (16)</summary>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Listing</th>
+<th>Practice</th>
+<th>Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arroyo Seco Village</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/arroyo-seco-village" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences/arroyo-seco-village" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Couse-Sharp Historic Site</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/couse-sharp-historic-site" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences/couse-sharp-historic-site" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>D.H. Lawrence Ranch</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/dh-lawrence-ranch" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences/dh-lawrence-ranch" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Earthship Visitor Center</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/earthship-biotecture" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences/earthship-biotecture" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/harwood-museum-of-art" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences/harwood-museum-of-art" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>John Dunn Bridge and Black Rock Hot Springs</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/john-dunn-bridge-black-rock-hot-springs" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences/john-dunn-bridge-black-rock-hot-springs" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Millicent Rogers Museum</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/millicent-rogers-museum" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences/millicent-rogers-museum" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>NM River Adventures Racecourse half-day</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/nm-river-adventures-racecourse-half-day" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences/nm-river-adventures-racecourse-half-day" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Ojo Caliente day soaking</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/ojo-caliente-day-soaking" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences/ojo-caliente-day-soaking" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Rio Grande Gorge Bridge and West Rim Trail</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/rio-grande-gorge-overlook-and-west-rim-walk" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences/rio-grande-gorge-overlook-and-west-rim-walk" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>San Francisco de Asís Mission Church</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/san-francisco-de-asis-mission-church" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences/san-francisco-de-asis-mission-church" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Taos Art Museum at Fechin House</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/taos-art-museum-at-fechin-house" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences/taos-art-museum-at-fechin-house" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Taos Center for the Arts</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/taos-center-for-the-arts" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences/taos-center-for-the-arts" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Taos Pueblo</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/taos-pueblo" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences/taos-pueblo" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Taos Ski Valley mountain day</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/taos-ski-valley-mountain-day" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences/taos-ski-valley-mountain-day" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Williams Lake Trail</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/experiences/williams-lake" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/experiences/williams-lake" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>What’s On (46)</summary>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Program, date and venue</th>
+<th>Practice</th>
+<th>Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Unearthing Futures / Desenterrando Futuros</strong><br/>Jun 27, 2026 to Feb 28, 2027 · Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/3b0875d5-c5f6-4e40-80f5-a6102bd87238" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/13af3bc6-6cee-4c34-97c7-f17e01160b8d" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Taos Mountain Dance Academy: The Velveteen Rabbit</strong><br/>Dec 18, 2026 · 6:00 pm · Taos Center for the Arts</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/005ca6ef-4df3-4dc2-bbd5-4e1e236c9217" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/2e89cbb5-7850-46e5-b0da-f833f9048aa7" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Classes: Mindful Moves</strong> · Confirm with venue<br/>Dec 19, 2026 · 8:45 am · Encore Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/8e487edd-fc46-46f2-824e-e300e77ba153" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/ca70f9fd-dfa2-465c-8495-7f1ae95868cb" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Taos Mountain Dance Academy: The Velveteen Rabbit</strong><br/>Dec 19, 2026 · 1:00 pm · Taos Center for the Arts</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/94355149-cec7-41cd-aff1-f680c29ee13b" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/2eaa48ed-d369-4534-b3ef-49e652e4ffeb" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Taos Mountain Dance Academy: The Velveteen Rabbit</strong><br/>Dec 19, 2026 · 6:00 pm · Taos Center for the Arts</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/77cafd2a-dfcc-4840-bca0-273ae739db05" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/7407ac40-f997-4dba-9840-9923a292d36b" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Movie: The Muppet Christmas Carol</strong><br/>Dec 20, 2026 · 2:00 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/afe0696e-0143-406e-b698-26493c0115b8" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/b8b880d4-29af-481a-9e6e-51117a73ed59" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Movie: The Only Living Pickpocket in New York</strong><br/>Dec 20, 2026 · 4:00 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/4caf68e5-1578-47ad-a11f-9e59327d519f" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/cdcc6632-b899-49dd-9b49-4ab15bdf9c73" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Movie: The Muppet Christmas Carol</strong><br/>Dec 21, 2026 · 5:00 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/2c1830bd-8e83-47c6-be7a-d379b7e5fa7d" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/c4ec06b3-7e98-42eb-b3ce-cf3dbeba1626" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Movies on the Big Screen: Bitter Christmas</strong><br/>Dec 21, 2026 · 7:00 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/3380d92e-4efe-4521-bcc5-8d000826419a" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/04f8bfe2-aa87-4501-8163-a403ff16e434" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Classes: Mindful Moves</strong> · Confirm with venue<br/>Dec 22, 2026 · 8:45 am · Encore Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/02eb6f3e-057e-4ca0-810f-baada18ec1f4" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/7c68a334-283d-47de-ae2d-55831ebe8224" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>2026 Rita O’Connell’s Christmas Eve Eve Espectacular</strong><br/>Dec 23, 2026 · 5:30 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/c9a136d5-4b38-4dee-9b7a-0bbe4aebe9bd" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/63629e3f-9cef-46b5-8710-cacd034cee56" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>2026 Rita O’Connell’s Christmas Eve Eve Espectacular</strong><br/>Dec 23, 2026 · 8:00 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/3df587db-00f7-4d7e-88d3-863f05463243" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/dde9afaf-d0db-4de2-baed-97ce05baa41b" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Classes: Mindful Moves</strong> · Confirm with venue<br/>Dec 24, 2026 · 8:45 am · Encore Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/cdb813c2-cd6c-48d9-8f38-9d7c07ba4a0d" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/5659177c-9c92-4e26-9d20-e2823c316a68" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Movies on the Big Screen: Behemoth!</strong><br/>Dec 24, 2026 · 12:00 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/d14051a1-f198-4522-81c6-ae64e8d69c84" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/5fb9e2a0-eabd-4930-9350-0dc079650da9" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Movies on the Big Screen: Club Kid</strong><br/>Dec 24, 2026 · 2:30 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/552143d9-e6c4-4216-9e8b-631fd9773890" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/05e4b0e0-de94-4a88-8c2f-b92d88cef1cd" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Classes: Mindful Moves</strong> · Confirm with venue<br/>Dec 26, 2026 · 8:45 am · Encore Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/5cd3c572-9653-40c4-9c26-26204a0719a0" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/7a511666-8057-4655-bfe4-4f9a3a1475c9" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Max Gomez &amp; Friends Winter ‘26 Concert</strong><br/>Dec 26, 2026 · 7:30 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/2fe78644-cb33-490c-9438-178c0dd37eed" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/31f45cd6-0266-4a96-898b-2aef6f5606aa" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Movies on the Big Screen: Behemoth!</strong><br/>Dec 27, 2026 · 1:00 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/af2b6053-f5b5-4760-ba17-fe2d77ed8a87" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/8f60ef27-ad78-4773-9067-87f88162950c" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Movie: The Only Living Pickpocket in New York</strong><br/>Dec 27, 2026 · 3:15 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/6dad374a-1788-4abd-a371-9b8cd49ffdbb" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/6e612cb1-fa74-44f5-a723-79fca4cfae9c" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Movies on the Big Screen: Bitter Christmas</strong><br/>Dec 27, 2026 · 5:00 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/c712dcd0-9f8e-4e1d-b83f-56d5f0742dd0" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/14e36ae7-af67-4a69-9f1d-541edc1d003b" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Mindfulness: The Art of Attention w/ Amani</strong><br/>Dec 28, 2026 · 8:45 am · Encore Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/72326ada-c391-464f-b11d-d6c8e23355e3" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/2745b31b-63c6-45c1-bc8b-51926020b1b0" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Movies on the Big Screen: Bitter Christmas</strong><br/>Dec 28, 2026 · 4:00 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/07956c2b-f3da-4997-ad99-858abc7338ee" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/ae1e3f47-dcb9-4237-8cde-a418274ad90c" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Movies on the Big Screen: Paper Tiger</strong><br/>Dec 28, 2026 · 7:00 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/9f6f8624-0164-41f1-b65f-62e4aba72599" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/23ff8726-3305-4452-ae40-867276bf26b5" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Classes: Mindful Moves</strong><br/>Dec 29, 2026 · 8:45 am · Encore Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/5e42f77d-69cd-4293-9b20-2086c4d46378" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/aeb32eb1-98ee-4d9b-a69b-a08a496f540f" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Movies on the Big Screen: Paper Tiger</strong><br/>Dec 29, 2026 · 7:00 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/7feea2c8-b7f1-47cb-abde-37445ef90311" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/4a28346f-8877-4d0c-bd08-7a4f2a6d470e" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Movies on the Big Screen: Club Kid</strong><br/>Dec 30, 2026 · 4:30 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/71db81f3-497f-4568-bb6a-c4f1abfa8547" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/7f36d724-33e1-43fd-a255-c9537787c158" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Movies on the Big Screen: Bitter Christmas</strong><br/>Dec 30, 2026 · 7:00 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/dd443f1c-de4d-4456-9d0d-c3ac6d4d58d5" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/abd704e2-c0a8-4178-a0be-96c348ce473a" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Classes: Mindful Moves</strong><br/>Dec 31, 2026 · 8:45 am · Encore Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/e3ccf9bb-c624-436c-874a-cf1469497682" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/cc4103d4-82bc-40ce-b12e-c5686bc40c23" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Movies on the Big Screen: Behemoth!</strong><br/>Dec 31, 2026 · 3:00 pm · TCA Theater</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/1bb6b4e0-e67e-486a-ac44-c28ab0bef75f" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/b22301ab-83db-4994-b61d-621e6d1a90e5" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Slow Art</strong><br/>Jan 21, 2027 · 12:00 pm · Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/ad263c8b-d276-4f06-a3e4-cbc7278bc948" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/222f7cd7-1b0d-44b8-8ef5-ee570d91a559" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Exhibition Tour</strong><br/>Jan 22, 2027 · 2:00 pm · Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/4a6f218b-524c-41f4-9941-6cb5ccbf8bf0" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/dc7e1601-ebb2-4a7d-8458-43683648ccab" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>"Unearthing Futures / Desenterrando Futuros" Book Launch</strong><br/>Jan 23, 2027 · 6:00 pm · Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/7b02e4a6-c5c8-4bd8-9b72-5bb069503aec" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/99ddfa82-2b11-4d04-b922-12ad9f4cc503" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Exhibition Tour</strong><br/>Jan 28, 2027 · 2:00 pm · Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/bf10d45f-83ac-4050-a5f1-9580770bd236" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/f0906d3d-7d82-423b-b156-6011e148249e" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Deborah Lujan in Conversation with Inez Russell Gomez</strong><br/>Feb 11, 2027 · 6:00 pm · Harwood Museum of Art, Arthur Bell Auditorium</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/15ea204a-3c38-4797-a27d-e7841a0a0008" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/395180bd-8e63-476a-8380-ad20f60f09d3" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Romantic Valentine</strong><br/>Feb 13, 2027 · 5:30 pm · Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/4df22afd-13c6-4b53-ac30-1005358aea14" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/273cbe1d-51c4-4dbc-a089-798cd97576f7" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Romantic Valentine</strong><br/>Feb 14, 2027 · 3:30 pm · Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/7ef9fc80-e026-4d1d-bb0e-481d583039d4" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/a2febafd-e900-4d7c-9abf-ca086bbe6b51" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Slow Art</strong><br/>Feb 18, 2027 · 12:00 pm · Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/ddc870b6-6fe3-448c-8e92-c70c46184445" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/6d9356d0-3387-47ee-bb29-febe5f566cc5" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Exhibition Tour</strong><br/>Feb 25, 2027 · 2:00 pm · Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/c2e49564-cbc6-4a7b-a977-fc9e33972073" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/1703b0d5-af7b-4a86-bf4d-a7cf94100718" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>A Cello Extravaganza</strong><br/>Mar 13, 2027 · 5:30 pm · Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/7be457a4-f9ed-48a4-8783-90ec17f4a38e" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/cca24f24-0ba1-4cf2-be7c-5694d0b525f9" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>A Cello Extravaganza</strong><br/>Mar 14, 2027 · 3:30 pm · Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/fe80c98d-0b37-4c1c-812e-c5ca5b028aa4" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/281ac8c7-1cc8-4028-a313-f86e0469998a" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>"Ron Cooper: Light Works" Director's Circle and Member Preview</strong><br/>Apr 2, 2027 · 5:00 pm · Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/12db56a8-f6b6-4a07-931c-8da8d792061a" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/10be386d-c112-41e0-8688-3d492ce56611" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>"Ron Cooper: Light Works" Community Celebration</strong><br/>Apr 2, 2027 · 6:30 pm · Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/d478ef8e-9f1b-4841-9f70-7ad7f54bc192" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/ef2ca6cd-9ef9-4141-b251-13b3af1e7af6" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Ron Cooper: Light Works</strong><br/>Apr 3, 2027 to Sep 26, 2027 · Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/c0a08530-131d-4bbc-ae79-0c00da0fd1ef" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/18ddeed0-541b-4bb9-afa1-f52fe1f0678d" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Ron Cooper in Conversation with Nicole Dial-Kay</strong><br/>Apr 3, 2027 · 2:00 pm · Harwood Museum of Art, Arthur Bell Auditorium</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/2fe0d37f-15eb-4fed-8c4f-8c841ea049b7" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/d3db3e64-4d81-4c2d-917e-f4e2ff7f40e3" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>diego medina: blue thunder</strong><br/>Jul 24, 2027 to Jan 30, 2028 · Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/b9ec6ecd-1d9e-4a59-8848-18d91bd56929" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/807d3be7-346f-4faf-99af-d9a91b7969f4" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Esteban Cabeza de Baca: El Fuego de la Tierra</strong><br/>Oct 16, 2027 to Mar 19, 2028 · Harwood Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/whats-on/40a1890c-e699-42c6-bd21-bd431a3b1feb" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/whats-on/30fbd41d-fbd3-4996-814f-6fe3ecf41360" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>Dining (16)</summary>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Listing</th>
+<th>Practice</th>
+<th>Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>192 at The Blake</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/192-at-the-blake" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food/192-at-the-blake" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>ACEQ</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/aceq" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food/aceq" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Aji Restaurant</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/aji" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food/aji" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Corner Office</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/corner-office" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food/corner-office" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Dawn Butterfly</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/dawn-butterfly" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food/dawn-butterfly" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Doc Martin’s</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/doc-martins" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food/doc-martins" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Juliette</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/juliette" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food/juliette" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>La Cueva Café</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/la-cueva" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food/la-cueva" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>La Luna Eatery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/la-luna" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food/la-luna" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Lambert’s of Taos</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/lamberts-of-taos" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food/lamberts-of-taos" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>medley.</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/medley" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food/medley" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Orlando’s New Mexican Café</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/orlandos" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food/orlandos" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>SUCHNESS Dining Room</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/suchness" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food/suchness" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>The Love Apple</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/the-love-apple" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food/the-love-apple" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>The Stakeout</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/the-stakeout" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food/the-stakeout" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Tiwa Kitchen Restaurant &amp; Bakery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/food/tiwa-kitchen" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/food/tiwa-kitchen" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>Lodging (10)</summary>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Listing</th>
+<th>Practice</th>
+<th>Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Casa Gallina</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/lodging/casa-gallina" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/lodging/casa-gallina" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>El Monte Sagrado</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/lodging/el-monte-sagrado" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/lodging/el-monte-sagrado" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Hacienda del Sol</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/lodging/hacienda-del-sol" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/lodging/hacienda-del-sol" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Hotel Luna Mystica</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/lodging/luna-mystica" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/lodging/luna-mystica" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Hotel Willa</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/lodging/hotel-willa" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/lodging/hotel-willa" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>La Doña Luz</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/lodging/la-do-a-luz" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/lodging/la-do-a-luz" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Mabel Dodge Luhan House</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/lodging/mabel-dodge-luhan-house" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/lodging/mabel-dodge-luhan-house" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Palacio de Marquesa</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/lodging/palacio-de-marquesa" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/lodging/palacio-de-marquesa" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>The Blake</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/lodging/the-blake" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/lodging/the-blake" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>The Historic Taos Inn</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/taos/lodging/taos-inn" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/taos/lodging/taos-inn" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h3 id="santa-fe-listings">Santa Fe listings</h3>
+<p>Dates and times use Mountain Time. Open a multi-day listing for daily hours and exceptions.</p>
+<details>
+<summary>Galleries (24)</summary>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Listing</th>
+<th>Practice</th>
+<th>Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blue Rain Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/blue-rain" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/blue-rain" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Charlotte Jackson Fine Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/charlotte-jackson" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/charlotte-jackson" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Divine West Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/divine-west-gallery" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/divine-west-gallery" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>EVOKE Contemporary</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/evoke" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/evoke" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>FaraHNHeight Fine Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/farahnheight" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/farahnheight" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Faust Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/faust-gallery" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/faust-gallery" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>FOMA Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/foma" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/foma" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Gerald Peters Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/gerald-peters" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/gerald-peters" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Hecho a Mano</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/hecho-a-mano" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/hecho-a-mano" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>KEEP Contemporary</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/keep-contemporary" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/keep-contemporary" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>King Galleries</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/king-galleries" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/king-galleries" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Kouri + Corrao Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/kouri-corrao" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/kouri-corrao" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Legacy Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/legacy-gallery" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/legacy-gallery" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Manitou Galleries</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/manitou-galleries" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/manitou-galleries" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>MoMo Santa Fe</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/momo-santa-fe" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/momo-santa-fe" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>New Concept Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/new-concept" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/new-concept" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Nüart Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/nuart" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/nuart" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Pie Projects Contemporary Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/pie-projects" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/pie-projects" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Roux</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/roux" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/roux" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>smoke the moon</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/smoke-the-moon" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/smoke-the-moon" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>TAI Modern</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/tai-modern" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/tai-modern" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>The Owings Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/owings" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/owings" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Turner Carroll Gallery</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/turner-carroll" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/turner-carroll" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Zane Bennett Contemporary Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/galleries/zane-bennett" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/galleries/zane-bennett" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>Experiences (17)</summary>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Listing</th>
+<th>Practice</th>
+<th>Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Artisan Santa Fe</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/artisan-santa-fe" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/artisan-santa-fe" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Center for Contemporary Arts (CCA)</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/cca" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/cca" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Georgia O’Keeffe Museum</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/okeeffe-museum" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/okeeffe-museum" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>House of Eternal Return</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/meow-wolf" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/meow-wolf" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>IAIA Museum of Contemporary Native Arts (MoCNA)</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/iaia-mocna" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/iaia-mocna" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>MAKE Santa Fe</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/make-santa-fe" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/make-santa-fe" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Museum of Indian Arts &amp; Culture</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/museum-indian-arts" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/museum-indian-arts" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>New Mexico History Museum</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/nm-history" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/nm-history" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>New Mexico Museum of Art</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/nm-museum-art" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/nm-museum-art" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Santa Fe Botanical Garden</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/santa-fe-botanical" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/santa-fe-botanical" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Santa Fe Farmers’ Market</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/farmers-market" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/farmers-market" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>SITE SANTA FE</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/site-santa-fe" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/site-santa-fe" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Thoma Collection</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/thoma-collection" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/thoma-collection" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Tia Collection</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/tia-collection" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/tia-collection" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Vital Spaces</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/vital-spaces" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/vital-spaces" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Vladem Contemporary</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/vladem" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/vladem" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Wheelwright Museum of the American Indian</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/experiences/wheelwright" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/experiences/wheelwright" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>What’s On (6)</summary>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Program, date and venue</th>
+<th>Practice</th>
+<th>Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Larry Bell: Improvisations</strong><br/>Oct 16, 2026 to Jan 11, 2027 · SITE SANTA FE</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/whats-on/b854c5ea-4041-43e6-a2ce-5b18f412b756" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/whats-on/4c1b30c7-f7a9-4fa8-916e-db1effc15f50" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Sara Genn: How to Build a Sky</strong><br/>Oct 16, 2026 to Feb 14, 2027 · SITE SANTA FE</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/whats-on/1b6071f4-5770-4a0e-9c4e-35f062a614c5" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/whats-on/828982e1-9801-4011-96f3-7dc2146dad5d" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>Sayre Gomez: Closed Forever</strong><br/>Oct 16, 2026 to Jan 11, 2027 · SITE SANTA FE</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/whats-on/70dc82f6-7eaa-4d3a-a9e8-29dc9516d919" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/whats-on/7e0c7ef2-9bb5-4a2a-96a0-d34886804e72" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>MAiR Closing Celebration</strong><br/>Dec 18, 2026 · 5:00 pm · Creativity Studio</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/whats-on/83ec9f3f-61b5-4357-8d54-76967b9480cc" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/whats-on/368d9376-8f8d-48e0-acbb-344a6262359d" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>In-Person Class: Creative Reset with Intuitive Watercolor</strong><br/>Dec 28, 2026 · 12:00 pm · Santa Fe Creativity Studio</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/whats-on/c7c1338c-e8ca-4520-8b32-d33824a77527" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/whats-on/c274c211-404f-42eb-84c4-8c9e35ec8b8a" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td><strong>In-Person Class: Color Theory for Vibrant Watercolors (2-Day Workshop)</strong><br/>Jan 8, 2027 to Jan 9, 2027 · 12:00 pm · Creativity Studio</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/whats-on/817419e5-55c1-44a2-926a-61130d33d1d3" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/whats-on/b5332fa1-fbd3-4f85-93c1-6f1b52eb049e" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>Dining (22)</summary>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Listing</th>
+<th>Practice</th>
+<th>Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bella’s Casa Chimayó</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/casa-chimayo" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/casa-chimayo" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Cafecito</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/cafecito" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/cafecito" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Café Pasqual’s</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/pasquals" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/pasquals" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Coyote Café</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/coyote-cafe" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/coyote-cafe" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Dolina Bakery &amp; Café</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/dolina" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/dolina" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Geronimo</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/geronimo" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/geronimo" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Horno</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/horno" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/horno" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Izanami</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/izanami" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/izanami" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Joseph’s Culinary Pub</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/josephs" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/josephs" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>La Boca</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/la-boca" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/la-boca" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>La Choza</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/la-choza" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/la-choza" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Market Steer Steakhouse</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/market-steer" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/market-steer" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Paloma</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/paloma" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/paloma" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Paper Dosa</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/paper-dosa" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/paper-dosa" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Rio Chama Prime Steakhouse</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/rio-chama" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/rio-chama" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Santa Fe Teahouse &amp; Bistro</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/santa-fe-teahouse" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/santa-fe-teahouse" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Santacafé</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/santacafe" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/santacafe" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Sazón</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/sazon" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/sazon" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>SkyFire</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/skyfire" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/skyfire" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Solymar Coastal Kitchen</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/solymar" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/solymar" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>The Compound Restaurant</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/the-compound" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/the-compound" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>The Shed</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/food/the-shed" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/food/the-shed" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary>Lodging (16)</summary>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Listing</th>
+<th>Practice</th>
+<th>Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bishop’s Lodge</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging/bishops-lodge" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging/bishops-lodge" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Drury Plaza Hotel in Santa Fe</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging/drury" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging/drury" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>El Rey Court</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging/el-rey" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging/el-rey" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Eldorado Hotel &amp; Spa</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging/eldorado" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging/eldorado" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Four Seasons Resort Rancho Encantado Santa Fe</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging/rancho-encantado" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging/rancho-encantado" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Hotel Santa Fe</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging/hotel-santa-fe" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging/hotel-santa-fe" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Hotel St. Francis</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging/hotel-st-francis" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging/hotel-st-francis" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Inn of the Turquoise Bear</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging/turquoise-bear" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging/turquoise-bear" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Inn on the Alameda</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging/inn-alameda" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging/inn-alameda" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>La Fonda on the Plaza</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging/la-fonda" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging/la-fonda" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Las Palomas</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging/las-palomas" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging/las-palomas" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Ojo Santa Fe Spa Resort</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging/ojo-santa-fe" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging/ojo-santa-fe" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Rosewood Inn of the Anasazi</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging/anasazi" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging/anasazi" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>Ten Thousand Waves</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging/ten-thousand-waves" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging/ten-thousand-waves" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>The Inn of the Five Graces</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging/five-graces" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging/five-graces" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+<tr>
+<td>The Mystic Santa Fe</td>
+<td><a href="https://artsouthwest-mvp1-rehearsal.onrender.com/santa-fe/lodging/the-mystic" rel="noopener noreferrer" target="_blank">Practice</a></td>
+<td><a href="https://artsouthwest.com/santa-fe/lodging/the-mystic" rel="noopener noreferrer" target="_blank">Production</a></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<p><a href="#a-weekend-in-six-steps">Back to the walkthrough</a> · <a href="#page-directory">Page directory</a> · <a href="#test-results">Test results</a></p>
+</main><footer><a href="#top">Back to top</a><a href="index.html">All testing guides</a></footer>
+</body></html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>ArtSouthwest review form</title>
+  <link rel="stylesheet" href="./vendor/pdf_viewer.css">
+  <link rel="stylesheet" href="./form.css">
+  <script type="module" src="./form.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a id="guide" href="./" target="_blank" rel="noopener noreferrer">Review guides</a>
+      <nav aria-label="Form pages">
+        <button id="prev" type="button" disabled>Previous</button>
+        <select id="page" aria-label="Page" disabled><option>Page</option></select>
+        <button id="next" type="button" disabled>Next</button>
+      </nav>
+      <button id="save" type="button" disabled>Download PDF</button>
+    </div>
+  </header>
+  <main>
+    <p id="status" role="status">Opening the form…</p>
+    <noscript>Please enable JavaScript for the browser form or download the PDF from your guide.</noscript>
+    <div id="paper" aria-label="Review form"></div>
+    <p><a id="blank" hidden download>Download a blank copy</a></p>
+  </main>
+</body>
+</html>

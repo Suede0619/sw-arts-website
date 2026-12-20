@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>ArtSouthwest account setup and access | ArtSouthwest</title>
+<link rel="stylesheet" href="guides.css">
+</head><body>
+<header><a class="brand" href="index.html">ArtSouthwest</a><a href="index.html">Testing guides</a></header>
+<main id="top"><h1>ArtSouthwest account setup and access</h1>
+<p class="aside">Website links open in a new tab or window. Come back here for the next step.</p>
+
+<p><strong>December 19, 2026</strong> · Follow steps 1–3 of the <a href="NEXT-STEPS.html" rel="noopener noreferrer" target="_blank">launch order</a> here. The project lead controls account settings and approves test recipients. The release operator handles deployment and verification. Keep keys, passwords, personal addresses, sign-in codes and recovery links out of chat and Git.</p>
+<h2 id="patron-launch-controls">Patron launch controls</h2>
+<h3 id="connect-spark-and-maps">Connect Spark and Maps</h3>
+<p><strong>1. Google Maps is live on both sites.</strong> The key owner confirmed the Maps Embed API selection. Google accepted the two catalog websites and rejected requests with an unrelated or missing referrer. <a href="https://github.com/Suede0619/taosarts/blob/main/ArtSouthwest/SESSION_STATE.md#december-19-google-maps-on-both-sites" rel="noopener noreferrer" target="_blank">Deployment results</a></p>
+<p><strong>For recovery only.</strong> Skip to <a href="#finish-production-patron-sign-in">patron sign-in</a> if the maps are working.</p>
+<ol>
+<li>In the ArtSouthwest Google account, use the Google Maps Platform tab that created the key. The project selector showed <strong>My First Project</strong> during setup. The project called <strong>ArtSouthwest</strong> showed an empty key list.</li>
+<li>Click <strong>Keys &amp; Credentials</strong> in the left sidebar, or open <a href="https://console.cloud.google.com/apis/credentials" rel="noopener noreferrer" target="_blank">Credentials</a> and confirm the selected project. Click the name <strong>Maps Platform API Key</strong>. Keep the key value hidden. If the expected key is missing, check the account and project before creating anything.</li>
+<li>Open <strong>Select API restrictions</strong>. For the dedicated map key, clear any other selections and choose <strong>Maps Embed API</strong>. Confirm that <strong>Selected APIs</strong> lists only that entry. If the key also serves another application, stop before changing its access.</li>
+<li>Under <strong>Website restrictions</strong>, confirm that these two rows are present. Use <strong>Add</strong> only for a missing address. The boxes next to existing rows can stay unchecked.
+<ul>
+<li>Practice uses <code>https://artsouthwest-mvp1-rehearsal.onrender.com/*</code></li>
+<li>Production uses <code>https://artsouthwest.com/*</code></li>
+</ul>
+</li>
+<li>Click <strong>Save</strong> if you changed a setting. Reopen the key and confirm the single API and both websites. Share only the status with the operator. <a href="https://developers.google.com/maps/api-security-best-practices#embed-api-rec" rel="noopener noreferrer" target="_blank">Google’s Embed guidance</a> · <a href="https://developers.google.com/maps/documentation/embed/get-api-key" rel="noopener noreferrer" target="_blank">Setup instructions</a></li>
+</ol>
+<p><strong>Operator check after a key change.</strong> Update only <code>GOOGLE_MAPS_EMBED_KEY</code> on practice. Deploy and test manual and Spark routes before repeating on production. Reopen a saved route with several addresses and select <strong>View map</strong>. Check that Google draws the street route inside the page. On a phone, open each directions link and compare the stop order and travel mode. <a href="TEAM-SITE-REVIEW.html#f-follow-and-share-a-route" rel="noopener noreferrer" target="_blank">Review F2 and F3</a></p>
+<p><strong>Spark is already live.</strong> <a href="https://artsouthwest-mvp1-rehearsal.onrender.com/routes" rel="noopener noreferrer" target="_blank">Practice</a> and <a href="https://artsouthwest.com/routes" rel="noopener noreferrer" target="_blank">production</a> use separate Neon AI Gateway credentials. No direct OpenAI key is needed. Check the shared credit balance in <a href="https://console.neon.tech/" rel="noopener noreferrer" target="_blank">Neon</a>. For any future rotation, keep each branch’s <code>NEON_AI_GATEWAY_BASE_URL</code> and <code>NEON_AI_GATEWAY_TOKEN</code> together in the correct service. <a href="https://neon.com/docs/ai-gateway/authentication" rel="noopener noreferrer" target="_blank">Gateway authentication</a></p>
+<h3 id="finish-production-patron-sign-in">Finish production patron sign-in</h3>
+<p><strong>2. Test the two approved accounts.</strong> The production sender and session settings are in place. Public registration remains closed. <a href="https://github.com/Suede0619/taosarts/blob/main/ArtSouthwest/SESSION_STATE.md#december-19-production-patron-sign-in-test" rel="noopener noreferrer" target="_blank">Deployment record</a></p>
+<ol>
+<li><strong>Inbox owners</strong> check Inbox and Spam for the ArtSouthwest tests. Record only whether each message arrived and when. Let the initial test codes expire. Keep codes and message contents private.</li>
+<li><strong>Tester A</strong> opens <a href="https://artsouthwest.com/saved#account" rel="noopener noreferrer" target="_blank">Production Account</a> in a clean browser profile, selects <strong>Sign in</strong>, enters the first approved email address and selects <strong>Email me a code</strong>. Enter the new six-digit code on the site and select <strong>Sign in</strong>. Guest saves can import on sign-in.</li>
+<li>Save one place and a named route. On a second device, open the same production page, sign in with the same address and a fresh code, and check <a href="https://artsouthwest.com/saved#saved" rel="noopener noreferrer" target="_blank">Saved</a> and <a href="https://artsouthwest.com/saved#routes" rel="noopener noreferrer" target="_blank">My Routes</a>. Change one bookmark, refresh the first device and verify the update.</li>
+<li><strong>Tester B</strong> signs in with the other approved address in a separate clean browser profile. Confirm that the first account’s saves and route stay private. On both accounts select <strong>Sign out</strong>, use Back and refresh. The <a href="TEAM-SITE-REVIEW.html#g-return-on-another-device" rel="noopener noreferrer" target="_blank">team account checks</a> use practice. Keep the two sites separate.</li>
+<li><strong>Release operator</strong> records the results before opening registration. Stop if a message fails to arrive, sign-out fails or testers see another account’s records. Restore guest mode if needed. Keep public registration closed until the release decision.</li>
+</ol>
+<p><strong>Sender maintenance.</strong> The approved Gmail account currently serves both artist mail and patron codes. Coordinate any password rotation across both services. In the <a href="https://console.neon.tech/" rel="noopener noreferrer" target="_blank">Neon Console</a>, verify the production branch and open <strong>Settings → Better Auth → Custom SMTP provider</strong>. Keep the sender name <strong>ArtSouthwest</strong>. Use the <a href="https://neon.com/docs/auth/production-checklist" rel="noopener noreferrer" target="_blank">Neon production instructions</a> and <a href="https://dashboard.render.com/" rel="noopener noreferrer" target="_blank">Render environment settings</a>. Repeat delivery checks for each service after a change.</p>
+<h2 id="live-artist-review-email">Live artist review email</h2>
+<p><strong>3. Approve an inbox check.</strong> The production artist sender is configured. An earlier test marked both an artist receipt and a curator alert sent. The December 19 connection check sent no messages. Inbox delivery and working private links still need a fresh check.</p>
+<ol>
+<li>Confirm the authorized artist test inbox and the curator who will check the staff inbox. Agree on the messages allowed for a single controlled test. Keep production publication subject to the curator’s separate decision.</li>
+<li>The operator uses <a href="https://artist.artsouthwest.com/" rel="noopener noreferrer" target="_blank">artist intake</a> and the curator uses <a href="https://curator.artsouthwest.com/review" rel="noopener noreferrer" target="_blank">Submissions</a>. Match receipt and alert to the same submission. Verify that the alert requires staff sign-in and opens the correct record.</li>
+<li>Check <a href="https://artist.artsouthwest.com/resume?recover=1" rel="noopener noreferrer" target="_blank">recovery</a>, a correction request and resubmission. Verify the first publication notice with a real, approved listing. Keep fictional test work out of the public catalog.</li>
+<li>Compare the <a href="https://curator.artsouthwest.com/review?section=mail" rel="noopener noreferrer" target="_blank">mail queue</a> with what arrived in each inbox. Record the time, message type, recipient role and result privately. Stop on a missing message, wrong recipient or misdirected link. Avoid retrying the queue in bulk.</li>
+</ol>
+<p>Patron codes go through Neon Auth. Newsletters have their own <a href="MVP-LAUNCH.html#mailchimp" rel="noopener noreferrer" target="_blank">Mailchimp approval and delivery checks</a>. Test each delivery path separately.</p>
+<h3 id="render-access-verified">Render access verified</h3>
+<p>The existing release key wrote and verified Spark settings on both services on December 19. Skip the recovery instructions below while this access works. Use <code>artsouthwest-mvp1-rehearsal</code> for practice and <code>artsouthwest-web</code> for production. <a href="https://dashboard.render.com/" rel="noopener noreferrer" target="_blank">Render Dashboard</a> · <a href="https://render.com/docs/api-keys#change-key-permissions" rel="noopener noreferrer" target="_blank">API key permissions</a></p>
+<h2 id="task-1--restore-render-access-complete">Task 1 · Restore Render access (complete)</h2>
+<p><strong>Recovery only.</strong> The release key works. Use these instructions only if it is lost or revoked and the replacement has been authorized.</p>
+<ol>
+<li><a href="https://dashboard.render.com/" rel="noopener noreferrer" target="_blank">Open Render</a> and sign in with the account you use for ArtSouthwest.</li>
+<li>Use the workspace switcher to select the workspace that contains <strong>artsouthwest-web</strong>. Open that service and confirm that it lists <code>artsouthwest.com</code> under <strong>Settings → Custom Domains</strong>. If you cannot see the service, stop and tell me which workspaces you can see.</li>
+<li>Click your avatar, select <strong>Account Settings</strong>, and find the <strong>API Keys</strong> section. Click <strong>Create API key</strong>. <a href="https://render.com/docs/api-keys" rel="noopener noreferrer" target="_blank">Render’s API key instructions</a></li>
+<li>Name it <code>ArtSouthwest release operator</code>. Select the workspace from step 2. Under services, grant <strong>Read &amp; write</strong> for web services and <strong>Read &amp; write</strong> for environment variables and secret files. Leave unrelated permissions off. If those choices are unavailable, stop and tell me which permission is missing.</li>
+<li>Click <strong>Generate API key</strong>, then copy the key. Render shows the full value once. Save the key privately in your password manager before closing the dialog.</li>
+<li>On your Mac, open <strong>Finder</strong>, press <strong>Command–Shift–G</strong>, and paste <code>~/Documents/DREAMS/TAOS/ART/ArtSouthwest/artist_webform/</code>. Press <strong>Return</strong>. If <code>.env</code> is hidden, press <strong>Command–Shift–Period</strong> to reveal it.</li>
+<li>Open <code>.env</code> in a plain-text editor. Find the existing <code>RENDER_API_KEY=</code> line and replace only the value after <code>=</code> with the new key. Save the file under the same name. This is the existing private credential file and is excluded from Git. Keep the key out of chat, screenshots and email.</li>
+<li>Tell me <strong>“Render key updated.”</strong> I’ll check whether the key can see the service. Keep the previous key until the replacement is verified and you know it has no other users.</li>
+</ol>
+<h2 id="task-2--set-up-the-transactional-email-sender">Task 2 · Set up the transactional email sender</h2>
+<p><strong>Recovery only.</strong> The production sender is enabled. Use these instructions only to replace a failed or revoked credential. Keep the current working setup in place during the launch review.</p>
+<p>The configured ArtSouthwest Gmail inbox sends artist mail and receives curator alerts and replies. Confirm the approved account privately before changing credentials.</p>
+<h3 id="a-create-a-google-app-password">A. Create a Google App Password</h3>
+<ol>
+<li><a href="https://myaccount.google.com/" rel="noopener noreferrer" target="_blank">Open your Google Account</a> and check the account picker in the top right. Select the approved ArtSouthwest Gmail account before changing any settings.</li>
+<li>Open <a href="https://myaccount.google.com/signinoptions/two-step-verification" rel="noopener noreferrer" target="_blank">2-Step Verification</a>. If it is <strong>On</strong>, continue. If it is off, follow Google's prompts to turn it on for this account. <a href="https://support.google.com/accounts/answer/185833" rel="noopener noreferrer" target="_blank">Google's App Password instructions</a></li>
+<li>Open <a href="https://myaccount.google.com/apppasswords" rel="noopener noreferrer" target="_blank">App Passwords</a>. If Google asks you to sign in again, confirm the account is still the approved ArtSouthwest Gmail account.</li>
+<li>Enter <strong>ArtSouthwest website mail</strong> in the app name field. Click <strong>Create</strong>. If Google says App Passwords are unavailable, stop and tell me the exact message. I can evaluate a Google authorization flow as the alternative.</li>
+<li>Copy the generated App Password into your password manager. When putting it into Render, remove any spaces Google shows between groups. Use the App Password only in Render's secret setting and keep it out of chat.</li>
+</ol>
+<h3 id="b-add-gmail-to-your-current-render-environment-screen">B. Add Gmail to your current Render Environment screen</h3>
+<p>For a planned credential replacement, open <a href="https://dashboard.render.com/" rel="noopener noreferrer" target="_blank">Render</a> and choose <strong>artsouthwest-web → Environment → Edit</strong>. Update only the credential in <code>SMTP_URL</code>. Retain the verified sender, reply address, curator recipient and production mail setting. Choose <strong>Save only</strong> and coordinate deployment with the release operator. <a href="https://render.com/docs/configure-environment-variables" rel="noopener noreferrer" target="_blank">Render settings</a> · <a href="https://support.google.com/mail/answer/7104828" rel="noopener noreferrer" target="_blank">Google SMTP settings</a></p>
+<h3 id="c-turn-on-production-mail-after-the-curator-release-is-live">C. Turn on production mail after the curator release is live</h3>
+<p><strong>Completed.</strong> The live artist service already sends mail. Leave its enablement setting unchanged. After an authorized credential replacement, repeat the <a href="#live-artist-review-email">inbox check</a>.</p>
+</main><footer><a href="#top">Back to top</a><a href="index.html">All testing guides</a></footer>
+</body></html>
