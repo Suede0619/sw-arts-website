@@ -405,6 +405,59 @@ test('Spark keeps morning and afternoon times in chronological order across noon
   await expect(entries.last()).toContainText('p.m. · Estimated sunset');
 });
 
+test('Spark opens one map for a full day and keeps a private start out of saved directions',async({page})=>{
+  await preview(page);
+  const start=[36.4054,-105.5761];
+  await page.context().grantPermissions(['geolocation']);
+  await page.context().setGeolocation({latitude:start[0],longitude:start[1]});
+  await page.route('https://www.google.com/**',route=>route.fulfill({contentType:'text/html',body:'Map'}));
+  await page.route('https://visit.test/api/visit-app/session',route=>route.fulfill({json:{demo:true,aiAvailable:true,mapsEmbedKey:'example'}}));
+  const stops=Array.from({length:8},(_,i)=>({id:'place-'+i,name:'Gallery '+i,street:(i+1)+' Main St',
+    time:(10+i)+':00',endTime:(10+i)+':30',duration:30}));
+  const note='12 min free after the last stop. Travel times are estimates.';
+  await page.route('https://visit.test/api/routes',route=>route.fulfill({json:{
+    mode:'ai',note,stops,origin:'Your location',originPoint:route.request().postDataJSON().location
+  }}));
+  await page.goto('https://visit.test/routes');
+  const locate=page.getByRole('button',{name:'Use my current location'});
+  await expect(locate).toHaveAccessibleDescription(/Google Maps receives it/);
+  await locate.click();
+  await expect(page.getByRole('button',{name:'Use selected landmark instead'})).toBeVisible();
+  await page.getByLabel('Getting around').selectOption('drive');
+  await page.getByRole('button',{name:'Build route',exact:true}).click();
+  const output=page.locator('.spark-output');
+  await expect(output.locator('.eyebrow')).toHaveText('Spark');
+  await expect(output.locator('h2 + p')).toHaveText('8 stops. '+note);
+  await expect(page.locator('.visit-status')).toBeEmpty();
+  await expect(page.locator('body')).not.toContainText(/\bAI\b|Show map using my location|I found \d+ stops/);
+  const frame=output.locator('.route-directions iframe');
+  const action=output.locator('.route-directions a');
+  await expect(frame).toBeVisible();
+  await expect(action).toHaveText(['Open in Google Maps']);
+  const embed=new URL(await frame.getAttribute('src'));
+  const link=new URL(await action.getAttribute('href'));
+  expect(embed.pathname).toBe('/maps/embed/v1/directions');
+  expect(link.pathname).toBe('/maps/dir/');
+  expect(link.searchParams.has('key')).toBe(false);
+  expect(link.searchParams.get('travelmode')).toBe('driving');
+  expect(embed.searchParams.get('mode')).toBe('driving');
+  const addresses=stops.map(stop=>stop.street+', Taos, NM');
+  for(const {searchParams} of [embed,link]){
+    expect(searchParams.get('origin')).toBe(start.join(','));
+    expect(searchParams.get('waypoints').split('|')).toEqual(addresses.slice(0,-1));
+    expect(searchParams.get('destination')).toBe(addresses.at(-1));
+  }
+  await page.getByLabel('Route name').fill('A full day');
+  await page.getByRole('button',{name:'Save route',exact:true}).press('Enter');
+  await expect(page.getByRole('heading',{name:'A full day'})).toBeVisible();
+  await page.getByRole('button',{name:'Open in Spark'}).click();
+  await expect(frame).toBeVisible();
+  for(const url of [await action.getAttribute('href'),await frame.getAttribute('src')]){
+    expect(new URL(url).searchParams.get('origin')).toBe(addresses[0]);
+    expect(url).not.toContain(String(start[0]));
+  }
+});
+
 test('Spark keeps the map and actual dates linked and reopens a named route',async({page})=>{
   const requests=[];
   await preview(page,{onPlan:request=>requests.push(request)});
@@ -432,6 +485,7 @@ test('Spark keeps the map and actual dates linked and reopens a named route',asy
   await expect(page.getByRole('dialog')).toContainText('1:00 p.m. – 1:30 p.m.');
   await page.getByRole('button',{name:'Move to next day'}).click();
   await expect(page.getByRole('button',{name:'Fri, Apr 2, 2027'})).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.spark-output h2 + p')).toHaveText('1 stop. Fixture hours');
   await page.getByRole('button',{name:'1. Wilder Nightingale Fine Art'}).click();
   await page.getByRole('button',{name:'Move to first day'}).click();
   await expect(page.locator('.spark-output h2')).toHaveText('Thu, Apr 1, 2027');
@@ -445,7 +499,7 @@ test('Spark keeps the map and actual dates linked and reopens a named route',asy
   await expect(page.getByRole('heading',{name:'Taos with a friend'})).toBeVisible();
   await expect(page.locator('.route-time').first()).toContainText('12:00 p.m. – 12:30 p.m.');
   await page.getByRole('button',{name:'Open in Spark'}).click();
-  await expect(page.getByRole('link',{name:'Open the route in Google Maps'})).toHaveAttribute('href',/waypoints/);
+  await expect(page.getByRole('link',{name:'Open in Google Maps'})).toHaveAttribute('href',/waypoints/);
   await expect(page.getByRole('checkbox',{name:'Galleries'})).toBeChecked();
   await page.getByRole('button',{name:'Update route',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Taos with a friend'})).toHaveCount(1);
@@ -661,7 +715,7 @@ test('manual map numbers match the route across an unavailable stop',async({page
   await page.goto('https://visit.test/saved#routes');
   await page.getByRole('button',{name:'View map'}).click();
   await expect(page.locator('.street-pin')).toHaveText(['1','3']);
-  const directions=new URL(await page.getByRole('link',{name:'Open the route in Google Maps'}).getAttribute('href'));
+  const directions=new URL(await page.getByRole('link',{name:'Open in Google Maps'}).getAttribute('href'));
   expect(directions.searchParams.get('origin')).toContain('238 Ledoux');
   expect(directions.searchParams.get('destination')).toContain('233 Paseo');
 });
