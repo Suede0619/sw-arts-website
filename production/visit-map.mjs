@@ -165,7 +165,9 @@ export function routeView({plan,date,label,openStop,el,button,image,stopItem,map
       text.append(el('p',stop.time+'–'+stop.endTime,'eyebrow'),action,el('p',stop.street,'visit-muted'));
       const transit=[stop.travelMinutes && stop.travelMinutes+' min travel',stop.wait && stop.wait+' min until open'].filter(Boolean);
       if(transit.length)text.append(el('p',transit.join(' · '),'visit-muted'));
-      row.append(image(stopItem(stop)),text);
+      const photo=image(stopItem(stop));
+      if(photo)row.append(photo);
+      row.append(text);
     } else row.append(el('span',time+' · '+title));
     list.append(row);
   }

@@ -41,6 +41,7 @@
 .event-calendar .editorial-empty .text-link { margin-top:.75rem; }
 
 .event-detail .eyebrow { color:var(--clay); }
+.event-copy:only-child { grid-column:1/-1; max-width:48rem; }
 .event-copy h1 { margin:.5rem 0 1rem; }
 .event-copy p { max-width:65ch; margin-block-end:.75rem; }
 .event-facts { margin:1.25rem 0; border-top:1px solid var(--line); }
@@ -105,20 +106,14 @@
   .event-controls .button { padding-inline:.4rem; }
 }
 
-/* Keep the presenting venue in view as visitors compare dates. */
-.event-index { display:flex; flex-wrap:wrap; gap:.5rem 1.5rem; margin-block:1rem; }
-.event-index .text-link { white-space:normal; }
-.event-venue { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:clamp(1.25rem,4vw,4.5rem); }
-.event-venue-intro { align-self:start; }
-.event-venue h2 { margin:0 0 1.25rem; text-wrap:balance; }
 .event-figure { margin:0; }
 .event-figure img { display:block; width:100%; height:auto; object-fit:contain; background:var(--wash); }
-.event-venue .event-figure img { max-height:56vh; }
 .calendar-row .event-figure img { aspect-ratio:3/2; }
 .event-program { min-width:0; overflow-wrap:anywhere; }
 .event-program + .event-program { border-top:1px solid var(--line); margin-top:1rem; padding-top:1.625rem; }
 .event-program .eyebrow { margin-bottom:.375rem; color:var(--clay); }
-.event-program h3, .event-sample h3 { font-size:clamp(1.5rem,2vw,1.875rem); line-height:1.15; margin:0 0 .625rem; letter-spacing:-.02em; }
+.event-lineup h3, .event-program h3, .event-sample h3 { font-size:18px; }
+.event-program h3, .event-sample h3 { line-height:1.22; margin:0 0 .625rem; letter-spacing:-.02em; }
 .event-title:hover, .event-title:focus-visible { text-decoration:underline; text-underline-offset:.12em; }
 .event-program p { margin:0; max-width:70ch; line-height:1.55; }
 .event-program .event-where { margin-top:.65rem; color:var(--muted); }
@@ -129,7 +124,7 @@
 .event-occurrence .event-actions { gap:1rem; margin-inline-start:auto; }
 .event-occurrence .button { padding:.45rem .875rem; }
 @media (min-width:901px) {
-  .event-venue-intro { position:sticky; top:2rem; }
+  .event-grid .calendar-row:only-child .event-programs:only-child { grid-column:1/-1; max-width:48rem; }
   .event-grid .calendar-row:only-child {
     display:grid; grid-column:1/-1; grid-template-columns:minmax(0,2fr) minmax(0,3fr);
     gap:clamp(1.25rem,4vw,4.5rem); align-items:center; border-bottom:0;
@@ -137,10 +132,6 @@
 }
 @media (min-width:1101px) {
   .event-grid:has(> :nth-child(2):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); }
-}
-@media (max-width:900px) {
-  .event-venue { grid-template-columns:1fr; }
-  .event-venue .event-figure img { max-height:42vh; }
 }
 @media (max-width:540px) {
   .event-occurrence .event-actions { gap:.75rem; width:100%; }

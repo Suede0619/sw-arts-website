@@ -88,6 +88,7 @@ test('single and repeat dates keep the same footer before and after filtering',a
     }
     for(const width of [1440,390,320]) {
       await page.setViewportSize({width,height:900});
+      for(const title of await grid.locator('.event-title').all()) await expect(title).toHaveCSS('font-size','18px');
       const bottoms=await grid.locator('.event-occurrence:last-child').evaluateAll(items=>items.map(el=>el.getBoundingClientRect().bottom));
       if(width===1440)expect(bottoms[0]).toBeCloseTo(bottoms[1],0);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
@@ -103,6 +104,7 @@ test('calendar, event and submission fill the shared grid and fit a narrow scree
       expect(await page.evaluate(()=>document.documentElement.scrollWidth),path+' at '+width).toBe(width);
       expect(await page.locator('main .full-section').first().evaluate(el=>el.clientWidth)).toBe(Math.min(width,1600));
       if(path.startsWith('/submit')) {
+        await expect(page.locator('.event-sample h3')).toHaveCSS('font-size','18px');
         const columns=await page.locator('.event-form-column').evaluateAll(items=>items.map(el=>el.getBoundingClientRect().top));
         expect(columns[0]===columns[1]).toBe(width>900);
       }
@@ -174,10 +176,31 @@ test('one poster covers repeated performances while every date keeps its own act
   ];
   const {html}=catalog.render('/taos/whats-on',[],{editorial:{...editorial,upcoming:entries}});
   expect(html.match(/src="\/assets\/event-gallery.webp"/g)).toHaveLength(1);
-  expect(html.match(/src="\/assets\/event.webp"/g)).toHaveLength(1);
+  expect(html).not.toContain('src="/assets/event.webp"');
   for(const row of entries){
     expect(html).toContain('data-save="/taos/whats-on/'+row.id+'"');
     expect(html).toContain('event='+row.id+'&amp;day='+row.startDate);
     expect(html).toContain('href="/taos/whats-on/'+row.id+'"');
   }
+});
+
+test('a program without a reviewed photo stays available without borrowing another image', async ({page})=>{
+  const rows=[
+    {...upcoming[0],id:'one',image:'',title:'A watercolor class'},
+    {...upcoming[0],id:'two',image:undefined,title:'A second class'},
+    {...upcoming[0],id:'three',image:'/assets/event-concert.webp',title:'A concert'},
+  ];
+  const feed={...editorial,upcoming:rows,all:rows};
+  for (const [path,selector] of [['/taos','.event-lineup'],['/taos/whats-on','.event-grid']]) {
+    await page.setContent(catalog.render(path,[],{editorial:feed}).html);
+    const grid=page.locator(selector);
+    await expect(grid.locator('h3')).toHaveCount(3);
+    await expect(grid.locator('img')).toHaveCount(1);
+    await expect(grid.locator('img')).toHaveAttribute('src',rows[2].image);
+    for(const row of rows) await expect(grid.locator('[data-save="/taos/whats-on/'+row.id+'"]')).toHaveCount(1);
+  }
+  await page.setContent(catalog.render('/taos/whats-on/one',[],{editorial:feed}).html);
+  await expect(page.locator('.event-detail img')).toHaveCount(0);
+  await expect(page.locator('.event-detail h1')).toHaveText(rows[0].title);
+  await expect(page.locator('.event-detail [data-save]')).toHaveCount(1);
 });

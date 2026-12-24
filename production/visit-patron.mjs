@@ -31,7 +31,7 @@ function estimate(item) {
 const duration=minutes=>[minutes>=60?Math.floor(minutes/60)+' hr':'',minutes%60?minutes%60+' min':''].filter(Boolean).join(' ');
 
 export function patron(ui,state,collection) {
-  const {el,button,field,choices,labeled,link,open,dialog,view,heading,image,announce,indexed,details}=ui;
+  const {el,button,field,choices,labeled,link,open,dialog,view,heading,image,listingPhoto,announce,indexed,details}=ui;
   const saved=()=>Object.keys(state.decisions()).filter(id=>state.decisions()[id]==='saved').reverse().map(id=>indexed.get(id)).filter(Boolean);
   const panel=(tag='section')=>el(tag,null,'patron-panel');
   const row=()=>el('div',null,'patron-row');
@@ -56,9 +56,6 @@ export function patron(ui,state,collection) {
     bar.append(link('Discover',state.href('now'),'spark-link'));
     view.append(bar);
   }
-  function photoOf(item) {
-    return item && image(item) || image({image:'/assets/abstract-study-card.webp',alt:'Decorative artwork'});
-  }
   function titleOf(item,tag='h3'){
     const title=el(tag,null,'route-title');
     if(item.link)title.append(link(item.title,item.link));
@@ -68,10 +65,10 @@ export function patron(ui,state,collection) {
   function card(item,fromSaved=false) {
     const block=el('article',null,'patron-card patron-object');
     if(fromSaved)block.dataset.savedObject=item.id;
-    const photo=photoOf(item);
-    if(item.link){
+    const photo=listingPhoto(item);
+    if(photo && item.link){
       const art=link('',item.link);art.tabIndex=-1;art.setAttribute('aria-hidden','true');art.append(photo);block.append(art);
-    }else block.append(photo);
+    }else if(photo)block.append(photo);
     const copy=el('div');
     block.dataset.type=item.type;
     copy.append(el('p',metadata([item.kind,markets[item.city]]),'eyebrow'),titleOf(item));
@@ -253,7 +250,9 @@ export function patron(ui,state,collection) {
     date.onchange=()=>{if(autoName)name.value=defaultName(item,date.value);};
     const stop=el('div',null,'route-object'),info=el('div');
     info.append(titleOf(item),el('p',metadata([item.area,when(item)]),'visit-muted'));
-    stop.append(photoOf(item),info);
+    const photo=listingPhoto(item);
+    if(photo)stop.append(photo);
+    stop.append(info);
     box.append(stop,labeled('Route',choose),nameLabel,labeled('Visit date',date),save,report);
     box.onsubmit=async event=>{
       event.preventDefault();save.disabled=true;
@@ -487,7 +486,9 @@ export function patron(ui,state,collection) {
       copy.append(title);
       if(stop.address)copy.append(el('p',stop.address,'visit-muted'));
       if(stop.info)copy.append(el('p',stop.info,'visit-muted'));
-      entry.append(photoOf(stop.item),copy);
+      const photo=listingPhoto(stop.item);
+      if(photo)entry.append(photo);
+      entry.append(copy);
       if(!record.plan)entry.append(editor(record,day,list,entry,stop,index));
       list.append(entry);
     });
