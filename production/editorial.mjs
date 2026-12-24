@@ -16,7 +16,12 @@ const href=row=>'/'+row.city+'/whats-on/'+row.id;
 const nicePrice=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);
 const todayInNM=()=>new Intl.DateTimeFormat('en-CA',{ timeZone:'America/Denver',year:'numeric',month:'2-digit',day:'2-digit' }).format(new Date());
 
-function calendarRange(editorial,query) {
+// Calendar tabs and the global city menu share the same validated dates.
+export function calendarSuffix(start,end) {
+  return start ? '?day='+start+(end!==start?'&amp;until='+end:'') : '';
+}
+
+export function calendarRange(editorial,query) {
   const today=editorial.day||todayInNM();
   const last=editorial.through||shift(today,366);
   const from=query.get('day');
@@ -105,10 +110,8 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
     return cards.size ? `<section class="event-section" id="programs">
       <div class="event-grid">${[...cards.values()].map(items=>listing(items,day)).join('')}</div></section>` : '';
   }
-  function calendar(city,editorial,query) {
+  function calendar(city,editorial,{today,last,day,until,presets}) {
     const home='/'+city+'/whats-on';
-    const {today,last,day,until,presets}=calendarRange(editorial,query);
-    const suffix=(start,end)=>start?'?day='+start+(end!==start?'&amp;until='+end:''):'';
     const rows=(editorial.upcoming||editorial.week||[]).filter(row=>row.city===city&&available(row)&&
       row.startDate<=(until||last)&&(row.endDate||row.startDate)>=(day||today))
       .sort((a,b)=>Number(a.kind==='exhibition')-Number(b.kind==='exhibition')||
@@ -119,9 +122,9 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
         ${link('/submit-event?city='+city,'Submit an event','button secondary')}
         ${editorial.issueList?.length?link('/weekly','Weekly roundup'):''}</div></div>
       <nav class="tabs" aria-label="Calendar city">${Object.entries(cityNames).map(([key,label])=>
-        `<a href="/${key}/whats-on${suffix(day,until)}" ${city===key?'aria-current="page" class="active"':''}>${label}</a>`).join('')}</nav>
+        `<a href="/${key}/whats-on${calendarSuffix(day,until)}" ${city===key?'aria-current="page" class="active"':''}>${label}</a>`).join('')}</nav>
       <div class="event-controls"><nav class="event-actions" aria-label="Calendar dates">${presets.map(([title,start,end])=>
-        `<a class="button secondary" href="${home}${suffix(start,end)}" ${start===day&&end===until?'aria-current="true"':''}>${title}</a>`).join('')}</nav>
+        `<a class="button secondary" href="${home}${calendarSuffix(start,end)}" ${start===day&&end===until?'aria-current="true"':''}>${title}</a>`).join('')}</nav>
         <button type="button" hidden class="button secondary event-range" aria-controls="date-range" aria-expanded="${Boolean(day&&!presets.some(([,start,end])=>start===day&&end===until))}">Choose dates</button>
         <form method="get" action="${home}" class="event-dates" id="date-range">
           <label>From<input type="date" name="day" value="${day}" min="${today}" max="${last}" required></label>

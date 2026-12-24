@@ -119,3 +119,25 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('.art-card h3')).toHaveText(['Cliffs', 'Rain']);
   });
 });
+
+test('directory search works without accents and recovers from no matches by keyboard', async ({ page }) => {
+  await serveCatalog(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('https://catalog.test/taos/art');
+  const search = page.getByRole('searchbox');
+  const cards = page.locator('.art-card:visible');
+  const count = await cards.count();
+  await search.fill(' CANON ');
+  await expect(cards.locator('h3')).toHaveText(['Cliffs']);
+  await cards.getByRole('button', { name: /Save Cliffs/ }).click();
+  await expect(page.locator('.plan-link')).toHaveAccessibleName('Saved 1');
+  await search.fill('no such work');
+  await expect(cards).toHaveCount(0);
+  const clear = page.getByRole('button', { name: 'Clear search' });
+  await clear.focus();
+  await clear.press('Enter');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+  await expect(cards).toHaveCount(count);
+  await expect(page.locator('[data-save][aria-pressed=true]')).toHaveCount(1);
+});

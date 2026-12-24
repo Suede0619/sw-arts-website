@@ -42,13 +42,14 @@ export function collections(ui, state) {
     const account=state.session().user?.id;
     if(!account||(!force&&loaded===account))return;
     if(pending&&!force)return pending;
-    pending=Promise.all([request('/visit-app/works'),request('/visit-app/offers')]).then(([rows,offers])=>{
-      if(state.session().user?.id!==account)return;
+    const task=Promise.all([request('/visit-app/works'),request('/visit-app/offers')]).then(([rows,offers])=>{
+      if(pending!==task || state.session().user?.id!==account)return;
       market={ ...rows, offers };loaded=account;
-    }).finally(()=>{pending=null;});
-    return pending;
+    }).finally(()=>{if(pending===task)pending=null;});
+    pending=task;
+    return task;
   }
-  function reset() {onlyFollowing=false;section='My art';filter='All';market={mine:[],others:[],offers:[]};loaded=null;}
+  function reset() {onlyFollowing=false;section='My art';filter='All';market={mine:[],others:[],offers:[]};loaded=pending=null;}
   function demoCheckout(item) {
     if (!item.demo || !state.session().demo) return;
     const box=el('div');
@@ -182,7 +183,8 @@ export function collections(ui, state) {
         const result=await apiWrite('/offers',{id,workId:item.id,message:message.value, ...(amount.value?{amount:priceInCents(amount.value)}:{})});
         await load(true);
         const found=market.offers.find(entry=>entry.id===result.id);
-        if(found)await thread(found);else dialog.close();
+        if(!box.isConnected || !dialog.open)return;
+        if(found)await thread(found,box);else dialog.close();
         state.refresh();
       }catch(error){report.textContent=error.message;}
       finally{go.disabled=false;}
@@ -195,10 +197,16 @@ export function collections(ui, state) {
     if(item.visibility==='sale')block.append(el('p','Test listing · '+money(item.price)),button('Make an offer or message',()=>offerForm(item),'button'));
     open(item.title,block);
   }
-  async function thread(offer) {
+  async function thread(offer,source) {
+    const viewer=state.session().user?.id;
+    const current=()=>viewer && viewer===state.session().user?.id && source.isConnected &&
+      (dialog.contains(source)?dialog.open:!dialog.open);
+    if(!current())return;
     const box=el('div');
     box.append(el('p',steps[offer.state]+(offer.turn?' · Your turn':'')+' '+money(offer.amount||null)));
     const messages=await request('/visit-app/offers/'+offer.id+'/messages').catch(error=>[{message:error.message}]);
+    // A slow response must never reopen private messages after leaving the offer or signing out.
+    if(!current())return;
     for(const item of messages) box.append(el('p',(item.mine?'You: ':'')+item.message,'visit-message'));
     const form=el('form');
     const message=field('textarea','message','',{maxlength:'1000'});
@@ -211,7 +219,7 @@ export function collections(ui, state) {
       try {
         await apiWrite('/offers/'+offer.id+'/actions',{id:crypto.randomUUID(),action:actionName,
           ...(message.value.trim()?{message:message.value}:{}),...(amount.value?{amount:priceInCents(amount.value)}:{}),...(url.value?{url:url.value}:{})});
-        await load(true);await thread(market.offers.find(row=>row.id===offer.id)||offer);state.refresh();
+        await load(true);await thread(market.offers.find(row=>row.id===offer.id)||offer,box);state.refresh();
       }catch(error){report.textContent=error.message;}
       finally{for(const control of buttons.querySelectorAll('button'))control.disabled=false;}
     }
@@ -255,8 +263,15 @@ export function collections(ui, state) {
   function draw() {
     heading('My Collection','Keep a private record of your art. Choose which pieces other collectors can see.');
     if(state.session().user && loaded!==state.session().user.id) {
-      view.append(el('p','Loading your collection…','visit-muted'));
-      load().then(()=>{if(loaded)state.refresh();}).catch(error=>announce(error.message));return;
+      const loading=el('p','Loading your collection…','visit-muted');
+      view.append(loading);
+      load().then(()=>{if(loaded && loading.isConnected)state.refresh();}).catch(error=>{
+        if(!loading.isConnected)return;
+        loading.textContent=error.message;
+        loading.setAttribute('role','alert');
+        loading.after(button('Try again',state.refresh,'button secondary'));
+      });
+      return;
     }
     const choicesBar=el('nav',null,'visit-actions');choicesBar.setAttribute('aria-label','Collection sections');
     for(const name of ['My art','Other collectors','Offers','Purchases']) {
@@ -293,7 +308,14 @@ export function collections(ui, state) {
         else view.append(el('p','Collector sharing requires an account. Sign-in is unavailable on this site.'));
         return;
       }
-      const refresh=button('Refresh',async event=>{event.currentTarget.disabled=true;try{await load(true);state.refresh();}catch(error){announce(error.message);}});
+      const refresh=button('Refresh',async()=>{
+        refresh.disabled=true;
+        try {
+          await load(true);
+          if(refresh.isConnected){announce('');state.refresh();}
+        } catch(error){if(refresh.isConnected)announce(error.message);}
+        finally {refresh.disabled=false;}
+      });
       if(section==='Other collectors') {
         const controls=el('div',null,'visit-actions');
         const follow=button('Following',()=>{onlyFollowing=!onlyFollowing;state.refresh();});
@@ -304,7 +326,7 @@ export function collections(ui, state) {
       } else {
         view.append(refresh);
         for(const row of market.offers) view.append(el('p',steps[row.state]+(row.turn?' · Your turn':'')),
-          button('Open offer for '+row.title,()=>thread(row).catch(error=>announce(error.message))));
+          button('Open offer for '+row.title,event=>thread(row,event.currentTarget).catch(error=>announce(error.message))));
         if(!market.offers.length)view.append(el('p','No offers or messages yet.'));
       }
       return;

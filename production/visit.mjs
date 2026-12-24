@@ -217,7 +217,7 @@ const visitState={
   session:()=>session, plans:()=>plans, decisions:()=>decisions,
   signIn:()=>showSignIn(),
   hasGuestSaves:()=>{const guest=deviceState();return Boolean(guest.trips.length||guest.plans.length||Object.keys(guest.decisions).length);},
-  importSaves:async()=>{await importDevice(deviceState());draw();announce('Device saves imported.');},
+  importSaves:async()=>{if(await importDevice(deviceState())){draw();announce('Device saves imported.');}},
   refresh:()=>draw(),
   openPlan:record=>{
     setCity(visitCity(record.input.city));
@@ -283,19 +283,22 @@ async function apply(change) {
     if (!persisted && !change.choice) return Promise.reject(new Error('This browser couldn’t save the change.'));
     restore(next); return Promise.resolve(persisted);
   }
-  const viewer=session.user.id;
+  const viewer=session.user.id, load=sessionLoad;
+  const currentViewer=()=>load===sessionLoad && session.user?.id===viewer;
   syncing=syncing.catch(()=>{}).then(async ()=>{
-    if (session.user?.id!==viewer) return;
+    if (!currentViewer()) return;
     let next=changed(currentState(),change);
     for(let attempt=0;attempt<2;attempt++) {
       try {
         const saved=await request('/visit-app/state',{method:'PUT',payload:{state:next,version,viewer}});
-        if (session.user?.id!==viewer) return;
+        if (!currentViewer()) return;
         version=saved.version; restore(next);
         return;
       } catch(error) {
+        if (!currentViewer()) return;
         if (error.status!==409 || attempt) throw error;
         const current=await request('/visit-app/state');
+        if (!currentViewer()) return;
         version=current.version; next=changed(current.state,change);
       }
     }
@@ -312,17 +315,26 @@ async function decision(id,value,animation) {
   draw();
 }
 async function importDevice(guest) {
+  const viewer=session.user?.id, load=sessionLoad;
+  if(!viewer)return false;
   await apply({import:guest});
+  if(load!==sessionLoad || session.user?.id!==viewer)return false;
   try { for(const key of [deviceKey,'asw-saved-v2','asw-itineraries-v1'])localStorage.removeItem(key); }
-  catch { announce('Some local copies remain on this device.'); }
+  catch { announce('Some local copies remain on this device.');return false; }
+  return true;
 }
-async function loadSession(importSaves=false) {
+// A return from the browser's page cache can overlap a sign-out or another sign-in.
+let sessionLoad=0;
+async function loadSession(importSaves=false, restored=false) {
+  const load=++sessionLoad;
   try {
     const current=await request('/visit-app/session');
+    if(load!==sessionLoad)return;
     if (session.user && session.user.id!==current.user?.id) resetViewer();
     session=current;
     if (session.user) {
       const result=await request('/visit-app/state');
+      if(load!==sessionLoad)return;
       restore(result.state);version=result.version;
       const guest=deviceState();
       if(importSaves && (Object.keys(guest.decisions).length||guest.plans.length||guest.trips.length||guest.profile)){
@@ -331,14 +343,16 @@ async function loadSession(importSaves=false) {
     } else {
       restore(deviceState());
     }
+    if(load!==sessionLoad)return;
     updatePlanCount();
     headerAccount.textContent=session.user?'Sign out':'Sign in';
     headerAccount.hidden=!session.user && !session.signInAvailable;
     if(!new URLSearchParams(location.search).has('city') && tab==='collection' && profile?.city)setCity(visitCity(profile.city));
     if (tab==='plan' && !touched && !today && !busy && !view.contains(document.activeElement)) {
       input=initialInput();draw();
-    } else if (tab==='collection'||session.user && !busy && !view.contains(document.activeElement)) draw();
+    } else if (tab==='collection' || (restored && tab!=='plan') || session.user && !busy && !view.contains(document.activeElement)) draw();
   } catch {
+    if(load!==sessionLoad)return;
     session={user:null};headerAccount.hidden=true;restore(deviceState());resetViewer();draw();announce('Could not reach your account. Showing device saves.');
   }
 }
@@ -705,7 +719,7 @@ addEventListener('popstate',()=>{
   if(!data.standalone) setCity(next);
   tab=fromRoute();draw();
 });
-window.addEventListener('pageshow',event=>{ if(event.persisted) loadSession(); });
+window.addEventListener('pageshow',event=>{ if(event.persisted) loadSession(false,true); });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCalendar();});
 
 tab=fromRoute();draw();

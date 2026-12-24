@@ -321,6 +321,7 @@ export function patron(ui,state,collection) {
     if(!draft || active && !trip)selectRoute('');
     const area=panel(),head=el('div',null,'route-heading'),fields=el('div',null,'route-fields');
     area.classList.add('route-builder');
+    if(trip)area.dataset.routeId=trip.id;
     head.append(el('h2',trip?'Your route':'Create a route'));
     if(trip)head.append(link('View routes',href('routes'),'button secondary'));
     const choose=routeSelect(active);
@@ -481,9 +482,11 @@ export function patron(ui,state,collection) {
   function editor(trip,day,list,entry,stop,position) {
     const controls=actions();
     const update=async(stops,message,focus)=>{
-      if(await saveChange({trip:{...trip,stops}},message) && focus!==undefined){
+      const saved=await saveChange({trip:{...trip,stops}},message);
+      if(saved && focus!==undefined){
         view.querySelector('[data-route-id="'+CSS.escape(trip.id)+'"] [data-route-stop="'+focus+'"]')?.focus();
       }
+      return saved;
     };
     const move=to=>{
       const stops=[...trip.stops];
@@ -494,10 +497,15 @@ export function patron(ui,state,collection) {
       const values=[15,30,45,60,90,120,150,180,240,stop.duration];
       const length=choices('duration',Array.from(new Set(values)).sort((a,b)=>a-b).map(n=>[n,duration(n)]),stop.duration);
       length.setAttribute('aria-label','Visit length for '+stop.title);
-      length.onchange=()=>{
+      length.onchange=async()=>{
         const stops=[...trip.stops];
         stops[stop.index]={...stops[stop.index],duration:Number(length.value)};
-        update(stops,'Visit length updated.',stop.index);
+        length.disabled=true;
+        if(!await update(stops,'Visit length updated.',stop.index)){
+          length.value=stop.duration;
+          length.disabled=false;
+          length.focus();
+        }
       };
       controls.append(length);
     }
