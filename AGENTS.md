@@ -2,6 +2,8 @@
 
 Place every listing bookmark at the bottom right of its card, detail actions or individual showtime row. Keep the icon off the photo. Use the Save tooltip and place the same-size Add to route icon on its left for eligible listings. Artists and works need approved public visit addresses. Check the work’s own viewing selections. Never use private notes, an appointment contact, a seller or a city as a destination. Check wrapped titles, narrow screens and the saved state after reload. The Saved navigation link still belongs in the header.
 
+Every Add to route icon must open the same Route menu with New route and all saved routes, including Spark. Keep filled icons usable. Saved may preselect a route, name and date. Only Add stop confirms the change. Cancel leaves routes and bookmarks unchanged. Check repeats on the same day, another date and a different route. Keep scheduled visits intact and identify added Spark stops separately in the itinerary, map and share preview. Verify the choice after reload on desktop and phone.
+
 Keep words and controls off every photo, including all rotating scenes and swipe feedback. Describe the image in alt text. Keep generation details in internal records and omit them from public labels and copy. On city homepages, put the image in the left third and a naturally wrapping paragraph in the right two thirds. Stack the image above the copy on narrow screens.
 
 Keep every image credit in the database, including the source when the photographer is unknown. Verify the actual image, byline and rights before use. Keep credits off photos and away from their captions, previews and cards. Retain the text-only Photo Credits directory and license links. If photo bylines return in a future design, use italic type at 9 px.

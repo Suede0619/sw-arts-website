@@ -29,7 +29,7 @@ function sunset(date,[latitude,longitude]) {
 }
 // A local projection keeps the pin positions in the browser. Only the visible
 // public street tiles are requested. This preview doesn't claim to trace roads.
-function streetMap(places,{el,link,button,openStop}) {
+function streetMap(places,{el,link,button,openStop,timedCount=Infinity}) {
   const points=places.filter(({point})=>point?.length===2 && point.every(Number.isFinite));
   if (!points.length)return null;
   const wrap=el('div',null,'route-streets');
@@ -87,7 +87,7 @@ function streetMap(places,{el,link,button,openStop}) {
       pins.push([px,py]);
       if(px!==x||py!==y)line([[x,y],[px,py]],'map-leader');
       const label=index<0?'Start':String(index+1);
-      const pin=openStop && index>=0 ? button(label,()=>openStop(index),'street-pin') : el('span',label,'street-pin');
+      const pin=openStop && index>=0 && index<timedCount ? button(label,()=>openStop(index),'street-pin') : el('span',label,'street-pin');
       pin.title=label+' · '+name;
       pin.setAttribute('aria-label',pin.title);
       pin.style.left=px+'px';pin.style.top=py+'px';
@@ -124,12 +124,12 @@ export function routeMap(plan,ui) {
     frame.src='https://www.google.com/maps/embed/v1/'+(directions?'directions':'place')+'?'+new URLSearchParams({key,...params});
     node.prepend(frame);
   } else {
-    const preview=streetMap(places,ui);
+    const preview=streetMap(places,{...ui,timedCount:plan.timedCount});
     if(preview)node.prepend(preview);
   }
   const actions=el('div',null,'visit-actions');
   // A Google Maps URL supports nine waypoints plus the two endpoints.
-  // Spark fits in one link. Only oversized manual routes need separate legs.
+  // A long day with additional stops can require separate legs.
   const singleRoute=places.length<=11;
   if(places.length===1) {
     actions.append(link('Open in Google Maps','https://www.google.com/maps/search/?'+new URLSearchParams({api:'1',query:places[0].address}),'button secondary'));
@@ -145,15 +145,18 @@ export function routeMap(plan,ui) {
   node.append(actions);
   return node;
 }
-export function routeView({plan,date,label,openStop,el,button,image,stopItem,mapForRoute}) {
+export function routeView({plan,date,label,openStop,el,button,image,stopItem,mapForRoute,extras=[]}) {
   const block=el('section');
-  const count=plan.stops.length;
+  const count=plan.stops.length+extras.length;
   const prefix=count ? count+(count===1?' stop. ':' stops. ') : '';
-  const summary=el('p',prefix+(plan.note || 'Check venue hours and access before you leave.'),'visit-muted');
+  const note=extras.length?'Confirm timing for added stops. Check venue hours and access before you leave.':plan.note;
+  const summary=el('p',prefix+(note || 'Check venue hours and access before you leave.'),'visit-muted');
   summary.id='spark-summary';
   block.append(el('p','Spark','eyebrow'),el('h2',label),summary);
   if(!count)return block;
-  const map=mapForRoute(plan,openStop);
+  // Unscheduled stops belong on the map, outside the editable timeline.
+  const stops=[...plan.stops,...extras.map(({title,address,item,locationHref})=>({name:title,address,href:locationHref||item?.id}))];
+  const map=mapForRoute({...plan,stops,timedCount:plan.stops.length},openStop);
   if(map)block.append(map);
   const list=el('ol',null,'visit-timeline');
   const entries=plan.stops.map((stop,index)=>({time:stop.time,stop,index}));

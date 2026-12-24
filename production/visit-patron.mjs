@@ -1,4 +1,5 @@
 import { canRoute, listingIcons } from './listing-icons.mjs';
+import { dayAfter } from './visit-map.mjs';
 import { timeRange } from './time-labels.mjs';
 import {visitCategories,categoryOf,visitMarkets,profileInterests as interests} from './visit-routing.mjs';
 import {shareRoute} from './visit-share.mjs';
@@ -69,7 +70,7 @@ export function patron(ui,state,collection) {
     else title.textContent=item.title;
     return title;
   }
-  function card(item,fromSaved=false) {
+  function card(item,fromSaved=false,day) {
     const block=el('article',null,'patron-card patron-object');
     if(fromSaved)block.dataset.savedObject=item.id;
     const photo=listingPhoto(item);
@@ -91,19 +92,18 @@ export function patron(ui,state,collection) {
       for(const place of item.destinations)copy.append(el('p',visitLabel(place),'visit-muted'));
     }
     const saved=state.decisions()[item.id]==='saved';
-    const added=fromSaved && currentRoute()?.stops.some(stop=>stop.day===draft.day && stop.href===item.id &&
-      (!isArt(item) || item.destinations?.some(place=>destinationId(place)===stop.destination)));
+    const added=fromSaved && includesStop(currentRoute(),item,draft.day);
     controls.append(listingIcons(ui,item,{
       saved,added,removeLabel:fromSaved?'Remove':'Remove from Saved',
       onSave:()=>saved?state.removeChoice(item.id):state.choose(item.id,'saved'),
-      onRoute:event=>fromSaved?appendStop(item,event.currentTarget):add(item),
+      onRoute:event=>add(item,day,fromSaved?event.currentTarget:null),
     }));
     copy.append(controls);block.append(copy);
     return block;
   }
-  function grid(items,fromSaved=false) {
+  function grid(items,fromSaved=false,day) {
     const list=el('div',null,'patron-objects');
-    for(const item of items)list.append(card(item,fromSaved));
+    for(const item of items)list.append(card(item,fromSaved,day));
     return list;
   }
   function lineup(target,day,limit=4) {
@@ -118,7 +118,7 @@ export function patron(ui,state,collection) {
     const calendar='/'+state.city()+'/whats-on'+(day?'?day='+day+'&until='+day:'');
     label.append(el('h2',day?'On '+dayLabel(day):'What’s On in '+markets[state.city()]),link('Full calendar',calendar,'button secondary'));
     target.append(label);
-    if(events.length)target.append(grid(events));
+    if(events.length)target.append(grid(events,false,day));
     else target.append(el('p','No listings for these dates yet. Browse the full calendar for more ideas.','visit-muted'));
   }
   function prompt() {
@@ -185,21 +185,49 @@ export function patron(ui,state,collection) {
     layout.append(who,form);view.append(layout);
   }
 
-  // Manual routes change only when a patron adds, edits or removes a stop.
-  const currentRoute=()=>state.trips().find(trip=>trip.id===active);
+  const routesList=()=>[...state.trips(),...state.plans()];
+  const currentRoute=()=>routesList().find(record=>record.id===active);
+  const manualStops=record=>record.plan?record.extraStops||[]:record.stops;
+  function scheduled(record,item,day) {
+    if(!record?.plan)return false;
+    const plan=day===record.input.date?record.plan:day===dayAfter(record.input.date)?record.tomorrow:null;
+    return plan?.stops.some(stop=>stop.href===item.id || ui.stopItem(stop,record.input.city)?.id===item.id);
+  }
+  function includesStop(record,item,day){
+    return record && (scheduled(record,item,day) || manualStops(record).some(stop=>stop.day===day && stop.href===item.id &&
+      (!isArt(item) || item.destinations?.some(place=>destinationId(place)===stop.destination))));
+  }
+  function preferredDay(record,item) {
+    if(!record)return;
+    const valid=day=>day>=state.now() && (!item || fits(item,day));
+    if(record.plan){
+      const {date}=record.input;
+      if(valid(date))return date;
+      if(record.tomorrow && valid(dayAfter(date)))return dayAfter(date);
+    }
+    return manualStops(record).map(stop=>stop.day).filter(valid).sort().at(-1);
+  }
   function selectRoute(id,day) {
     active=id;
     const trip=currentRoute();
-    const upcoming=trip?.stops.map(stop=>stop.day).filter(date=>date>=state.now()).sort();
-    draft={name:trip?.name||'',day:day||upcoming?.at(-1)||state.now()};
+    draft={name:trip?.name||'',day:day||preferredDay(trip)||state.now()};
   }
   function routeSelect(value) {
-    return choices('trip',[['','New route'],...state.trips().map(trip=>[trip.id,trip.name])],value||'');
+    const options=[['','New route']];
+    const used=new Set(['New route']);
+    for(const route of routesList()){
+      const base=route.name+(route.plan?' · Spark':'');
+      let label=base;
+      for(let i=2;used.has(label);i++)label=base+' ('+i+')';
+      used.add(label);
+      options.push([route.id,label]);
+    }
+    return choices('trip',options,options.some(([id])=>id===value)?value:'');
   }
   const nameField=(value,limit=120)=>field('input','name',value,{required:'',maxlength:limit});
   function defaultName(item,day){
     const base=markets[item.city]+' · '+dayLabel(day);
-    const names=new Set(state.trips().map(trip=>trip.name));
+    const names=new Set(routesList().map(trip=>trip.name));
     let name=base;
     for(let i=2;names.has(name);i++)name=base+' ('+i+')';
     return name;
@@ -211,51 +239,52 @@ export function patron(ui,state,collection) {
     }
     if(busy)throw Error('Please wait for the previous change to save.');
     if(!day || day<state.now() || !fits(item,day))throw Error('Choose a valid date for this stop.');
-    const record=id?state.trips().find(trip=>trip.id===id):{id:crypto.randomUUID(),name:name.trim()||defaultName(item,day),stops:[]};
-    if(!record)throw Error('Choose a route to continue.');
-    const stops=[...record.stops];
-    const index=stops.findIndex(stop=>stop.day===day && stop.href===item.id);
-    if(index!==-1){
-      if(!isArt(item) || item.destinations.some(place=>destinationId(place)===stops[index].destination)){
-        throw Error('This stop is already on that day.');
+    const newId=id||crypto.randomUUID();
+    // Resolve against the latest saved record, including after a version conflict.
+    function change({trips=[],plans=[]}){
+      const record=id?[...trips,...plans].find(route=>route.id===id):{id:newId,name:name.trim()||defaultName(item,day),stops:[]};
+      if(!record)throw Error('This route is no longer available. Choose another route.');
+      if(includesStop(record,item,day))throw Error('This stop is already on that day.');
+      const stops=[...manualStops(record)];
+      const index=stops.findIndex(stop=>stop.day===day && stop.href===item.id);
+      if(index!==-1){
+        // Reconnect a legacy stop or a location the artist has since removed.
+        stops[index]={...stops[index],destination};
+      }else{
+        if(stops.length>=60)throw Error('Start another route to add more stops.');
+        stops.push({day,href:item.id,duration:estimate(item),...(isArt(item)?{destination}:{})});
       }
-      // Reconnect a legacy stop or a location the artist has since removed.
-      stops[index]={...stops[index],destination};
-    }else{
-      if(stops.length>=60)throw Error('Start another route to add more stops.');
-      stops.push({day,href:item.id,duration:estimate(item),...(isArt(item)?{destination}:{})});
+      stops.sort((a,b)=>a.day.localeCompare(b.day));
+      return record.plan?{plan:{...record,extraStops:stops}}:{trip:{...record,stops}};
     }
-    const trip={...record,stops:stops.sort((a,b)=>a.day.localeCompare(b.day))};
     const viewer=state.session().user?.id;
     busy=true;
     try{
-      const persisted=await state.apply({trip,choice:[item.id,'saved']});
+      const persisted=await state.apply({routeChange:change,choice:[item.id,'saved']});
       if(viewer!==state.session().user?.id)return;
-      selectRoute(trip.id,day);
+      selectRoute(newId,day);
+      const trip=currentRoute();
+      if(!trip)return;
       state.refresh();
       announce(persisted===false?'Added for this visit only. This browser couldn’t save your route.':'Added to '+trip.name+'.');
       return trip;
     }finally{busy=false;}
   }
-  async function appendStop(item,action) {
-    if(item.destinations?.length>1 || !draft.day || draft.day<state.now() || !fits(item,draft.day))return add(item,draft.day,active);
-    const top=action.getBoundingClientRect().top;
-    action.disabled=true;
-    try {
-      if(!await insert(item,{id:active,...draft,destination:isArt(item)?destinationId(item.destinations[0]):undefined}))return;
-      // Keep the patron's reading position as the route grows above the list.
-      const updated=Array.from(view.querySelectorAll('[data-saved-object]')).find(card=>card.dataset.savedObject===item.id);
-      if(updated){
-        const last=updated.querySelector('.inline-route');
-        window.scrollBy(0,last.getBoundingClientRect().top-top);
-        updated.tabIndex=-1;updated.focus({preventScroll:true});
+  async function add(item,selectedDay,trigger) {
+    await state.ready();
+    const top=trigger?.getBoundingClientRect().top;
+    function restorePosition(){
+      if(!trigger || section()!=='saved')return;
+      const card=view.querySelector('[data-saved-object="'+CSS.escape(item.id)+'"]');
+      const icon=card?.querySelector('.inline-route');
+      if(icon){
+        window.scrollBy(0,icon.getBoundingClientRect().top-top);
+        icon.focus({preventScroll:true});
       }
-    }catch(error){announce(error.message);action.disabled=false;}
-  }
-  function add(item,selectedDay,chosenTrip=active) {
+    }
     if(!canRoute(item)){announce('This listing has no public visit location.');return;}
     const box=el('form',null,'route-form');
-    const choose=routeSelect(chosenTrip);
+    const choose=routeSelect(active);
     const min=item.start>state.now()?item.start:state.now();
     const requested=selectedDay||draft?.day;
     const date=field('input','day',requested>=min && fits(item,requested)?requested:min,
@@ -264,16 +293,27 @@ export function patron(ui,state,collection) {
     const save=el('button','Add stop','button');
     const report=el('p');report.setAttribute('role','status');
     const nameLabel=labeled('Route name',name);
+    const hint=el('p',null,'visit-muted');
+    let editedDay=false,newDay=date.value,previous=choose.value,autoName=!draft?.name || Boolean(active);
+    function updateChoice(){
+      report.textContent='';
+      const record=routesList().find(route=>route.id===choose.value);
+      nameLabel.hidden=name.disabled=Boolean(record);
+      hint.hidden=!record?.plan;
+      hint.textContent=record?.plan?'Spark keeps its schedule. Confirm the timing of this added stop.':'';
+      if(includesStop(record,item,date.value))report.textContent='This stop is already on that day. Choose a different route or date.';
+    }
     choose.onchange=()=>{
-      nameLabel.hidden=name.disabled=Boolean(choose.value);
-      const trip=state.trips().find(trip=>trip.id===choose.value);
-      const latest=trip?.stops.map(stop=>stop.day).filter(day=>day>=min && fits(item,day)).sort().at(-1);
-      if(!selectedDay && latest)date.value=latest;
+      if(!previous)newDay=date.value;
+      previous=choose.value;
+      const route=routesList().find(route=>route.id===choose.value);
+      if(!editedDay)date.value=selectedDay && selectedDay>=min && fits(item,selectedDay)?selectedDay:preferredDay(route,item)||newDay;
+      if(autoName)name.value=defaultName(item,date.value);
+      updateChoice();
     };
-    choose.onchange();
-    let autoName=!draft?.name || Boolean(active);
+    updateChoice();
     name.oninput=()=>{autoName=false;};
-    date.onchange=()=>{if(autoName)name.value=defaultName(item,date.value);};
+    date.onchange=()=>{editedDay=true;if(autoName)name.value=defaultName(item,date.value);updateChoice();};
     const stop=el('div',null,'route-object'),info=el('div');
     info.append(titleOf(item),el('p',metadata([item.area,when(item)]),'visit-muted'));
     const photo=listingPhoto(item);
@@ -300,7 +340,7 @@ export function patron(ui,state,collection) {
       }
       box.append(preview);
     }
-    box.append(labeled('Route',choose),nameLabel,labeled('Visit date',date),save,report);
+    box.append(labeled('Route',choose),nameLabel,labeled('Visit date',date),hint,report,save);
     box.onsubmit=async event=>{
       event.preventDefault();save.disabled=true;
       try{
@@ -311,10 +351,12 @@ export function patron(ui,state,collection) {
         routes.addEventListener('click',()=>dialog.close());
         controls.append(routes,button('Keep exploring',()=>dialog.close(),'button secondary'));
         done.append(el('p',metadata([item.title,destination?.name,dayLabel(date.value)])),controls);
-        open('Added to '+trip.name,done);
+        open('Added to '+trip.name,done,restorePosition);
+        routes.focus();
       }catch(error){report.textContent=error.message;}finally{save.disabled=false;}
     };
     open('Add to route',box);
+    (box.elements.destination||choose).focus();
   }
   function builder(){
     const trip=currentRoute();
@@ -326,7 +368,7 @@ export function patron(ui,state,collection) {
     if(trip)head.append(link('View routes',href('routes'),'button secondary'));
     const choose=routeSelect(active);
     choose.onchange=()=>{selectRoute(choose.value);state.refresh();view.querySelector('[name=trip]')?.focus();};
-    if(state.trips().length)fields.append(labeled('Route',choose));
+    if(routesList().length)fields.append(labeled('Route',choose));
     if(!trip){
       const name=field('input','name',draft.name,{maxlength:120,placeholder:'Give your route a name'});
       name.oninput=()=>{draft.name=name.value;};
@@ -336,9 +378,10 @@ export function patron(ui,state,collection) {
     date.onchange=()=>{draft.day=date.value;if(date.reportValidity()) {state.refresh();view.querySelector('[name=day]')?.focus();}};
     fields.append(labeled('Visit date',date));
     if(trip)fields.append(secondary('Rename',()=>rename(trip)),secondary('Start another route',()=>{selectRoute('');state.refresh();}));
-    area.append(head,fields,el('p',trip?
+    area.append(head,fields,el('p',trip?.plan?
+      'Choose a route for each stop below. Added stops keep their dates outside the Spark schedule.':trip?
       'Add another stop below or choose a date for a new day. Drag stops to reorder within a day. Changes save automatically.':
-      'Choose a date and add stops from Saved below. Your first stop saves this route to My Routes.','visit-muted'));
+      'Choose a date, then use the route icon below to confirm a route for each stop. Your first stop saves this route to My Routes.','visit-muted'));
     if(trip)for(const day of daysFor(trip))area.append(dayView(trip,day));
     return area;
   }
@@ -376,12 +419,13 @@ export function patron(ui,state,collection) {
   // Normalize old saved plans, new Spark routes and manual routes for the same
   // chronological list and share preview, without rewriting stored records.
   function daysFor(record) {
+    const days=new Map();
     if(record.plan) {
       const city=record.input.city||'taos';
-      const date=new Date(record.input.date+'T12:00Z');
-      return [record.plan,record.tomorrow].flatMap((plan,index)=>{
-        if(!plan?.stops.length)return [];
-        const day=new Date(date.getTime()+index*86400000).toISOString().slice(0,10);
+      const date=record.input.date;
+      [record.plan,record.tomorrow].forEach((plan,index)=>{
+        if(!plan?.stops.length)return;
+        const day=index?dayAfter(date):date;
         const stops=plan.stops.map(stop=>{
           const item=ui.stopItem(stop,city);
           return {item,title:stop.name,address:stop.street,time:timeRange(stop.time,stop.endTime),duration:stop.duration,
@@ -396,11 +440,10 @@ export function patron(ui,state,collection) {
           map.origin=plan.origin;
           map.originPoint=state.session().waypoints?.[landmark[0]] || plan.originPoint;
         }
-        return [{day,label:dayLabel(day),stops,map}];
+        days.set(day,{day,label:dayLabel(day),stops,map});
       });
     }
-    const days=new Map();
-    record.stops.forEach((stop,index)=>{
+    manualStops(record).forEach((stop,index)=>{
       const {day}=stop;
       if(!days.has(day))days.set(day,{day,label:dayLabel(day),stops:[]});
       const item=indexed.get(stop.href);
@@ -418,15 +461,21 @@ export function patron(ui,state,collection) {
         address:item?.address||'',time:event?hours(item):'',
         info:item?.exhibitionsOnly?hostDirections:event?metadata([item.area,item.fee,!fits(item,day)&&'The dates changed. Review this stop.']):''});
     });
+    if(record.plan)for(const day of days.values()){
+      const extras=day.stops.filter(stop=>stop.index!=null);
+      for(const stop of extras)stop.info=metadata(['Added stop · confirm timing',stop.info]);
+      if(day.map)day.map.stops=[...day.map.stops,...extras.map(mapStop)];
+      else day.transport=record.input.transport;
+    }
     return Array.from(days.values()).sort((a,b)=>a.day.localeCompare(b.day));
   }
+  const mapStop=({title,item,locationHref,address})=>({name:title,address,href:locationHref||item?.id});
   function mapForDay(day) {
     if(day.map)return day.map;
     const first=day.stops.find(stop=>stop.address);
     if(!first)return null;
     // Preserve list positions until the map numbers the stops, even for missing addresses.
-    return {city:first.item.city,transport:'walk',
-      stops:day.stops.map(({title,item,locationHref,address})=>({name:title,address,href:locationHref||item?.id}))};
+    return {city:first.item.city,transport:day.transport||'walk',stops:day.stops.map(mapStop)};
   }
   async function saveChange(change,message) {
     if(busy)return false;
@@ -541,7 +590,7 @@ export function patron(ui,state,collection) {
     day.stops.forEach((stop,index)=>{
       const entry=el('li',null,'route-object'),copy=el('div');
       entry.tabIndex=-1;
-      entry.dataset.routeStop=stop.index??index;
+      entry.dataset.routeStop=record.plan?index:stop.index;
       const info=metadata([stop.time,record.plan && duration(stop.duration)]);
       if(info)copy.append(el('p',info,'route-time'));
       const title=el('h4',null,'route-title');
@@ -553,6 +602,10 @@ export function patron(ui,state,collection) {
       if(photo)entry.append(photo);
       entry.append(copy);
       if(!record.plan)entry.append(editor(record,day,list,entry,stop,index));
+      else if(stop.index!=null)entry.append(secondary('Remove stop',()=>{
+        const extraStops=record.extraStops.filter((_,i)=>i!==stop.index);
+        saveChange({plan:{...record,extraStops}},'Stop removed. Your bookmarks are unchanged.');
+      }));
       list.append(entry);
     });
     area.append(list);return area;
@@ -572,7 +625,7 @@ export function patron(ui,state,collection) {
     controls.append(create,link('Build with Spark',state.href('plan'),'button secondary'));
     view.append(controls);
     const list=el('section',null,'my-routes');
-    const records=[...state.trips(),...state.plans()].map(record=>({record,days:daysFor(record)}));
+    const records=routesList().map(record=>({record,days:daysFor(record)}));
     records.sort((a,b)=>(a.days[0]?.day||'9999').localeCompare(b.days[0]?.day||'9999'));
     for(const {record,days} of records) {
       const block=panel('article'),head=el('div',null,'route-heading'),tools=actions();
@@ -633,5 +686,31 @@ export function patron(ui,state,collection) {
     nav();view.querySelector('h1').after(view.querySelector('.patron-nav'));
     if(key==='collection'&&view.querySelector('.patron-collection-start'))view.querySelector('.patron-nav + p')?.remove();
   }
-  return {draw,add,lineup,saved,reset};
+  // A rebuild may already have scheduled one of the visitor's additions.
+  function withAdditions(plan,previous){
+    if(!previous?.extraStops?.length)return plan;
+    const extraStops=previous.extraStops.filter(({href,day})=>!scheduled(plan,indexed.get(href)||{id:href},day));
+    return {...plan,extraStops};
+  }
+  function additions(plan,day){
+    if(!plan.extraStops?.length)return {};
+    const extras=daysFor(plan).find(entry=>entry.day===day)?.stops.filter(stop=>stop.index!=null)||[];
+    const area=el('section',null,'route-additions');
+    area.append(el('h3','Added stops'));
+    if(extras.length){
+      area.append(el('p','Confirm timing. Spark’s schedule and travel estimates cover the suggested stops only.','visit-muted'));
+      const list=el('ol');
+      list.start=1+((day===plan.input.date?plan.plan:plan.tomorrow)?.stops.length||0);
+      for(const stop of extras){
+        const entry=el('li');
+        entry.append(titleOf(stop,'strong'),el('p',metadata([stop.address,stop.time,stop.info]),'visit-muted'));
+        list.append(entry);
+      }
+      area.append(list);
+    }
+    if(extras.length<plan.extraStops.length)area.append(el('p','This route also has stops on other dates.'));
+    area.append(link('View all dates in My Routes',href('routes'),'text-link'));
+    return {extras,area};
+  }
+  return {draw,add,lineup,saved,reset,withAdditions,additions};
 }

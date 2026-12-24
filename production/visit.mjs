@@ -27,6 +27,14 @@ function deviceState() {
 }
 const indexed = new Map([...data.venues,...data.events,...data.works,...data.soldWorks,...data.profiles].map(item=>[item.id,item]));
 let { decisions, plans, trips, profile, following=[] } = deviceState();
+// Keep guest routes current if another tab creates or changes one.
+window.addEventListener('storage',event=>{
+  if(!session.user && (event.key===deviceKey || event.key===null)){
+    restore(deviceState());
+    updatePlanCount();
+    if(tab==='collection' && !dialog.open && !view.contains(document.activeElement))draw();
+  }
+});
 let version = 0;
 let session = { user:null, signInAvailable:false, demo:data.demo };
 let tab = root.dataset.visitDefault;
@@ -214,7 +222,7 @@ const widgets={ stopItem,mapForRoute,el,button,field,choices,labeled,link,open,d
 const visitState={
   city:()=>city, setCity, now:()=>localNow().date, href:name=>visitHref(name,city,data.standalone),
   following:()=>following, trips:()=>trips, profile:()=>profile||{}, events:()=>data.events, apply, choose:decision,
-  session:()=>session, plans:()=>plans, decisions:()=>decisions,
+  session:()=>session, plans:()=>plans, decisions:()=>decisions, ready:()=>routesReady,
   signIn:()=>showSignIn(),
   hasGuestSaves:()=>{const guest=deviceState();return Boolean(guest.trips.length||guest.plans.length||Object.keys(guest.decisions).length);},
   importSaves:async()=>{if(await importDevice(deviceState())){draw();announce('Device saves imported.');}},
@@ -247,6 +255,7 @@ function combined(old,added,max) {
 }
 
 function changed(state,change) {
+  if(change.routeChange)change={...change,...change.routeChange(state)};
   if (change.choice) {
     const [id,value]=change.choice;
     const entries={...state.decisions};
@@ -299,7 +308,13 @@ async function apply(change) {
         if (error.status!==409 || attempt) throw error;
         const current=await request('/visit-app/state');
         if (!currentViewer()) return;
-        version=current.version; next=changed(current.state,change);
+        // Even a rejected duplicate must leave the matching state and version together.
+        restore(current.state);version=current.version;
+        if(change.trip || change.plan){
+          draw();
+          throw Error('Your routes changed elsewhere. Review the latest stops and try again.');
+        }
+        next=changed(current.state,change);
       }
     }
   });
@@ -325,7 +340,11 @@ async function importDevice(guest) {
 }
 // A return from the browser's page cache can overlap a sign-out or another sign-in.
 let sessionLoad=0;
-async function loadSession(importSaves=false, restored=false) {
+let routesReady;
+function loadSession(importSaves=false,restored=false) {
+  return routesReady=readSession(importSaves,restored);
+}
+async function readSession(importSaves,restored) {
   const load=++sessionLoad;
   try {
     const current=await request('/visit-app/session');
@@ -650,13 +669,21 @@ function drawPlan() {
     const date=activeDay==='Today'?plannedDate:dayAfter(plannedDate);
     result.setAttribute('aria-label','Spark itinerary for '+dayLabel(date));
     result.setAttribute('aria-describedby','spark-summary');
-    result.append(routeView({plan:{...route,transport:plannedInput.transport},date,label:dayLabel(date),
+    const {area,extras}=planner.additions(sparkRecord(),date);
+    result.append(routeView({extras,plan:{...route,transport:plannedInput.transport},date,label:dayLabel(date),
       openStop:index=>showStop(route,index),el,button,image,stopItem,mapForRoute}));
+    if(area)result.append(area);
     if(today.stops.length || tomorrow?.stops.length)result.append(saveForm());
   }
   const calendar=el('section');view.append(calendar);
   function showDates(){calendar.replaceChildren();planner.lineup(calendar,input.date);}
   form.elements.date.addEventListener('change',showDates);showDates();
+}
+function sparkRecord() {
+  const {date,startTime,start,hours,interest,interests,transport,city:planCity}=plannedInput;
+  const record={id:editing,input:{date,startTime,start,hours,interest,interests,transport,city:planCity||city},
+    plan:removeLocation(today),...(tomorrow?.stops.length ? {tomorrow:removeLocation(tomorrow)} : {})};
+  return planner.withAdditions(record,plans.find(plan=>plan.id===editing));
 }
 function saveForm() {
   const form=el('form',null,'spark-save');
@@ -668,12 +695,9 @@ function saveForm() {
   form.addEventListener('submit',async event=>{
     event.preventDefault();
     if(!plannedInput || busy)return;
-    const {date,startTime,start,hours,interest,interests,transport,city:planCity}=plannedInput;
     control.disabled=true;
     try {
-      await apply({plan:{id:editing||crypto.randomUUID(),name:name.value.trim()||visitMarkets[city].name+' route',
-        input:{date,startTime,start,hours,interest,interests,transport,city:planCity||city},plan:removeLocation(today),
-        ...(tomorrow?.stops.length ? {tomorrow:removeLocation(tomorrow)} : {})}});
+      await apply({plan:{...sparkRecord(),id:editing||crypto.randomUUID(),name:name.value.trim()||visitMarkets[city].name+' route'}});
       resetRoute();
       history.pushState(null,'',savedHref('routes'));
       tab='collection';draw();view.focus();window.scrollTo(0,0);

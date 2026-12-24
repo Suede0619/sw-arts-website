@@ -188,11 +188,19 @@ test('art bookmarks only offer visits at confirmed addresses and follow changes 
   await page.getByLabel('Route name').fill('Prints');
   await card(profile+'/river').locator('.inline-route').press('Enter');
   const dialog=page.getByRole('dialog');
+  const picker=dialog.getByRole('combobox',{name:'Route',exact:true});
+  await expect(picker.locator('option')).toHaveText(['New route']);
+  await expect(dialog.getByLabel('Route name')).toHaveValue('Prints');
   await dialog.getByLabel('Where would you like to visit?').selectOption(gallery);
   await expect(dialog).toContainText('HOUSE of FIRE');
   await dialog.getByRole('button',{name:'Add stop'}).click();
   await dialog.getByRole('button',{name:'Keep exploring'}).click();
   await card(profile+'/lake').locator('.inline-route').click();
+  await expect(picker.locator('option:checked')).toHaveText(/Prints/);
+  await expect(dialog).toContainText(studio.address);
+  await expect(page.locator('.route-builder li')).toHaveCount(1);
+  await dialog.getByRole('button',{name:'Add stop'}).click();
+  await dialog.getByRole('button',{name:'Keep exploring'}).click();
   await expect(page.locator('.route-builder li')).toHaveCount(2);
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('asw-visit-device-v1')).trips[0]);
   expect(saved.stops.map(stop=>stop.destination)).toEqual([gallery,'studio']);
@@ -221,6 +229,7 @@ test('art bookmarks only offer visits at confirmed addresses and follow changes 
   await expect(page.locator('.visit-status')).toContainText('no available visit location');
   await page.goto('https://visit.test/taos/artists');
   await page.locator('.artist-card .inline-route').click();
+  await expect(picker.locator('option')).toHaveText(['New route',/Prints/]);
   await expect(dialog).toContainText('HOUSE of FIRE');
 });
 
@@ -283,6 +292,12 @@ test('phone homepage opens Discover and a touch drag previews and records both c
   await expect(deck.locator('h2')).toHaveText(first);
   await expect(deck.getByRole('link',{name:'View listing'})).toBeVisible();
   await expect(deck.getByRole('button',{name:'Add to route'})).toHaveCount(1);
+  await deck.getByRole('button',{name:'Add to route'}).click();
+  const dialog=page.getByRole('dialog');
+  await expect(dialog.getByRole('combobox',{name:'Route',exact:true}).locator('option')).toHaveText(['New route']);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(deck.locator('h2')).toHaveText(first);
   await page.getByRole('link',{name:'Catalog',exact:true}).click();
   await expect(page).toHaveURL('https://visit.test/taos');
 });
@@ -824,6 +839,8 @@ test('calendar bookmarks, dated stops, sharing and Discover use the same listing
   await page.goto('https://visit.test/routes?city=taos&event=fictional-opening&day='+day);
   const modal=page.getByRole('dialog');
   await expect(modal.getByLabel('Visit date')).toHaveValue(day);
+  const picker=modal.getByRole('combobox',{name:'Route',exact:true});
+  await expect(picker.locator('option')).toHaveText(['New route']);
   await modal.getByLabel('Route name').fill('October in Taos');
   await modal.getByRole('button',{name:'Add stop'}).click();
   const [routes,keep]=await Promise.all([modal.getByRole('link',{name:'My Routes'}).boundingBox(),modal.getByRole('button',{name:'Keep exploring'}).boundingBox()]);
@@ -861,6 +878,10 @@ test('calendar bookmarks, dated stops, sharing and Discover use the same listing
   await page.locator('.spark-link').click();
   await page.locator('.discover-tabs').getByRole('link',{name:'What’s On'}).click();
   await expect(page.locator('.visit-stacks')).toContainText('Saved 1');
+  await page.goto('https://visit.test/taos');
+  await page.locator('.event-lineup').getByRole('link',{name:'Add to route'}).click();
+  await expect(picker.locator('option')).toHaveText(['New route',/October in Taos/]);
+  await expect(modal.getByLabel('Visit date')).toHaveValue(day);
 });
 
 test('manual map numbers match the route across an unavailable stop',async({page})=>{
@@ -911,6 +932,48 @@ test('saved Spark maps restore public landmarks and omit private starts',async({
   }
 });
 
+test('Saved asks each time before adding a stop, even if the active day already includes it',async({page})=>{
+  await preview(page);
+  await page.goto('https://visit.test/saved#saved');
+  const href='/taos/galleries/house-of-fire',day='2029-10-14',returnDay='2029-10-15';
+  const trips=[
+    {id:'first',name:'First visit',stops:[{href,day,duration:60}]},
+    {id:'second',name:'Return visit',stops:[{href:'/taos/food/juliette',day:returnDay,duration:60}]},
+  ];
+  await page.evaluate(state=>localStorage.setItem('asw-visit-device-v1',JSON.stringify(state)),{trips,decisions:{[href]:'saved'}});
+  await page.reload();
+  const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('asw-visit-device-v1')).trips);
+  const builder=page.locator('.route-builder');
+  await builder.getByRole('combobox',{name:'Route',exact:true}).selectOption({label:'First visit'});
+  await expect(builder.locator('li')).toHaveCount(1);
+  const icon=page.locator('[data-saved-object] .inline-route');
+  await expect(icon).toBeEnabled();
+  await expect(icon).toHaveAttribute('title','Add to route');
+  await icon.press('Enter');
+  const dialog=page.getByRole('dialog');
+  const picker=dialog.getByRole('combobox',{name:'Route',exact:true});
+  await expect(picker.locator('option:checked')).toHaveText(/First visit/);
+  await expect(dialog).toContainText('already on that day');
+  await picker.selectOption({label:'New route'});
+  await dialog.getByLabel('Route name').fill('Canceled plan');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  expect(await stored()).toEqual(trips);
+  await icon.click();
+  await picker.selectOption({label:'Return visit'});
+  await expect(dialog.getByLabel('Visit date')).toHaveValue(returnDay);
+  await expect(dialog).not.toContainText('already on that day');
+  expect(await stored()).toEqual(trips);
+  await dialog.getByRole('button',{name:'Add stop'}).click();
+  await expect(dialog).toContainText('Added to Return visit');
+  await dialog.getByRole('button',{name:'Keep exploring'}).click();
+  await expect(icon).toBeFocused();
+  const result=await stored();
+  expect(result).toHaveLength(2);
+  expect(result.find(trip=>trip.id==='first')).toEqual(trips[0]);
+  expect(result.find(trip=>trip.id==='second').stops).toEqual([trips[1].stops[0],expect.objectContaining({href,day:returnDay})]);
+});
+
 test('Saved builds editable manual routes alongside Spark routes in visit date order',async({page})=>{
   await preview(page);
   await page.goto('https://visit.test/saved#saved');
@@ -932,7 +995,26 @@ test('Saved builds editable manual routes alongside Spark routes in visit date o
     const card=page.locator('.patron-card');
     await expect(card).toHaveCount(1);
     await expect(card).toContainText(expected);
-    if(label!=='Lodging')await card.getByRole('button',{name:'Add to route'}).click();
+    await card.getByRole('button',{name:'Add to route'}).click();
+    const dialog=page.getByRole('dialog');
+    const picker=dialog.getByRole('combobox',{name:'Route',exact:true});
+    await expect(picker).toContainText('Morning walk');
+    await expect(dialog.getByLabel('Visit date')).toHaveValue('2029-10-11');
+    if(label==='Galleries'){
+      await expect(dialog.getByLabel('Route name')).toHaveValue('Afternoon out');
+      await picker.selectOption({label:'Morning walk · Spark'});
+      await expect(dialog.getByLabel('Visit date')).toHaveValue('2029-10-10');
+      await picker.selectOption({label:'New route'});
+      await expect(dialog.getByLabel('Route name')).toHaveValue('Afternoon out');
+      await expect(dialog.getByLabel('Visit date')).toHaveValue('2029-10-11');
+    }else await expect(picker.locator('option:checked')).toHaveText(/Afternoon out/);
+    if(label==='Lodging'){
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      continue;
+    }
+    await dialog.getByRole('button',{name:'Add stop'}).click();
+    await dialog.getByRole('button',{name:'Keep exploring'}).click();
   }
   const stops=page.locator('.route-builder li');
   await expect(stops.locator('img')).toHaveCount(3);
