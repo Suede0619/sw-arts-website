@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { purposeMessages } from '../production/about.mjs';
+import { purposeMessages } from '../production/home-rotation.mjs';
 import { dailyMinutes } from '../production/directory-rotation.mjs';
 import { createCatalog } from '../production/site.mjs';
 
 const places = JSON.parse(readFileSync(new URL('../production/content/places.json', import.meta.url)));
-const catalog = createCatalog(places, { css: '/styles.css', script: '/interactions.mjs', icon: '/icon.svg' });
+const catalog = createCatalog(places, { css: '/styles.css', script: '/interactions.mjs', purposeScript: '/purpose.mjs', icon: '/icon.svg' });
 const markets = { taos: 'Taos', 'santa-fe': 'Santa Fe' };
 const artists = Object.entries(markets).flatMap(([market, city]) => Array.from({ length: 6 }, (_, index) => ({
   city, market, name: 'Studio ' + index, slug: market + '-studio-' + index, bio: 'Printmaker.',
@@ -67,6 +67,41 @@ test('Our Purpose follows the local clock across both daylight saving changes', 
   for (const time of ['2027-03-14T05:00:00-06:00', '2027-11-07T05:00:00-07:00']) {
     expect(purpose('taos', Date.parse(time))).toEqual(purposeMessages[1]);
   }
+});
+
+test('Our Purpose changes on an open page and catches up after a suspended tab', async ({ page }) => {
+  const hour = 3_600_000;
+  await page.clock.install({ time: midnight });
+  await page.clock.pauseAt(midnight + hour - 1000);
+  await page.route('https://home.test/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/taos') return route.fulfill({ contentType: 'text/html', body: home('taos') });
+    if (path === '/purpose.mjs' || path === '/home-rotation.mjs') {
+      return route.fulfill({ contentType: 'text/javascript', path: 'production' + path });
+    }
+    return route.abort();
+  });
+  await page.goto('https://home.test/taos');
+  const block = page.locator('.mission-block');
+  const check = async index => {
+    await expect(block.locator('h2')).toHaveText(purposeMessages[index].heading);
+    await expect(block.locator('p')).toHaveText(purposeMessages[index].text);
+  };
+  await block.getByRole('link').focus();
+  for (let index = 0; index < 6; index++) {
+    await check((index + 5) % 6);
+    await page.clock.runFor(1000);
+    await check(index);
+    await page.clock.runFor(4 * hour - 1000);
+  }
+  await check(5);
+  await page.clock.runFor(1000);
+  await check(0);
+  await page.clock.setSystemTime(midnight + 37 * hour);
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await check(3);
+  await expect(block.getByRole('link')).toBeFocused();
+  expect(catalog.render('/about').html).not.toContain('/purpose.mjs');
 });
 
 for (const [city, label] of Object.entries(markets)) {
