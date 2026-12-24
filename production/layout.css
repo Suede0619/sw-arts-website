@@ -356,7 +356,7 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 }
 .site-frame :is(.card-bottom,.work-buy-row,.row-actions):has(.object-icons) { flex-wrap:wrap; gap:.625rem; }
 .site-frame .event-occurrence .object-icons { margin-inline-start:0; }
-.site-frame .visit-view .patron-object > div { display:flex; flex-direction:column; }
+.site-frame .visit-view .patron-object > div { display:flex; flex-direction:column; align-self:stretch; }
 .site-frame .patron-object .visit-actions { margin-top:auto; }
 @media (max-width:540px) {
   .site-frame .event-occurrence .object-icons { margin-inline-start:auto; }
