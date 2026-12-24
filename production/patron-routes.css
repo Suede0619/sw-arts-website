@@ -29,9 +29,19 @@
   display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:.75rem 1rem;
 }
 .route-heading :is(h2,h3,p,.visit-actions) { margin:0; }
-.route-heading .eyebrow { color:var(--clay); margin-bottom:.4rem; }
 .route-heading > div { min-width:0; }
-.route-heading > div:first-child { flex:1 1 14rem; }
+.my-routes .route-heading > h2 { flex:1 1 14rem; min-width:0; }
+.visit-shell .visit-view .my-routes button.route-toggle {
+  display:flex; align-items:center; justify-content:flex-start; gap:.85rem;
+  width:100%; min-height:44px; padding:0; margin:0; border:0;
+  background:transparent; color:inherit; font:inherit; letter-spacing:inherit; text-align:left;
+}
+.visit-shell .visit-view .my-routes .route-toggle:is(:hover,:focus-visible) { color:var(--clay); }
+.route-toggle::before {
+  content:""; flex:none; width:.55rem; height:.55rem; margin:0 .2rem .25rem;
+  border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg);
+}
+.route-toggle[aria-expanded=true]::before { transform:rotate(225deg); margin-block:.25rem 0; }
 .route-heading .visit-actions { max-width:100%; }
 .route-builder { margin-bottom:1.85rem; }
 .route-fields { justify-content:start; align-items:end; margin-block:1.25rem .9rem; }
@@ -44,8 +54,8 @@
 .route-form label:has([type=date]) { width:min(12rem,100%); }
 .route-form [role=status]:empty,.route-share [role=status]:empty { display:none; }
 .route-form [hidden] { display:none; }
-.my-routes { display:grid; grid-template-columns:minmax(0,1fr); gap:1.5rem; margin-block:1.75rem; }
-.my-routes .patron-panel { margin-bottom:0; }
+.my-routes { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; margin-block:1.75rem; }
+.my-routes .patron-panel { margin-bottom:0; padding-block:1rem; }
 .route-day { margin-top:1.45rem; border-top:1px solid var(--line); }
 .route-day .route-heading { justify-content:start; padding-block:1rem; }
 .route-day .route-heading button { margin-left:auto; }
@@ -85,7 +95,12 @@
 }
 @media(max-width:640px) {
   .route-object .visit-actions { grid-column:1/-1; }
-  .route-heading > div:first-child { flex-basis:100%; }
+  .my-routes .route-heading > .visit-actions {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%;
+  }
+  .visit-shell .visit-view .my-routes .route-heading .visit-actions .button {
+    width:100%; height:100%; min-height:44px; padding-inline:.35rem;
+  }
   .route-day .route-heading { gap:.45rem .85rem; }
   .route-day .route-heading button { margin-left:0; }
   .route-object,.route-share .route-object,.route-form .route-object { grid-template-columns:4.5rem minmax(0,1fr); gap:.875rem; }
