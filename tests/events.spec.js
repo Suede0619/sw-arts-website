@@ -59,7 +59,7 @@ test('calendar saves, local dates and route links work beyond the first week',as
   await expect(page.locator('.calendar-row')).toHaveCount(3);
 });
 
-test('single and repeat dates keep the same footer before and after filtering',async({page})=>{
+test('single and repeat dates follow the event details without a leading rule before and after filtering',async({page})=>{
   const show=upcoming[0];
   const repeat={...show,id:'repeat',startDate:'2027-04-03',endDate:'2027-04-03'};
   const single={...show,id:'single',title:'Studio tour',summary:'Explore the studio.'};
@@ -79,18 +79,22 @@ test('single and repeat dates keep the same footer before and after filtering',a
     const displayed=filtered?[show,single]:[show,repeat,single];
     await expect(rows).toHaveCount(displayed.length);
     for(const [i,row] of displayed.entries()) {
-      const footer=rows.nth(i);
-      await expect(footer.locator('.calendar-date')).toContainText(row===repeat?'Apr 3, 2027':'Apr 2, 2027');
-      await expect(footer).toContainText('5:00 p.m. – 7:30 p.m.');
-      await expect(footer.getByText('View details')).toHaveAttribute('href','/taos/whats-on/'+row.id);
-      await expect(footer.getByText('Add to route')).toHaveAttribute('href','/routes?city=taos&event='+row.id+'&day='+row.startDate);
-      await expect(footer.locator('.inline-save')).toHaveAttribute('data-save','/taos/whats-on/'+row.id);
+      const occurrence=rows.nth(i);
+      await expect(occurrence).toHaveCSS('border-top-width',row===repeat?'1px':'0px');
+      await expect(occurrence.locator('.calendar-date')).toContainText(row===repeat?'Apr 3, 2027':'Apr 2, 2027');
+      await expect(occurrence).toContainText('5:00 p.m. – 7:30 p.m.');
+      await expect(occurrence.getByText('View details')).toHaveAttribute('href','/taos/whats-on/'+row.id);
+      await expect(occurrence.getByText('Add to route')).toHaveAttribute('href','/routes?city=taos&event='+row.id+'&day='+row.startDate);
+      await expect(occurrence.locator('.inline-save')).toHaveAttribute('data-save','/taos/whats-on/'+row.id);
     }
-    for(const width of [1440,390,320]) {
+    for(const width of [1440,768,390,320]) {
       await page.setViewportSize({width,height:900});
       for(const title of await grid.locator('.event-title').all()) await expect(title).toHaveCSS('font-size','18px');
-      const bottoms=await grid.locator('.event-occurrence:last-child').evaluateAll(items=>items.map(el=>el.getBoundingClientRect().bottom));
-      if(width===1440)expect(bottoms[0]).toBeCloseTo(bottoms[1],0);
+      const gaps=await grid.locator('.event-program').evaluateAll(programs=>programs.map(program=>
+        program.querySelector('.event-occurrence').getBoundingClientRect().top -
+        program.querySelector('.event-cost').getBoundingClientRect().bottom));
+      expect(gaps[0]).toBeCloseTo(gaps[1],0);
+      expect(gaps[0]).toBeLessThanOrEqual(16);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     }
   }
