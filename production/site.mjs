@@ -115,12 +115,14 @@ function artCard(work) {
 }
 
 function artistCard(artist, style) {
+  const href = artistHref(artist);
   const portrait = media(artist.portrait);
   const summary = artist.bio.length > 170 ? artist.bio.slice(0, 170).replace(/\s+\S*$/, '') + '…' : artist.bio;
   return `<article class="artist-card" data-filter-item data-filter-text="${esc(artist.name + ' ' + artist.city)}">
-    ${portrait ? `<a class="artist-portrait" href="${artistHref(artist)}">${image(portrait, artist.portrait.alt || artist.name, { width: 590, height: 380 })}</a>` : ''}
-    <span class="eyebrow">${esc(artist.city)}</span><h3><a href="${artistHref(artist)}">${esc(artist.name)}</a></h3>
-    <p>${esc(summary)}</p>${link(artistHref(artist), 'Meet the artist', style)}</article>`;
+    ${portrait ? `<a class="artist-portrait" href="${href}">${image(portrait, artist.portrait.alt || artist.name, { width: 590, height: 380 })}</a>` : ''}
+    <span class="eyebrow">${esc(artist.city)}</span><h3><a href="${href}">${esc(artist.name)}</a></h3>
+    <p>${esc(summary)}</p>
+    <div class="card-bottom">${link(href, 'Meet the artist', style)}${save(href, artist.name, artist.city)}</div></article>`;
 }
 
 function placeVisual(place, className = 'place-image', { eager = false, showCaption = false } = {}) {

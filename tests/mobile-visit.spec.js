@@ -50,6 +50,20 @@ async function preview(page,{published=[],artCheckout=false,events=[exampleEvent
   });
 }
 
+async function checkCardBookmark(card){
+  const button=card.locator('.card-bottom [data-save]');
+  await expect(button).toBeVisible();
+  const frame=await card.boundingBox(), icon=await button.boundingBox();
+  const inset=await card.evaluate(el=>{
+    const css=getComputedStyle(el);
+    return {right:parseFloat(css.paddingRight)+parseFloat(css.borderRightWidth),
+      bottom:parseFloat(css.paddingBottom)+parseFloat(css.borderBottomWidth),border:css.borderWidth};
+  });
+  expect(Math.abs(frame.x+frame.width-inset.right-icon.x-icon.width)).toBeLessThan(1);
+  expect(Math.abs(frame.y+frame.height-inset.bottom-icon.y-icon.height)).toBeLessThan(12);
+  return {button,frame,icon,inset};
+}
+
 test('bookmarks stay at the lower right of artwork and homepage event cards',async({page})=>{
   const works=['Short title','A longer title that spans several lines in a narrow artwork grid'].map((title,i)=>({
     id:'work-'+i,title,medium:'Oil on linen',images:[{id:'picture-'+i}],categories:['landscape'],
@@ -70,22 +84,14 @@ test('bookmarks stay at the lower right of artwork and homepage event cards',asy
     for(const width of [320,390,441,1024,1051,1440]){
       await page.setViewportSize({width,height:880});
       for(const card of await cards.all()){
-        const button=card.locator('.card-bottom [data-save]');
-        await expect(button).toBeVisible();
-        const frame=await card.boundingBox(), icon=await button.boundingBox(), image=await card.locator('img').boundingBox();
+        const {frame,icon,inset}=await checkCardBookmark(card);
+        const image=await card.locator('img').boundingBox();
         expect(icon.y).toBeGreaterThanOrEqual(image.y+image.height);
-        const inset=await card.evaluate(el=>{
-          const css=getComputedStyle(el);
-          return {right:parseFloat(css.paddingRight)+parseFloat(css.borderRightWidth),
-            bottom:parseFloat(css.paddingBottom)+parseFloat(css.borderBottomWidth),border:css.borderWidth};
-        });
         if(home){
           await expect(card.locator('.program-title')).toHaveCSS('font-size','18px');
           expect(inset.border).toBe('1px');
           expect(image.x).toBeGreaterThan(frame.x+1);
         }
-        expect(Math.abs(frame.x+frame.width-inset.right-icon.x-icon.width)).toBeLessThan(1);
-        expect(Math.abs(frame.y+frame.height-inset.bottom-icon.y-icon.height)).toBeLessThan(12);
       }
       expect(await page.locator('html').evaluate(el=>el.scrollWidth)).toBeLessThanOrEqual(width);
     }
@@ -98,6 +104,43 @@ test('bookmarks stay at the lower right of artwork and homepage event cards',asy
       await expect(save).toHaveAttribute('aria-pressed','false');
     }
   }
+});
+
+test('artist bookmarks stay at the lower right and share a profile across the directory, homepage and Saved',async({page})=>{
+  const artists=[
+    {slug:'studio',city:'Taos',name:'Example Studio',bio:'Short bio.',portrait:{id:'portrait'}},
+    {slug:'long-name',city:'Taos',name:'A long artist name that wraps',bio:'A longer biography. '.repeat(9)},
+  ];
+  await preview(page,{published:artists});
+  const href='/taos/artists/studio';
+  const bookmark=page.locator('.artist-card [data-save="'+href+'"]');
+  for(const path of ['/taos/artists','/taos']){
+    await page.goto('https://visit.test'+path);
+    const cards=page.locator('.artist-card');
+    await expect(cards).toHaveCount(2);
+    for(const width of [320,1440]){
+      await page.setViewportSize({width,height:880});
+      for(const card of await cards.all()){
+        const {button}=await checkCardBookmark(card);
+        const profile=await card.getByRole('link',{name:'Meet the artist'}).getAttribute('href');
+        await expect(button).toHaveAttribute('data-save',profile);
+      }
+    }
+    if(path==='/taos/artists'){
+      await bookmark.click();
+      await expect(bookmark).toHaveAttribute('aria-pressed','true');
+      await page.reload();
+    }
+    await expect(bookmark).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('#plan-count')).toHaveText('1');
+  }
+  await page.locator('.plan-link').click();
+  const saved=page.locator('[data-saved-object="'+href+'"]');
+  await expect(saved.getByRole('link',{name:'Example Studio'})).toHaveJSProperty('href','https://visit.test'+href);
+  await saved.getByRole('button',{name:'Remove',exact:true}).click();
+  await expect(saved).toHaveCount(0);
+  await page.goto('https://visit.test/taos/artists');
+  await expect(bookmark).toHaveAttribute('aria-pressed','false');
 });
 
 test('city photos take the left third or stack above the full introduction',async({page})=>{
