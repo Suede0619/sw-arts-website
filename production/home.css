@@ -45,7 +45,8 @@
 .program-image { aspect-ratio: 5 / 4; }
 .program-image img { object-fit: contain; }
 .event-lineup p { color: var(--clay); font-size: .9rem; font-weight: 500; }
-.event-lineup h3 { font-size: clamp(1.22rem,1.6vw,1.625rem); margin: .55rem 0 1.3rem; line-height: 1.22; overflow-wrap: anywhere; }
+.event-lineup .program-summary { color: var(--muted); font-weight: 400; line-height: 1.55; margin-bottom: 1.3rem; }
+.event-lineup h3 { margin: .55rem 0 1.3rem; line-height: 1.22; overflow-wrap: anywhere; }
 .program-title:hover { text-decoration: underline; text-underline-offset: .18em; }
 @media (max-width: 1050px) {
   .event-lineup { grid-template-columns: repeat(3,minmax(0,1fr)); }
@@ -61,7 +62,6 @@
   .city-home .studies .art-meta h3 { font-size: 1.125rem; }
   .city-home .button { min-height: 44px; }
   .event-lineup { gap: 1.5rem .875rem; }
-  .event-lineup h3 { font-size: 1.15rem; }
 }
 @media (max-width: 440px) {
   .event-lineup { grid-template-columns: minmax(0,1fr); }

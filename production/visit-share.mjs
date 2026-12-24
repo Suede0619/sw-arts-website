@@ -27,12 +27,15 @@ async function coverFile(item,signal){
     if(!response.ok)return;
     const blob=await response.blob();
     const extension=({'image/webp':'webp','image/jpeg':'jpg','image/png':'png'})[blob.type];
-    if(extension && blob.size<=5000000)return new File([blob],'ArtSouthwest.'+extension,{type:blob.type});
+    if(!extension || !blob.size || blob.size>5000000)return;
+    // A failed event download can still return a successful response with an image MIME type.
+    if(item.type==='event' && window.createImageBitmap)(await createImageBitmap(blob)).close();
+    return new File([blob],'ArtSouthwest.'+extension,{type:blob.type});
   }catch{ /* Native sharing also works with text alone. */ }
 }
 
 export function shareRoute(ui,title,days){
-  const {el,open,field,image,button}=ui;
+  const {el,open,field,listingPhoto,button}=ui;
   const content=el('div',null,'route-share'),controls=el('div',null,'visit-actions');
   const text=shareText(title,days);
   const report=el('p',null,'visit-muted');report.setAttribute('role','status');
@@ -76,8 +79,9 @@ export function shareRoute(ui,title,days){
       if(stop.time||stop.visitLength)copy.append(el('p',stop.time||stop.visitLength,'route-time'));
       if(stop.info)copy.append(el('p',stop.info,'visit-muted'));
       if(stop.address)copy.append(el('p',stop.address,'visit-muted'));
-      const photo=stop.item && image(stop.item) || image({image:'/assets/abstract-study-card.webp',alt:'Decorative artwork'});
-      line.append(photo,copy);content.append(line);
+      const photo=listingPhoto(stop.item);
+      if(photo)line.append(photo);
+      line.append(copy);content.append(line);
     });
   }
   open('Share route',content,()=>controller.abort());

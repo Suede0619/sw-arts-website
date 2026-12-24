@@ -80,6 +80,7 @@ test('bookmarks stay at the lower right of artwork and homepage event cards',asy
             bottom:parseFloat(css.paddingBottom)+parseFloat(css.borderBottomWidth),border:css.borderWidth};
         });
         if(home){
+          await expect(card.locator('.program-title')).toHaveCSS('font-size','18px');
           expect(inset.border).toBe('1px');
           expect(image.x).toBeGreaterThan(frame.x+1);
         }
@@ -356,7 +357,8 @@ test('Discover separates categories and keeps controls compact across display wi
     await menu.nth(index).click();
     await expect(menu.nth(index)).toHaveAttribute('aria-current','page');
     const card=page.locator('.visit-deck .visit-card');
-    await expect(card.locator('img')).toBeVisible();
+    if(key==='events')await expect(card.locator('img')).toHaveCount(0);
+    else await expect(card.locator('img')).toBeVisible();
     await expect(card.locator('.eyebrow')).toHaveText(['Demo artwork','Gallery','Experience','Event','Dining','Lodging'][index]);
     if(index>0)expect(new URL(page.url()).searchParams.get('tab')).toBe(key);
   }
@@ -766,4 +768,50 @@ test('signing back in clears the previous sign-out notice',async({page})=>{
   await dialog.getByRole('button',{name:'Sign in'}).click();
   await expect(account).toHaveText('Sign out');
   await expect(page.getByText('Signed out.',{exact:true})).toHaveCount(0);
+});
+
+test('missing and failed event photos leave usable text in Discover, Saved, routes and sharing',async({page})=>{
+  const day='2029-10-14';
+  const missing={...exampleEvent,startDate:day,endDate:day};
+  const broken={...missing,id:'broken-photo',title:'Second opening',image:'/assets/event-unavailable.webp'};
+  await preview(page,{events:[missing,broken]});
+  const check=async selector=>{
+    const item=page.locator(selector);
+    await expect(item).toBeVisible();
+    await expect(item.locator('img')).toHaveCount(0);
+    await expect(item).not.toContainText(/null|undefined/);
+    expect(await item.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+  };
+  await page.goto('https://visit.test/discover?tab=events');
+  const deck=page.locator('.visit-deck');
+  await expect(deck).toContainText(missing.title);
+  await check('.visit-deck .visit-card');
+  await deck.locator('.visit-card').press('ArrowLeft');
+  await expect(deck).toContainText(broken.title);
+  await check('.visit-deck .visit-card');
+  await deck.getByRole('button',{name:'Passed 1'}).click();
+  await check('dialog .discover-row');
+  await page.keyboard.press('Escape');
+  await deck.getByRole('button',{name:'Save',exact:true}).click();
+  await deck.getByRole('button',{name:'Saved 1'}).click();
+  await check('dialog .discover-row');
+  await page.keyboard.press('Escape');
+  await page.locator('.plan-link').click();
+  await check('[data-saved-object]');
+  await page.goto('https://visit.test/routes?city=taos&event=broken-photo&day='+day);
+  const modal=page.getByRole('dialog');
+  await check('dialog .route-object');
+  await modal.getByRole('button',{name:'Add stop'}).click();
+  await modal.getByRole('link',{name:'My Routes'}).click();
+  await check('.route-stops .route-object');
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator,'canShare',{value:()=>true});
+    Object.defineProperty(navigator,'share',{value:async payload=>{window.shared=payload;}});
+  });
+  await page.getByRole('button',{name:'Share',exact:true}).click();
+  await check('dialog .route-object');
+  await expect(modal).toContainText(broken.title);
+  await modal.getByRole('button',{name:'Share',exact:true}).click();
+  expect(await page.evaluate(()=>window.shared.files)).toBeUndefined();
+  expect(await page.evaluate(()=>window.shared.text)).toContain(broken.title);
 });

@@ -2,7 +2,7 @@ import { visitCategories, categoryOf, visitMarkets } from './visit-routing.mjs';
 import { when } from './visit-patron.mjs';
 
 export function discovery(ui,state,planner,account,data) {
-  const {el,button,field,choices,labeled,link,open,dialog,view,heading,image,money}=ui;
+  const {el,button,field,choices,labeled,link,open,dialog,view,heading,listingPhoto,money}=ui;
   const cities=Object.entries(visitMarkets).map(([id,market])=>[id,market.name]);
   let actionPending=false, pinned, lineupDay='', offlineTab;
 
@@ -34,10 +34,11 @@ export function discovery(ui,state,planner,account,data) {
     }
     return nav;
   }
-  function photoFor(card) {
-    const photo=image(card)||image({image:'/assets/abstract-study-card.webp',alt:'Decorative artwork'});
+  function appendPhoto(container,card) {
+    const photo=listingPhoto(card);
+    if(!photo)return;
     photo.draggable=false;
-    return photo;
+    container.append(photo);
   }
   function review(cards,filter) {
     const content=el('div');
@@ -56,7 +57,8 @@ export function discovery(ui,state,planner,account,data) {
         review(cards,filter);
       },alternate==='saved'?'button':'button secondary'));
       body.append(el('h3',card.title),actions);
-      row.append(photoFor(card),body);
+      appendPhoto(row,card);
+      row.append(body);
       content.append(row);
     }
     if(!content.childElementCount)content.append(el('p','No '+filter+' cards in this selection.'));
@@ -151,7 +153,8 @@ export function discovery(ui,state,planner,account,data) {
     current.setAttribute('aria-label',card.title);
     current.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight');
     const front=details(card);
-    current.append(photoFor(card),front);
+    appendPhoto(current,card);
+    current.append(front);
     const actions=el('div',null,'visit-actions visit-deck-actions');
     const kind=front.querySelector('.eyebrow');
     const stamp=el('span',null,'visit-stamp');

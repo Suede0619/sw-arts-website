@@ -135,12 +135,25 @@ function image(item,className) {
   const photo=el('img',null,className);
   photo.src=standaloneBase ? new URL(item.image.slice(1),standaloneBase).href : item.image;photo.alt=item.alt||item.title;photo.loading='lazy';
   photo.addEventListener('error',()=>{
+    if(item.type==='event' && !item.demo) {
+      (photo.closest('a[aria-hidden="true"]') || photo).remove();
+      return;
+    }
     photo.src=new URL('assets/abstract-study-card.webp',standaloneBase||location.origin).href;
     photo.alt='Decorative artwork';
   },{once:true});
   return photo;
 }
+function listingPhoto(item) {
+  if(!item)return null;
+  const photo=image(item);
+  if(photo || (item.type==='event' && !item.demo))return photo;
+  return image({image:'/assets/abstract-study-card.webp',alt:'Decorative artwork'});
+}
 function stopItem(stop,market=city) {
+  if(stop.kind==='events' || stop.href?.includes('/whats-on/')) {
+    return indexed.get(stop.href || '/'+market+'/whats-on/'+stop.id) || {type:'event',title:stop.name};
+  }
   if(stop.id==='historic-plaza')return {title:stop.name,image:'/assets/route-taos-plaza-4685cdad08d1.webp',alt:'Trees and storefronts around Taos Plaza'};
   if(stop.id==='sf-plaza')return {title:stop.name,image:'/assets/route-santa-fe-plaza-631925e0b127.webp',alt:'Bandstand on Santa Fe Plaza'};
   return indexed.get(stop.href) || indexed.get('/'+market+'/whats-on/'+stop.id) ||
@@ -189,7 +202,7 @@ function details(item) {
   block.append(actions);
   return block;
 }
-const widgets={ stopItem,mapForRoute,el,button,field,choices,labeled,link,open,dialog,view,heading,image,announce,request,money,indexed,details,store,read,openStripe };
+const widgets={ stopItem,mapForRoute,el,button,field,choices,labeled,link,open,dialog,view,heading,image,listingPhoto,announce,request,money,indexed,details,store,read,openStripe };
 const visitState={
   city:()=>city, setCity, now:()=>localNow().date, href:name=>visitHref(name,city,data.standalone),
   following:()=>following, trips:()=>trips, profile:()=>profile||{}, events:()=>data.events, apply, choose:decision,
@@ -585,8 +598,10 @@ function drawPlan() {
   if (!today) {
     const preview=el('article',null,'spark-intro');
     const saved=planner.saved().filter(item=>item.city===city&&!item.demo);
-    const hero=saved.find(item=>item.image)||data.venues.find(item=>item.city===city && item.kind==='Gallery' && item.image);
-    if(hero)preview.append(image(hero));
+    const hero=saved.find(item=>item.image) || (!saved.some(item=>item.type==='event') &&
+      data.venues.find(item=>item.city===city && item.kind==='Gallery' && item.image));
+    const photo=hero && image(hero);
+    if(photo)preview.append(photo);
     const text=el('div');
     text.append(el('p','From Saved','eyebrow'),el('h2','Pick your own stops'),
       el('p','Choose the places you’ve saved, set visit times and drag stops into order. Both options save to My Routes.'));

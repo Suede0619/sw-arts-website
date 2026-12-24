@@ -34,7 +34,7 @@ function calendarRange(editorial,query) {
 
 export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
   function editorialImage(row, { detail = false, calendar = false } = {}) {
-    if (!row.image) return '';
+    if (!row.image || row.venueGroup) return '';
     const photo = image(row.image, row.imageAlt, { eager: detail });
     return `<figure class="${detail ? 'place-detail-art' : calendar?'event-figure':'weekly-image'}">${photo}</figure>`;
   }
@@ -49,7 +49,7 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
     if (!editorial) return '';
     const today=editorial.day||todayInNM();
     const rows=(editorial.upcoming||editorial.week||[])
-      .filter(row=>row.city===city && row.image && available(row) && (row.endDate||row.startDate)>=today)
+      .filter(row=>row.city===city && available(row) && (row.endDate||row.startDate)>=today)
       .sort((a,b)=>Number(a.startDate<today)-Number(b.startDate<today) ||
         a.startDate.localeCompare(b.startDate) || (a.startTime||'').localeCompare(b.startTime||''));
     const picks=programs(rows).slice(0,5).map(group=>group[0]);
@@ -59,8 +59,10 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
       ${picks.length ? `<div class="event-lineup">${picks.map(row=>{
         const url=detailHref(row,today);
         const when=row.startDate<today ? 'Through '+dateText(row.endDate) : dateText(row.startDate);
-        return `<article><div class="program-image">${image(row.image,row.imageAlt||row.title)}</div>
+        const photo=row.image && !row.venueGroup;
+        return `<article>${photo?`<div class="program-image">${image(row.image,row.imageAlt||row.title)}</div>`:''}
           <p>${esc(when)}</p><h3>${link(url,row.title,'program-title')}</h3>
+          ${photo?'':`<p class="program-summary">${esc(row.summary)}</p>`}
           <div class="card-bottom">${link(url,'Learn More','button secondary')}${eventSave(row)}</div></article>`;
       }).join('')}</div>` : '<p class="muted">No upcoming listings yet.</p>'}</section>`;
   }
@@ -98,34 +100,19 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
       <div class="event-programs">${programs(items).map(entries=>program(entries,day)).join('')}</div></div>`;
   }
   function calendarListings(rows,day) {
-    const venues=Map.groupBy(rows,row=>row.venueGroup||'');
-    const individual=[...Map.groupBy(venues.get('')||[],row=>JSON.stringify([
-      row.image,row.imageCredit,row.imageAlt,row.image.startsWith('/assets/event-')?'':row.title,
-    ])).values()];
-    venues.delete('');
-    // A show that opened last season should not bury tonight’s performances.
-    const nextProgram=items=>items.find(row=>row.kind!=='exhibition')?.startDate||'';
-    const institutions=[...venues].sort(([,a],[,b])=>(nextProgram(a)||'9999').localeCompare(nextProgram(b)||'9999'))
-      .map(([name,items],i)=>({id:'venue-'+(i+1),name,items}));
-    const groups=institutions.map(({id,name})=>link('#'+id,name));
-    if(individual.length) groups.unshift(link('#programs','Openings & events'));
-    const index=groups.length>1 ? `<nav class="event-index" aria-label="Jump to listings">${groups.join('')}</nav>` : '';
-    const gallery=individual.length ? `<section class="event-section" id="programs">
-      <div class="event-grid">${individual.map(items=>listing(items,day)).join('')}</div></section>` : '';
-    const schedules=institutions.map(({id,name,items})=>`<section class="event-section event-venue" id="${id}" aria-labelledby="${id}-title">
-      <div class="event-venue-intro">
-        <h2 id="${id}-title">${esc(name)}</h2>
-        ${editorialImage(items[0],{calendar:true})}
-      </div>
-      <div class="event-programs">${programs(items).map(entries=>program(entries,day)).join('')}</div>
-    </section>`).join('');
-    return index+gallery+schedules;
+    // Dates may share a program poster. A venue or a missing photo is never a group key.
+    const cards=Map.groupBy(rows,row=>JSON.stringify([
+      row.image,row.imageCredit,row.imageAlt,
+      row.image?.startsWith('/assets/event-') && !row.venueGroup ? '' : [row.title,row.venue,row.source],
+    ]));
+    return cards.size ? `<section class="event-section" id="programs">
+      <div class="event-grid">${[...cards.values()].map(items=>listing(items,day)).join('')}</div></section>` : '';
   }
   function calendar(city,editorial,query) {
     const home='/'+city+'/whats-on';
     const {today,last,day,until,presets}=calendarRange(editorial,query);
     const suffix=(start,end)=>start?'?day='+start+(end!==start?'&amp;until='+end:''):'';
-    const rows=(editorial.upcoming||editorial.week||[]).filter(row=>row.city===city&&available(row)&&row.image&&
+    const rows=(editorial.upcoming||editorial.week||[]).filter(row=>row.city===city&&available(row)&&
       row.startDate<=(until||last)&&(row.endDate||row.startDate)>=(day||today))
       .sort((a,b)=>Number(a.kind==='exhibition')-Number(b.kind==='exhibition')||
         (a.startDate+(a.startTime||'')).localeCompare(b.startDate+(b.startTime||''))||a.title.localeCompare(b.title));
