@@ -217,7 +217,7 @@ const visitState={
     resetRoute();
     editing=record.id;routeName=record.name;
     input={...input,...record.input,interests:record.input.interests||legacyInterests(record.input.interest)};
-    today=record.plan; tomorrow=record.tomorrow;
+    today=removeLocation(record.plan); tomorrow=removeLocation(record.tomorrow);
     plannedInput={...input}; plannedDate=record.input.date;
     activeDay='Today'; activate('plan');
     announce('Saved route opened. Rebuild it to check hours for a new date.');
@@ -448,7 +448,7 @@ function planForm() {
   const start=fields.querySelector('[name=start]');
   start.disabled=Boolean(locationPoint);
   if(locationPoint)start.replaceChildren(el('option','Current location'));
-  form.append(fields,button(locationPoint?'Use selected landmark instead':'Use my current location',()=>{
+  const locate=button(locationPoint?'Use selected landmark instead':'Use my current location',()=>{
     if (locationPoint) {locationPoint=undefined;draw();return;}
     if (!navigator.geolocation) return announce('Location is unavailable. Choose a starting point.');
     const askedAt=revision;
@@ -461,10 +461,16 @@ function planForm() {
       }
       locationPoint=[coords.latitude,coords.longitude];draw();announce('Using your location for this route.');
     },()=>announce('Location is unavailable. Choose a starting point.'),{timeout:8000,maximumAge:30000});
-  }));
+  });
+  const locationOptions=el('div');
+  const notice=el('p','If you use your current location, Google Maps receives it when its map opens. Choose a landmark to keep your location private.','visit-muted');
+  notice.id='spark-location';
+  locate.setAttribute('aria-describedby',notice.id);
+  locationOptions.append(notice,locate);
+  form.append(fields,locationOptions);
   const notes=field('input','preference',input.preference,{maxlength:'180',autocomplete:'off',placeholder:'Include a stop for lunch'});
   form.append(interests,labeled('Anything else to consider?',notes));
-  const help=el('p',session.aiAvailable?'Spark can use AI to order catalog stops. Keep personal information out of your notes.':
+  const help=el('p',session.aiAvailable?'Spark may share your notes and preferences with a service that compares routes. Leave out personal information.':
     'Spark uses catalog hours and travel estimates. Try “include lunch” or “skip lunch”.','visit-muted spark-help');
   const go=el('button',busy?'Building route…':today?'Rebuild route':'Build route','button');
   const actions=el('div',null,'visit-actions');
@@ -547,8 +553,7 @@ async function build({first,swap,move,bring}={}) {
     plannedInput={...input,city:routeCity};plannedDate=date;
     activeDay=move?'Tomorrow':'Today';
     if (!next.stops.length && !following?.stops.length) return next.note;
-    return 'I found '+next.stops.length+' '+(next.stops.length===1?'stop':'stops')+' for '+date+
-      (following?.stops.length?' and '+following.stops.length+' for the next day.':'.');
+    return '';
   } catch(error) {
     if(generation===revision) {today=previousToday; tomorrow=previousTomorrow;}
     return error.message;
@@ -622,6 +627,8 @@ function drawPlan() {
     }
     const route=activeDay==='Today'?today:tomorrow;
     const date=activeDay==='Today'?plannedDate:dayAfter(plannedDate);
+    result.setAttribute('aria-label','Spark itinerary for '+dayLabel(date));
+    result.setAttribute('aria-describedby','spark-summary');
     result.append(routeView({plan:{...route,transport:plannedInput.transport},date,label:dayLabel(date),
       openStop:index=>showStop(route,index),el,button,image,stopItem,mapForRoute}));
     if(today.stops.length || tomorrow?.stops.length)result.append(saveForm());

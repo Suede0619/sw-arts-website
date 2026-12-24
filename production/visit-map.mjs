@@ -99,7 +99,7 @@ function streetMap(places,{el,link,button,openStop}) {
   return wrap;
 }
 export function routeMap(plan,ui) {
-  const {el,link,button,key,lookup}=ui;
+  const {el,link,key,lookup}=ui;
   const ending=plan.city==='santa-fe'?', Santa Fe, NM':', Taos, NM';
   const current=plan.origin==='Your location';
   const origin=current?plan.originPoint?.join(','):plan.origin==='Your original starting point'?null:plan.origin;
@@ -115,42 +115,44 @@ export function routeMap(plan,ui) {
     origin:rows[0].address,destination:rows.at(-1).address,
     ...(rows.length>2?{waypoints:rows.slice(1,-1).map(p=>p.address).join('|')}:{})
   });
-  function display() {
-    if(key && places.length<=22){
-      const directions=places.length>1;
-      const params=directions?{mode,...parameters(places)}:{q:places[0].address};
-      const frame=el('iframe',null,'street-map');
-      frame.referrerPolicy='strict-origin-when-cross-origin';frame.title='Google Maps · '+(directions?'Route directions':'Stop');
-      frame.loading='lazy';frame.allowFullscreen=true;
-      frame.src='https://www.google.com/maps/embed/v1/'+(directions?'directions':'place')+'?'+new URLSearchParams({key,...params});
-      node.prepend(frame);
-    } else {
-      const preview=streetMap(places,ui);
-      if(preview)node.prepend(preview);
-    }
+  if(key && places.length<=22){
+    const directions=places.length>1;
+    const params=directions?{mode,...parameters(places)}:{q:places[0].address};
+    const frame=el('iframe',null,'street-map');
+    frame.referrerPolicy='strict-origin-when-cross-origin';frame.title='Google Maps · '+(directions?'Route directions':'Stop');
+    frame.allowFullscreen=true;
+    frame.src='https://www.google.com/maps/embed/v1/'+(directions?'directions':'place')+'?'+new URLSearchParams({key,...params});
+    node.prepend(frame);
+  } else {
+    const preview=streetMap(places,ui);
+    if(preview)node.prepend(preview);
   }
-  if(current) {
-    const show=button('Show map using my location',()=>{show.remove();display();});
-    node.append(show);
-  } else display();
   const actions=el('div',null,'visit-actions');
-  // Mobile browsers accept three intervening waypoints. Overlap the last
-  // address with the next leg so a long day never silently drops stops.
+  // A Google Maps URL supports nine waypoints plus the two endpoints.
+  // Spark fits in one link. Only oversized manual routes need separate legs.
+  const singleRoute=places.length<=11;
   if(places.length===1) {
     actions.append(link('Open in Google Maps','https://www.google.com/maps/search/?'+new URLSearchParams({api:'1',query:places[0].address}),'button secondary'));
-  } else for(let i=0;i<places.length-1;i+=4){
-    const segment=places.slice(i,i+5);
-    const label=places.length<=5?'Open the route in Google Maps':'Google Maps · part '+(i/4+1);
-    actions.append(link(label,'https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',travelmode:mode,...parameters(segment)}),'button secondary'));
+  } else {
+    const directions=(rows,label)=>link(label,'https://www.google.com/maps/dir/?'+new URLSearchParams({
+      api:'1',travelmode:mode,...parameters(rows)
+    }),'button secondary');
+    if(singleRoute)actions.append(directions(places,'Open in Google Maps'));
+    else for(let i=0;i<places.length-1;i+=4){
+      actions.append(directions(places.slice(i,i+5),'Google Maps · part '+(i/4+1)));
+    }
   }
   node.append(actions);
   return node;
 }
 export function routeView({plan,date,label,openStop,el,button,image,stopItem,mapForRoute}) {
   const block=el('section');
-  block.append(el('p',plan.mode==='ai'?'Spark · AI-assisted':'Spark · Catalog suggestions','eyebrow'),
-    el('h2',label),el('p',plan.note || 'Check venue hours and access before you leave.','visit-muted'));
-  if(!plan.stops.length)return block;
+  const count=plan.stops.length;
+  const prefix=count ? count+(count===1?' stop. ':' stops. ') : '';
+  const summary=el('p',prefix+(plan.note || 'Check venue hours and access before you leave.'),'visit-muted');
+  summary.id='spark-summary';
+  block.append(el('p','Spark','eyebrow'),el('h2',label),summary);
+  if(!count)return block;
   const map=mapForRoute(plan,openStop);
   if(map)block.append(map);
   const list=el('ol',null,'visit-timeline');

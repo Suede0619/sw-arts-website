@@ -307,7 +307,7 @@ if (itinerary) {
     }
     result.append(list);
     if (typeof plan.map === 'string' && plan.map.startsWith('https://www.google.com/maps/dir/')) {
-      const map = node('a', 'Open route in Google Maps', 'button secondary');
+      const map = node('a', 'Open in Google Maps', 'button secondary');
       map.href = plan.map;
       result.append(map);
     }
