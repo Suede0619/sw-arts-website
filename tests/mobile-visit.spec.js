@@ -173,6 +173,18 @@ test('art bookmarks only offer visits at confirmed addresses and follow changes 
     expect([a.width,a.height,a.y]).toEqual([b.width,b.height,b.y]);
     expect(a.x+a.width).toBeLessThan(b.x);
   }
+  for(const width of [1440,375]){
+    await page.setViewportSize({width,height:900});
+    const insets=await page.locator('[data-saved-object]').evaluateAll(cards=>cards.map(card=>{
+      const box=card.getBoundingClientRect(),save=card.querySelector('.inline-save').getBoundingClientRect();
+      const css=getComputedStyle(card);
+      return [box.right-save.right,box.bottom-save.bottom-parseFloat(css.paddingBottom)-parseFloat(css.borderBottomWidth)];
+    }));
+    for(const [right,bottom] of insets){
+      expect(Math.abs(right)).toBeLessThan(1);
+      expect(Math.abs(bottom)).toBeLessThan(1);
+    }
+  }
   await page.getByLabel('Route name').fill('Prints');
   await card(profile+'/river').locator('.inline-route').press('Enter');
   const dialog=page.getByRole('dialog');
