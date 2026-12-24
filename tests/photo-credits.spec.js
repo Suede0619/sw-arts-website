@@ -8,6 +8,7 @@ const catalog = createCatalog(places, { css: '/layout.css', script: '/interactio
 test('photo credits link every venue image to its listing and source', async ({ page }) => {
   const result = catalog.render('/photo-credits');
   expect(result.status).toBe(200);
+  expect(result.html).not.toMatch(/generative AI|AI[- ]generated|AI illustration/i);
   await page.route('https://catalog.test/**', route => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/photo-credits') return route.fulfill({ contentType: 'text/html', body: result.html });

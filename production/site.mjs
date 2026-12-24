@@ -228,12 +228,13 @@ function editorialHome(city, places, artists, editorial, mobileVisit, now, artis
   const featured = pick('artists', artists, 3);
   const plan = mobileVisit ? visitHref('plan', city) : '/routes';
   const heading = (label, title, href, cta) => sectionHeading(label, title, href, cta, outline);
-  return `<section class="hero full-section"><div class="hero-copy"><span class="eyebrow">Northern New Mexico</span><h1>Explore <em>${label}</em></h1>
+  return `<section class="hero full-section inset">
+    ${scene ? `<div class="hero-image">${image(taos ? scene.src : '/' + scene.image.src, taos ? scene.alt : scene.image.alt, { width: 1280, height: 854, eager: true })}</div>` : ''}
+    <div class="hero-copy"><span class="eyebrow">Northern New Mexico</span><h1>Explore <em>${label}</em></h1>
     <p>${intro}</p>
     <div class="hero-actions">${link(plan, routeLabel, 'button')}
       ${mobileVisit ? link(visitHref('now', city), 'Discover', outline) : link('/' + city + '/galleries', 'Browse Galleries', outline)}</div>
-    </div><div class="hero-image">${scene ? image(taos ? scene.src : '/' + scene.image.src, taos ? scene.alt : scene.image.alt, { width: 1280, height: 854, eager: true }) +
-      `<div class="image-caption">${taos ? 'Taos · AI illustration' : esc(scene.name)}</div>` : ''}</div></section>
+    </div></section>
     <section class="section full-section inset home-collection">
     ${heading('Art Categories', 'The Southwest in color, clay, and light', '/' + city + '/galleries', 'Galleries in ' + label)}
     <p class="study-note">Follow a ridgeline, the curve of a pot or the gaze of a portrait into the collection.</p>
@@ -477,7 +478,7 @@ function shell({ city, view, artCategory, title, content, css, script, icon, her
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="A curated guide to the art, galleries and places worth a visit in Taos and Santa Fe."><meta name="theme-color" content="#f6f2eb">
     <title>${esc(title)} | ArtSouthwest</title><link rel="icon" href="${icon}" type="image/svg+xml"><link rel="stylesheet" href="${css}">
-    ${hero ? '<link rel="preload" as="image" href="/assets/gallery-hero.webp">' : ''}</head><body><div class="site-frame">
+    </head><body><div class="site-frame">
     <a class="skip-link" href="#main">Skip to content</a><header class="site-header full-section">
     <a class="wordmark" href="/" aria-label="ArtSouthwest home">${wordmark}</a>
     <nav class="desktop-nav" aria-label="Main navigation">${nav}</nav><div class="header-actions">

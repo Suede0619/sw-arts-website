@@ -46,7 +46,7 @@ export function shareRoute(ui,title,days){
         const payload={title,text};
         if(file && navigator.canShare({files:[file]})){
           payload.files=[file];
-          if(cover.credit)payload.text+='\n\nPhoto · '+cover.credit;
+          if(cover.credit)payload.text+='\n\nPhoto Credits · '+new URL('/photo-credits',listingURL(cover)).href;
         }
         await navigator.share(payload);
       }catch(error){

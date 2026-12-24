@@ -153,9 +153,11 @@ export function discovery(ui,state,planner,account,data) {
     const front=details(card);
     current.append(photoFor(card),front);
     const actions=el('div',null,'visit-actions visit-deck-actions');
-    const stamp=el('span',null,'visit-stamp');stamp.hidden=true;stamp.setAttribute('aria-hidden','true');current.append(stamp);
+    const kind=front.querySelector('.eyebrow');
+    const stamp=el('span',null,'visit-stamp');
+    stamp.setAttribute('aria-hidden','true');
     function showStamp(state) {
-      stamp.hidden=!state;
+      kind.replaceChildren(state ? stamp : card.kind);
       stamp.textContent=state==='saved'?'Save':'Pass';
       stamp.dataset.direction=state || '';
     }
