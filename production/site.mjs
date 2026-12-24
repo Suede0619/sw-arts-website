@@ -1,7 +1,8 @@
-import { createDirectories, dailySelection, purposeSlot } from './directory-rotation.mjs';
+import { createDirectories, dailySelection } from './directory-rotation.mjs';
 import { renderPhotoCredits } from './photo-credits.mjs';
 import { artCategories, artworkTerms, categoryLinks, categoryResults } from './art-categories.mjs';
-import { purposeMessages, renderAbout } from './about.mjs';
+import { renderAbout } from './about.mjs';
+import { purposeMessages, purposeSlot } from './home-rotation.mjs';
 import { renderVisit } from './visit-page.mjs';
 import { visitHref, visitTitle, visitTab, visitCity } from './visit-routing.mjs';
 import { createEditorialPages } from './editorial.mjs';
@@ -470,7 +471,7 @@ function photoCredits(places, published, editorial) {
     artists:buildArtists(published), events:editorial?.all || [] });
 }
 
-function shell({ city, view, artCategory, title, content, css, script, icon, hero, artistOrigin, editorial, mobileVisit }) {
+function shell({ city, view, artCategory, title, content, css, script, purposeScript, icon, hero, artistOrigin, editorial, mobileVisit }) {
   const current = view === 'artists' ? 'art' : view;
   const nav = headLinks(city, editorial, current);
   const suffix = artCategory ? '/art/' + artCategory : view === 'artists' || Object.hasOwn(sections, view) ? '/' + view : '';
@@ -494,7 +495,8 @@ function shell({ city, view, artCategory, title, content, css, script, icon, her
       <p>A local guide to art, artists and the places they call home.</p>
       <nav aria-label="Footer"><a href="/about">Our Purpose</a>${link(artistOrigin + '/?campaign=taos-artists', 'Artist Submissions', 'artist-submissions', { newTab: true })}<a href="/photo-credits">Photo Credits</a>${editorial ? link('/submit-event?city='+city,'Submit an event','event-submission') : ''}</nav></div></footer>
     <a class="concierge-launch" href="${plan}"${hero ? ' hidden' : ''}>${routeIcon}${routeLabel}</a><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
-    <script type="module" src="${script}"></script></body></html>`;
+    <script type="module" src="${script}"></script>
+    ${hero && purposeScript ? `<script type="module" src="${purposeScript}"></script>` : ''}</body></html>`;
 }
 
 export function createCatalog(places, assets) {

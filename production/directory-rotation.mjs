@@ -1,29 +1,16 @@
 import { createHash } from 'node:crypto';
-
-const local = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'America/Denver', year: 'numeric', month: 'numeric', day: 'numeric',
-  hour: 'numeric', minute: 'numeric', hourCycle: 'h23',
-});
+import { mountainTime } from './home-rotation.mjs';
 
 // One slot per daily surface. The four gallery spotlight turns run independently.
 const dailyKeys = ['taos', 'santa-fe'].flatMap(city =>
   ['gallery', 'hero', 'experience', 'artists', 'food', 'guide', 'lodging'].map(section => city + '/' + section));
 export const dailyMinutes = new Map(dailyKeys.map((key, i) => [key, Math.round(1440 * i / dailyKeys.length)]));
 
-function mountainTime(now) {
-  return Object.fromEntries(local.formatToParts(now).map(({ type, value }) => [type, Number(value)]));
-}
-
-// Six four-hour turns starting at 1 a.m. Mountain Time. Midnight belongs to the 9 p.m. turn.
-export function purposeSlot(now) {
-  return Math.floor(mod(mountainTime(now).hour - 1, 24) / 4);
-}
-
 function clock(now, key) {
   const date = mountainTime(now);
   const day = (Date.UTC(date.year, date.month - 1, date.day) - Date.UTC(2026, 11, 18)) / 86_400_000;
   // The second 1 a.m. after fall-back has already passed the first 1:59.
-  const repeated = date.hour === 1 && local.formatToParts(+now - 3600000).some(p => p.type === 'hour' && +p.value === 1);
+  const repeated = date.hour === 1 && mountainTime(+now - 3_600_000).hour === 1;
   const minute = repeated ? 119 : date.hour * 60 + date.minute;
   return { day: day - Number(minute < dailyMinutes.get(key)), slot: day * 4 + Math.floor(date.hour / 6) };
 }

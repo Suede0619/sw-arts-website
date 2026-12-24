@@ -80,20 +80,21 @@ async function versionedAsset(body, extension) {
 
 // Fingerprint dependencies before their importers so no release mixes module versions.
 const modules = new Map();
-async function visitAsset(file) {
+async function browserAsset(file) {
   if (modules.has(file)) return modules.get(file);
   let code = await readFile(new URL(file, source), 'utf8');
-  for (const [,child] of code.matchAll(/from ['"]\.\/(visit-[\w-]+\.mjs)['"]/g)) {
-    const path = await visitAsset(child);
+  for (const [,child] of code.matchAll(/from ['"]\.\/([\w-]+\.mjs)['"]/g)) {
+    const path = await browserAsset(child);
     code = code.replaceAll('./'+child, './'+path.split('/').at(-1));
   }
   const path = await versionedAsset(code, 'mjs');
   modules.set(file,path);
   return path;
 }
-const visitScript = await visitAsset('visit.mjs');
+const visitScript = await browserAsset('visit.mjs');
 const js = await readFile(new URL('interactions.mjs', source), 'utf8');
-const assets = { visitScript, icon: await versionedAsset(mark, 'svg'), css: await versionedAsset(css, 'css'), script: await versionedAsset(js, 'mjs') };
+const purposeScript = await browserAsset('purpose.mjs');
+const assets = { visitScript, purposeScript, icon: await versionedAsset(mark, 'svg'), css: await versionedAsset(css, 'css'), script: await versionedAsset(js, 'mjs') };
 const prototypeImages = ['gallery-hero.webp','landscape-study-card.webp',
   'abstract-study-card.webp','ceramic-study-card.webp','sage-study-card.webp'];
 const generated = [...prototypeImages, 'home-acequia-475ae5b5842c.webp','home-clay-aa4f46263af1.webp',
@@ -126,7 +127,7 @@ const events = inventory.filter(path=>path.startsWith('/assets/event-'));
 assert.deepEqual([...photoCredits.map(row=>row.image),...events].sort(),inventory.sort(), 'Every catalog image needs one credit');
 await writeFile(new URL('photo-credits.json',output),JSON.stringify({photoCredits,events}));
 await cp(new URL('art-categories.mjs', source), new URL('art-categories.mjs', output));
-for (const file of ['site.mjs','directory-rotation.mjs','about.mjs','photo-credits.mjs','editorial.mjs','visit-page.mjs','visit-routing.mjs','visit-events.mjs']) await cp(new URL(file, source), new URL(file, output));
+for (const file of ['site.mjs','directory-rotation.mjs','home-rotation.mjs','about.mjs','photo-credits.mjs','editorial.mjs','visit-page.mjs','visit-routing.mjs','visit-events.mjs']) await cp(new URL(file, source), new URL(file, output));
 await writeFile(new URL('catalog-renderer.mjs', output),
   'import { createCatalog } from "./site.mjs";\n' +
   'export const catalog = createCatalog(' + JSON.stringify(places) + ', ' + JSON.stringify(assets) + ');\n');
