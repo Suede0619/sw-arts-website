@@ -1,7 +1,7 @@
-import { createDirectories, dailySelection } from './directory-rotation.mjs';
+import { createDirectories, dailySelection, purposeSlot } from './directory-rotation.mjs';
 import { renderPhotoCredits } from './photo-credits.mjs';
 import { artCategories, artworkTerms, categoryLinks, categoryResults } from './art-categories.mjs';
-import { renderAbout } from './about.mjs';
+import { purposeMessages, renderAbout } from './about.mjs';
 import { renderVisit } from './visit-page.mjs';
 import { visitHref, visitTitle, visitTab, visitCity } from './visit-routing.mjs';
 import { createEditorialPages } from './editorial.mjs';
@@ -221,6 +221,7 @@ function editorialHome(city, places, artists, editorial, mobileVisit, now, artis
   const intro = taos
     ? 'Start in the galleries along Bent Street. Linger over lunch, then follow Ledoux Street to the museums and studios of Taos.'
     : 'Follow the galleries along Canyon Road or spend an afternoon with contemporary art in the Railyard. Find a table nearby for dinner.';
+  const purpose = purposeMessages[purposeSlot(now)];
   const pick = (section, items, count) => dailySelection(city, section, items, count, now);
   const experiences = places.filter(p => p.category === 'experience' && p.image);
   const [scene] = pick('hero', taos ? taosScenes : experiences, 1);
@@ -243,8 +244,8 @@ function editorialHome(city, places, artists, editorial, mobileVisit, now, artis
     ${heading('Artist Profiles', 'Featured Artists', featured.length ? '/' + city + '/artists' : artistOrigin + '/?campaign=taos-artists', featured.length ? 'All Artists' : 'Artist Submissions')}
     ${featured.length ? `<div class="artist-grid">${featured.map(artist => artistCard(artist, outline)).join('')}</div>` :
       `<p class="muted">Our first ${label} profiles are in preparation. Artists working in the region can submit a portfolio for review.</p>`}</section>
-    <section class="mission-block full-section full-bleed"><div><span class="eyebrow">Our Purpose</span><h2>What a single sale can make possible</h2></div>
-      <div class="mission-copy"><p>For a printmaker, a sale might cover the paper for a new edition. For a potter, it might pay for the next firing. We bring visitors and collectors closer to the artists of Taos and Santa Fe so more artists can earn a living in the communities they call home.</p>${link('/about', 'Why we built ArtSouthwest', outline)}</div></section>
+    <section class="mission-block full-section full-bleed"><div><span class="eyebrow">Our Purpose</span><h2>${esc(purpose.heading)}</h2></div>
+      <div class="mission-copy"><p>${esc(purpose.text)}</p>${link('/about', 'Why we built ArtSouthwest', outline)}</div></section>
     <section class="section full-section inset home-guide">${heading('Local Guide', 'Experiences in ' + label, '/' + city + '/experiences', 'All Experiences')}
     <div class="experience-grid home-trio">${choices.map(place => experienceCard(place, true)).join('')}</div></section>
     ${editorialPages.cityFeature(city,editorial)}
