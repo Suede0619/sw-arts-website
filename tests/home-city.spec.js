@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { artCategories, illustrations } from '../production/art-studies.mjs';
 import { purposeMessages } from '../production/home-rotation.mjs';
 import { dailyMinutes } from '../production/directory-rotation.mjs';
 import { createCatalog } from '../production/site.mjs';
@@ -39,6 +40,41 @@ function home(city, time = midnight, published = artists) {
 }
 const links = locator => locator.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
 
+function studyLinks(city, time) {
+  const section = home(city, time).match(/<section [^>]*home-collection[\s\S]*?<\/section>/)[0];
+  return [...section.matchAll(/class="art-card" href="([^"]+)"/g)].map(match => match[1]);
+}
+
+test('each category visits every position and all four change at 3 p.m. Mountain Time', () => {
+  expect(artCategories.size).toBe(9);
+  expect(new Set([...illustrations.values()].map(item => item.file)).size).toBe(9);
+  for (const city of ['', ...Object.keys(markets)]) {
+    const all = [...artCategories.keys()].map(slug => '/' + (city || 'taos') + '/art/' + slug);
+    const days = [];
+    for (let i = 0; i < 9; i++) {
+      const change = midnight + (24 * i + 15) * 3_600_000;
+      const before = studyLinks(city, change - 1);
+      const after = studyLinks(city, change);
+      expect(new Set([...before, ...after]).size).toBe(8);
+      expect(after).toHaveLength(4);
+      expect(studyLinks(city, change + 86_400_000 - 1)).toEqual(after);
+      days.push(after);
+    }
+    for (let i = 0; i < 4; i++) expect(days.map(row => row[i]).sort()).toEqual(all.slice().sort());
+  }
+});
+
+test('short and long days keep the same art cards until 3 p.m. local time', () => {
+  for (const [start, end] of [
+    ['2027-03-13T15:00:00-07:00', '2027-03-14T15:00:00-06:00'],
+    ['2027-11-06T15:00:00-06:00', '2027-11-07T15:00:00-07:00'],
+  ]) {
+    const expected = studyLinks('taos', Date.parse(start));
+    expect(studyLinks('taos', Date.parse(end) - 1)).toEqual(expected);
+    expect(studyLinks('taos', Date.parse(end))).not.toEqual(expected);
+  }
+});
+
 function purpose(city, time) {
   const block = home(city, time).match(/<section class="mission-block[\s\S]*?<\/section>/)[0];
   expect(block).not.toMatch(/Taos|Santa Fe|<br\b/i);
@@ -69,19 +105,43 @@ test('Our Purpose follows the local clock across both daylight saving changes', 
   }
 });
 
-test('Our Purpose changes on an open page and catches up after a suspended tab', async ({ page }) => {
-  const hour = 3_600_000;
+async function openHome(page, time) {
   await page.clock.install({ time: midnight });
-  await page.clock.pauseAt(midnight + hour - 1000);
+  await page.clock.pauseAt(time);
   await page.route('https://home.test/**', route => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/taos') return route.fulfill({ contentType: 'text/html', body: home('taos') });
-    if (path === '/purpose.mjs' || path === '/home-rotation.mjs') {
+    if (['/purpose.mjs', '/home-rotation.mjs', '/art-studies.mjs'].includes(path)) {
       return route.fulfill({ contentType: 'text/javascript', path: 'production' + path });
     }
     return route.abort();
   });
   await page.goto('https://home.test/taos');
+}
+
+test('an open homepage switches all four illustrations and links together, including after sleep', async ({ page }) => {
+  const change = midnight + 15 * 3_600_000;
+  await openHome(page, change - 1);
+  const cards = page.locator('.home-collection .art-card');
+  await cards.first().focus();
+  expect(await links(cards)).toEqual(studyLinks('taos', change - 1));
+  await page.clock.runFor(1);
+  const after = studyLinks('taos', change);
+  expect(await links(cards)).toEqual(after);
+  const selected = after.map(path => illustrations.get(path.split('/').at(-1)));
+  await expect(cards.locator('h3')).toHaveText(selected.map(item => item.title));
+  expect(await cards.locator('img').evaluateAll(nodes => nodes.map(n => [n.getAttribute('src'), n.alt])))
+    .toEqual(selected.map(item => ['/assets/' + item.file, item.alt]));
+  const later = change + 2 * 86_400_000;
+  await page.clock.setSystemTime(later);
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  expect(await links(cards)).toEqual(studyLinks('taos', later));
+  await expect(cards.first()).toBeFocused();
+});
+
+test('Our Purpose changes on an open page and catches up after a suspended tab', async ({ page }) => {
+  const hour = 3_600_000;
+  await openHome(page, midnight + hour - 1000);
   const block = page.locator('.mission-block');
   const check = async index => {
     await expect(block.locator('h2')).toHaveText(purposeMessages[index].heading);
@@ -118,10 +178,15 @@ for (const [city, label] of Object.entries(markets)) {
     expect(await links(page.locator('.hero-actions .button'))).toEqual(['/routes' + suffix, '/discover' + suffix]);
     await expect(page.locator('.hero-actions .secondary')).toHaveText('Discover');
     const cards = page.locator('.home-collection .art-card');
-    await expect(cards.locator('h3')).toHaveText(['Landscape', 'Abstraction', 'Ceramics', 'Portraits']);
-    await expect(cards.locator('img[alt]')).toHaveCount(4);
     const paths = await links(cards);
-    expect(paths).toEqual(['landscape', 'abstraction', 'ceramics', 'portraits'].map(slug => '/' + city + '/art/' + slug));
+    expect(paths).toEqual(studyLinks(city, midnight));
+    for (const [index, path] of paths.entries()) {
+      const study = illustrations.get(path.split('/').at(-1));
+      const card = cards.nth(index);
+      await expect(card.locator('h3')).toHaveText(study.title);
+      await expect(card.locator('img')).toHaveAttribute('alt', study.alt);
+      await expect(card.locator('img')).toHaveAttribute('src', '/assets/' + study.file);
+    }
     for (const path of paths) expect(catalog.render(path, artists).status).toBe(200);
     await expect(page.locator('.home-collection .button')).toHaveAttribute('href', '/' + city + '/galleries');
     await expect(page.locator('.home-artists .artist-card img')).toHaveCount(3);

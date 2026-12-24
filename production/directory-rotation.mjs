@@ -25,7 +25,7 @@ export function dailySelection(city, section, items, count, now) {
 }
 
 // The same schedule must be reproducible across processes, reloads and releases.
-function shuffle(values, seed) {
+export function shuffle(values, seed) {
   return values.map(value => ({
     value, key: createHash('sha256').update(seed + ':' + value).digest('hex'),
   })).sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0).map(item => item.value);
