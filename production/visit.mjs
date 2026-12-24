@@ -1,3 +1,4 @@
+import { timeRange } from './time-labels.mjs';
 import { discovery } from './visit-discover.mjs';
 import { patron } from './visit-patron.mjs';
 import { localNow, dayAfter, routeView, routeMap } from './visit-map.mjs';
@@ -562,7 +563,7 @@ function showStop(plan,index) {
   const photo=image(item,'visit-detail-image');
   if(photo)detail.append(photo);
   if(item.link)detail.append(link('View listing',item.link,'button secondary'));
-  detail.append(el('p',stop.time+'–'+stop.endTime),el('p',stop.street),el('p',stop.reason),el('p',stop.availability));
+  detail.append(el('p',timeRange(stop.time,stop.endTime)),el('p',stop.street),el('p',stop.reason),el('p',stop.availability));
   if (!item.link && stop.source?.startsWith('https://')) detail.append(link('Official site',stop.source,'button secondary'));
   const actions=el('div',null,'visit-actions');
   const act=(label,change)=>button(label,async event=>{

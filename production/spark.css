@@ -38,6 +38,7 @@
 .visit-stop { display:grid; grid-template-columns:clamp(5rem,9vw,8rem) minmax(0,1fr); gap:1.1rem; align-items:center; border-left:1px solid var(--line); padding:1rem; }
 .visit-stop > img { width:100%; aspect-ratio:1; object-fit:cover; }
 .visit-stop p { margin-block:.25rem; }
+.visit-stop .stop-time { color:var(--clay); font-size:.875rem; font-weight:500; text-wrap:balance; }
 .visit-shell .visit-view .visit-stop button.stop-title:not(.button) {
   font:500 clamp(1.2rem,1.7vw,1.5rem)/1.18 var(--serif); padding:0; border:none;
   background:none; text-align:left; color:var(--ink); margin-block:.2rem;

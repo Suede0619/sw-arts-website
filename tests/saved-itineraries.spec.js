@@ -10,6 +10,9 @@ test('a visitor can save, reopen and remove a Taos route on this device', async 
   await page.route('**/test-production.mjs', async route => route.fulfill({
     contentType: 'text/javascript', body: await readFile(new URL('../production/interactions.mjs', import.meta.url), 'utf8'),
   }));
+  await page.route('**/time-labels.mjs', route => route.fulfill({
+    contentType: 'text/javascript', path: 'production/time-labels.mjs',
+  }));
   await page.route('**/test-production.css', async route => route.fulfill({
     contentType: 'text/css', body: (await readFile(new URL('../dist/styles.css', import.meta.url), 'utf8')) +
       (await readFile(new URL('../production/layout.css', import.meta.url), 'utf8')),
@@ -32,6 +35,8 @@ test('a visitor can save, reopen and remove a Taos route on this device', async 
   await expect(page.getByLabel('Starting point')).toHaveValue('ledoux');
   await page.getByLabel('Other preferences').fill('Private test preference');
   await page.getByRole('button', { name: 'Make my route' }).click();
+  await expect(page.locator('#plan-result')).toContainText('10:00 a.m. – 11:00 a.m. · First gallery');
+  await expect(page.locator('#plan-result')).toContainText('1:00 p.m. · Visit 4');
   await page.getByRole('button', { name: 'Swap First gallery' }).click();
   await expect(page.locator('#plan-result')).toContainText('Second gallery');
   await page.getByLabel('Name this route').fill('My art walk');

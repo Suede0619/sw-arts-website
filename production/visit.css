@@ -62,7 +62,7 @@ main:has(> .visit-shell) { min-height: 0; }
 }
 .visit-timeline { display: grid; gap: .55rem; list-style: none; padding: 0; }
 .visit-stop { padding-left: 1rem; border-left: 4px solid var(--forest); }
-.visit-time-line { color: var(--clay); border-top: 1px dashed currentColor; padding: .3rem 0; }
+.visit-time-line { color: var(--clay); font-size: 18px; padding: .3rem 0; }
 .visit-dialog { border: 1px solid var(--line); border-radius: .9rem; padding: 0 1rem .75rem; width: min(calc(100% - 1rem),620px); max-height: min(85dvh,700px); overflow: auto; background: var(--paper); }
 .visit-dialog::backdrop { background: #292d2975; }
 .visit-dialog header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: .75rem; background: var(--paper); padding: .45rem 0; }
