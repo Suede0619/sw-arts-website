@@ -20,6 +20,7 @@
 .city-home .hero-actions { gap: .75rem; }
 .city-home .section { padding-block: clamp(2.5rem,4.5vw,4.5rem); }
 .city-home .section + .section { border-top: 1px solid var(--line); }
+.home-guide .place-card { border-bottom: 0; }
 .city-home .studies .art-card:hover h3 { color: var(--clay); }
 .city-home .studies .art-meta h3 { font-size: clamp(1.25rem, 2vw, 1.75rem); }
 .city-home .home-artists:has(> p) .section-heading { margin-bottom: .875rem; }
