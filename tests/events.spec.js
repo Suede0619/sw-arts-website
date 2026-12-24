@@ -208,3 +208,23 @@ test('a program without a reviewed photo stays available without borrowing anoth
   await expect(page.locator('.event-detail h1')).toHaveText(rows[0].title);
   await expect(page.locator('.event-detail [data-save]')).toHaveCount(1);
 });
+
+test('both city selectors carry only valid calendar dates, including on a phone', async ({ page }) => {
+  await page.setViewportSize({width:390, height:844});
+  for (const [input, expected] of [
+    ['?day=2027-05-08&until=2027-05-10&extra=test', '?day=2027-05-08&until=2027-05-10'],
+    ['?day=2027-05-08&until=2027-05-06', '?day=2027-05-08'],
+    ['?day=2027-02-30&until=2027-05-10', ''],
+  ]) {
+    await page.goto('https://events.test/taos/whats-on'+input);
+    const destination='/santa-fe/whats-on'+expected;
+    await page.locator('.region-button').press('Enter');
+    const other = page.getByRole('navigation',{name:'Choose a city'}).getByText('Santa Fe');
+    await expect(other).toHaveAttribute('href',destination);
+    await expect(page.getByRole('navigation',{name:'Calendar city'}).getByText('Santa Fe')).toHaveAttribute('href',destination);
+    await other.press('Enter');
+    await expect(page).toHaveURL('https://events.test'+destination);
+    await expect(page.locator('h1')).toHaveText('What’s On in Santa Fe');
+    await expect(page.locator('input[name=day]')).toHaveValue(expected?'2027-05-08':'');
+  }
+});

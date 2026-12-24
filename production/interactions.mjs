@@ -61,6 +61,8 @@ function savedView() {
 const buttons = [...document.querySelectorAll('[data-save]')];
 const usesCollection = document.querySelector('.plan-link')?.hash === '#saved';
 let account, queue;
+// A cached page can resume with a different visitor while earlier requests finish.
+let saveSession = 0;
 async function visitRequest(path, payload) {
   const response = await fetch('/api/visit-app/'+path, {
     headers:{'X-Intake-Request':'1',...(payload?{'Content-Type':'application/json'}:{})},
@@ -71,12 +73,16 @@ async function visitRequest(path, payload) {
 }
 async function connectSaves() {
   if (!usesCollection || document.querySelector('[data-visit-app]')) return;
+  const session = ++saveSession;
   account=null;
   try {
     const {user}=await visitRequest('session');
-    if (user) account={...await visitRequest('state'), user:user.id};
+    if (user && session === saveSession) {
+      const result=await visitRequest('state');
+      if (session === saveSession) account={...result, user:user.id};
+    }
   } catch { /* Device saves remain available offline. */ }
-  updateButtons();
+  if (session === saveSession) updateButtons();
 }
 function savedPaths() {
   if (account) return new Set(Object.keys(account.state.decisions).filter(key=>account.state.decisions[key]==='saved'));
@@ -107,7 +113,8 @@ function updateButtons() {
   }
 }
 
-async function saveChange(item) {
+async function saveChange(item, session) {
+  if (session !== saveSession) return;
   if(account){
     const remove=savedPaths().has(item.href);
     for(let attempt=0;attempt<2;attempt++){
@@ -116,13 +123,17 @@ async function saveChange(item) {
         if(remove) delete decisions[item.href]; else decisions[item.href]='saved';
         const state={...account.state,decisions};
         const {version}=await visitRequest('state',{version:account.version,state,viewer:account.user});
+        if (session !== saveSession) return;
         account={...account,state,version};
         updateButtons();
         announce(remove?'Removed from Saved.':'Saved to your account.');
         return;
       }catch(error){
+        if (session !== saveSession) return;
         if(error.status!==409 || attempt) throw error;
-        account={...account,...await visitRequest('state')};
+        const result=await visitRequest('state');
+        if (session !== saveSession) return;
+        account={...account,...result};
       }
     }
   }
@@ -144,7 +155,10 @@ async function saveChange(item) {
 }
 
 function toggle(item) {
-  queue=queue.then(()=>saveChange(item)).catch(error=>announce(error.message));
+  const session = saveSession;
+  queue=queue.then(()=>saveChange(item, session)).catch(error=>{
+    if (session === saveSession) announce(error.message);
+  });
 }
 queue=connectSaves();
 for (const button of buttons) {
@@ -173,17 +187,27 @@ const filterItems = [...document.querySelectorAll('[data-filter-item]')];
 if (filter && filterItems.length) {
   const count = document.querySelector('[data-filter-count]');
   const empty = document.querySelector('#filter-empty');
+  // A phone keyboard may omit accents or use a different apostrophe.
+  const simplify = text => text.normalize('NFD').replace(/\p{M}/gu, '')
+    .replace(/['’]/gu, '').replace(/\s+/gu, ' ').trim().toLowerCase();
+  const labels = filterItems.map(item => simplify(item.dataset.filterText));
   function applyFilter() {
-    const query = filter.value.toLowerCase().trim();
+    const query = simplify(filter.value);
     let visible = 0;
-    for (const item of filterItems) {
-      item.hidden = !item.dataset.filterText.toLowerCase().includes(query);
+    for (const [index, item] of filterItems.entries()) {
+      item.hidden = !labels[index].includes(query);
       if (!item.hidden) visible++;
     }
     count.textContent = visible + ' ' + (visible === 1 ? 'listing' : 'listings');
     empty.hidden = visible > 0;
   }
   filter.addEventListener('input', applyFilter);
+  empty.querySelector('[data-clear-search]').addEventListener('click', () => {
+    filter.value = '';
+    applyFilter();
+    filter.focus();
+  });
+  window.addEventListener('pageshow', applyFilter);
   applyFilter();
 }
 

@@ -6,7 +6,7 @@ import { renderAbout } from './about.mjs';
 import { purposeMessages, purposeSlot } from './home-rotation.mjs';
 import { renderVisit } from './visit-page.mjs';
 import { visitHref, visitTitle, visitTab, visitCity } from './visit-routing.mjs';
-import { createEditorialPages } from './editorial.mjs';
+import { calendarRange, calendarSuffix, createEditorialPages } from './editorial.mjs';
 import { artistVisits, destinations, galleryDirectory, visitDetails, workVisits } from './art-visits.mjs';
 import { bookmark, routeIcon } from './listing-icons.mjs';
 
@@ -263,7 +263,7 @@ function editorialHome(city, places, artists, editorial, mobileVisit, now, artis
 }
 
 function filter(label) {
-  return `<div class="filter-bar"><div class="filter-field"><label for="catalog-filter">${esc(label)}</label><input id="catalog-filter" type="search" data-catalog-filter></div><span class="muted" data-filter-count aria-live="polite"></span></div><p class="notice" id="filter-empty" hidden>No listings match this search.</p>`;
+  return `<div class="filter-bar"><div class="filter-field"><label for="catalog-filter">${esc(label)}</label><input id="catalog-filter" type="search" data-catalog-filter></div><span class="muted" data-filter-count aria-live="polite"></span></div><p class="notice" id="filter-empty" hidden>No listings match this search. <button class="text-link" type="button" data-clear-search>Clear search</button></p>`;
 }
 
 function artPage(city, view, artists, mobileVisit, category, query) {
@@ -469,7 +469,7 @@ function photoCredits(places, artists, editorial) {
     artists, events:editorial?.all || [] });
 }
 
-function shell({ city, view, artCategory, title, content, css, script, purposeScript, icon, hero, artistOrigin, editorial, mobileVisit }) {
+function shell({ city, view, artCategory, calendarDates, title, content, css, script, purposeScript, icon, hero, artistOrigin, editorial, mobileVisit }) {
   const current = view === 'artists' ? 'art' : view;
   const nav = headLinks(city, editorial, current);
   const suffix = artCategory ? '/art/' + artCategory : view === 'artists' || Object.hasOwn(sections, view) ? '/' + view : '';
@@ -483,8 +483,8 @@ function shell({ city, view, artCategory, title, content, css, script, purposeSc
     <a class="wordmark" href="/" aria-label="ArtSouthwest home">${wordmark}</a>
     <nav class="desktop-nav" aria-label="Main navigation">${nav}</nav><div class="header-actions">
     <details class="region-menu" name="navigation"><summary class="region-button"><span>Explore</span> ${cities[city]}</summary>
-      <nav aria-label="Choose a city">${Object.entries(cities).map(([key, label]) => `<a href="/${key}${suffix}"${city === key ? ' aria-current="true"' : ''}>${label}</a>`).join('')}</nav></details>
-    <a class="plan-link" href="${saved}" title="Save" aria-label="Saved" aria-describedby="plan-count">${bookmark}<span class="plan-label">Saved</span><span id="plan-count">0</span></a>
+      <nav aria-label="Choose a city">${Object.entries(cities).map(([key, label]) => `<a href="/${key}${suffix}${calendarDates}"${city === key ? ' aria-current="true"' : ''}>${label}</a>`).join('')}</nav></details>
+    <a class="plan-link" href="${saved}" title="Save" aria-labelledby="plan-label plan-count">${bookmark}<span class="plan-label" id="plan-label">Saved</span> <span id="plan-count">0</span></a>
     ${mobileVisit ? link(visitHref('collection',city),'My ArtSouthwest','account-link') : ''}
     <details class="mobile-menu" name="navigation"><summary class="menu-button" aria-label="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
       <nav aria-label="Mobile navigation">${nav}${mobileVisit ? link(visitHref('now',city),'Discover', 'discover-link') + link(visitHref('collection',city),'My ArtSouthwest','account-link') : ''}${link(plan, routeLabel, 'planner-link')}</nav></details></div></header>
@@ -515,14 +515,19 @@ export function createCatalog(places, assets) {
       const cityPlaces = places.filter(place => place.city === city);
       const allArtists = buildArtists(published, visitGalleries);
       const artists = allArtists.filter(artist => artist.market === city);
-      let content, title = cities[city], hero = false, headerCity = city;
+      let content, title = cities[city], hero = false, headerCity = city, calendarDates = '';
       if (!rawCity || (cityPattern.test(rawCity) && !view)) {
         hero = true;
         title = cityTitle('art', city);
         content = editorialHome(city, cityPlaces, artists, editorial, mobileVisit, now, artistOrigin);
       } else if (editorial && cityPattern.test(rawCity) && view === 'whats-on' && parts.length <= 3) {
         const row=editorial.all?.find(item=>item.city===city && item.id===slug);
-        if (!slug) { title=cityTitle(view,city); content=editorialPages.calendar(city,editorial,query); }
+        if (!slug) {
+          const range=calendarRange(editorial,query);
+          calendarDates=calendarSuffix(range.day,range.until);
+          title=cityTitle(view,city);
+          content=editorialPages.calendar(city,editorial,range);
+        }
         else if (row) { title=row.title; content=editorialPages.detail(city,row,editorial,query); }
       } else if (editorial && (path==='/weekly' || rawCity==='weekly' && editorial.issue)) {
         title='ArtSouthwest Weekly'; content=editorialPages.weekly(editorial,Boolean(view));
@@ -572,7 +577,7 @@ export function createCatalog(places, assets) {
       if (!content) {
         title = 'Page unavailable'; content = `<section class="full-section inset bottom-space">${lead(city, title, 'This listing may have been removed or moved.')}${link('/' + city, 'Browse ' + cities[city], 'button')}</section>`;
       }
-      return { status, html: shell({ city:headerCity, view: cityPattern.test(rawCity) ? view : undefined, artCategory, title, content, ...assets, hero, artistOrigin, editorial,mobileVisit }) };
+      return { status, html: shell({ city:headerCity, view: cityPattern.test(rawCity) ? view : undefined, artCategory, calendarDates, title, content, ...assets, hero, artistOrigin, editorial,mobileVisit }) };
     },
   };
 }
