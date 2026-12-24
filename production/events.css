@@ -126,7 +126,7 @@
 .event-occurrence { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:.625rem; padding:.75rem 0; }
 .event-occurrence + .event-occurrence, .event-occurrence:only-child { border-top:1px solid var(--line); }
 .event-occurrence span { display:block; line-height:1.5; font-weight:400; }
-.event-occurrence .event-actions { gap:1rem; }
+.event-occurrence .event-actions { gap:1rem; margin-inline-start:auto; }
 .event-occurrence .button { padding:.45rem .875rem; }
 @media (min-width:901px) {
   .event-venue-intro { position:sticky; top:2rem; }
@@ -145,5 +145,4 @@
 @media (max-width:540px) {
   .event-occurrence .event-actions { gap:.75rem; width:100%; }
   .event-occurrence .button { padding-inline:.625rem; }
-  .event-occurrence .inline-save { margin-left:auto; }
 }

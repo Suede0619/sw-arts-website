@@ -33,7 +33,9 @@
 .city-home .home-trio { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .home-trio article, .city-home .artist-card, .event-lineup article { display: flex; flex-direction: column; min-width: 0; }
 .home-trio article { container-type: inline-size; }
-.home-trio .card-bottom, .home-trio .button, .event-lineup .button { margin-top: auto; }
+.home-trio > article > .button { margin-top: auto; }
+.event-lineup .card-bottom { gap: .5rem; }
+.event-lineup .card-bottom .button { padding-inline: .5rem; min-width: 0; }
 .city-home .home-trio h3 { font-size: clamp(1.125rem,6.2cqi,1.8rem); line-height: 1.18; letter-spacing: -.03em; }
 .city-home .home-trio p { max-width: 45ch; color: var(--muted); line-height: 1.65; margin: .6rem 0 1.35rem; }
 .event-lineup { grid-template-columns: repeat(5,minmax(0,1fr)); }
