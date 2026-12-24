@@ -1,5 +1,9 @@
 # ArtSouthwest website
 
+For every change to the catalog, navigation, discovery, Spark, routes, accounts, checkout or testing tools, check [ArtSouthwest Documentation](https://docs.artsouthwest.com/). If any step, screen, label, URL, permission, policy, limit or expected result changes, update the affected guides, screenshots, FAQs and test instructions in the same task. Cover new workflows and distinguish rehearsal from production.
+
+Follow the [documentation update rule](https://github.com/Suede0619/taosarts/blob/main/ArtSouthwest/AGENTS.md#website-documentation) in the separate `Suede0619/taosarts` repository. Edit `ArtSouthwest/docs-site/guides/`, run `npm test` in `ArtSouthwest/docs-site/` and verify the published page and search result after release. Report any remaining documentation gap. Publishing this repository alone does not update the documentation site.
+
 The approved prototype governs the live site's layouts. Preserve the split hero, art collection grid, mission band, gallery rows, experience cards, hospitality cards, and visit-planning section. Use real venue photos for experience, food and lodging imagery in the live catalog. Align content to the shared 1600px grid and extend section background colors to both browser edges. Run `npm run build:production`. The domain server renders public pages from `production-release/` and serves approved updates from Neon. The GitHub Pages prototype stays in `dist/`. See the [website README](README.md).
 
 When working in ART, automatically record the date, task, hours and evidence in `../../private/TIMESHEET.md` before ending the task. Follow the ART instructions for estimates, totals and private files. Use the current ArtSouthwest handoff for the production stage and treat the economics and approvals below as prototype history.
