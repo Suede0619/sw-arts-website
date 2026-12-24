@@ -1,3 +1,4 @@
+import { canRoute, listingIcons } from './listing-icons.mjs';
 import { timeRange } from './time-labels.mjs';
 import {visitCategories,categoryOf,visitMarkets,profileInterests as interests} from './visit-routing.mjs';
 import {shareRoute} from './visit-share.mjs';
@@ -29,6 +30,11 @@ function estimate(item) {
   if(/\bmuseum\b/i.test(item.title) || ['events','experiences'].includes(categoryOf(item)))return 120;
   return 60;
 }
+// Routes keep a reference to an approved viewing place, never a copy of its address.
+const destinationId=place=>place.href||place.key;
+const hostDirections='Confirm the exhibition location with the host museum for directions.';
+const isArt=item=>item?.type==='artist'||item?.type==='work';
+const visitLabel=place=>metadata([place.name,place.address,place.hours]);
 const duration=minutes=>[minutes>=60?Math.floor(minutes/60)+' hr':'',minutes%60?minutes%60+' min':''].filter(Boolean).join(' ');
 
 export function patron(ui,state,collection) {
@@ -75,19 +81,23 @@ export function patron(ui,state,collection) {
     copy.append(el('p',metadata([item.kind,markets[item.city]]),'eyebrow'),titleOf(item));
     const info=metadata([item.area,item.medium]);
     if(info)copy.append(el('p',info,'visit-muted'));
+    if(item.exhibitionsOnly)copy.append(el('p',hostDirections,'visit-muted'));
     if(item.type==='event'){
       copy.append(el('p',when(item)),el('p',item.description,'patron-summary'));
     }
     const controls=actions();
     if(!item.link)controls.append(button('Details',()=>open(item.title,details(item))));
-    if(fromSaved)controls.append(secondary('Remove',()=>state.removeChoice(item.id)));
-    else controls.append(secondary(state.decisions()[item.id]==='saved'?'Remove from Saved':'Save',()=>state.choose(item.id,state.decisions()[item.id]==='saved'?null:'saved')));
-    if(!item.demo){
-      const added=fromSaved && currentRoute()?.stops.some(stop=>stop.day===draft.day && stop.href===item.id);
-      const action=button(added?'Added':'Add to route',()=>fromSaved?appendStop(item,action):add(item),'button');
-      action.disabled=Boolean(added);
-      controls.append(action);
+    if(isArt(item) && item.destinations?.length){
+      for(const place of item.destinations)copy.append(el('p',visitLabel(place),'visit-muted'));
     }
+    const saved=state.decisions()[item.id]==='saved';
+    const added=fromSaved && currentRoute()?.stops.some(stop=>stop.day===draft.day && stop.href===item.id &&
+      (!isArt(item) || item.destinations?.some(place=>destinationId(place)===stop.destination)));
+    controls.append(listingIcons(ui,item,{
+      saved,added,removeLabel:fromSaved?'Remove':'Remove from Saved',
+      onSave:()=>saved?state.removeChoice(item.id):state.choose(item.id,'saved'),
+      onRoute:event=>fromSaved?appendStop(item,event.currentTarget):add(item),
+    }));
     copy.append(controls);block.append(copy);
     return block;
   }
@@ -194,14 +204,28 @@ export function patron(ui,state,collection) {
     for(let i=2;names.has(name);i++)name=base+' ('+i+')';
     return name;
   }
-  async function insert(item,{id,name,day}){
+  async function insert(item,{id,name,day,destination}){
+    if(!canRoute(item))throw Error('This listing has no public visit location.');
+    if(isArt(item) && !item.destinations.some(place=>destinationId(place)===destination)){
+      throw Error('Choose where to visit.');
+    }
     if(busy)throw Error('Please wait for the previous change to save.');
     if(!day || day<state.now() || !fits(item,day))throw Error('Choose a valid date for this stop.');
     const record=id?state.trips().find(trip=>trip.id===id):{id:crypto.randomUUID(),name:name.trim()||defaultName(item,day),stops:[]};
     if(!record)throw Error('Choose a route to continue.');
-    if(record.stops.some(stop=>stop.day===day && stop.href===item.id))throw Error('This stop is already on that day.');
-    if(record.stops.length>=60)throw Error('Start another route to add more stops.');
-    const trip={...record,stops:[...record.stops,{day,href:item.id,duration:estimate(item)}].sort((a,b)=>a.day.localeCompare(b.day))};
+    const stops=[...record.stops];
+    const index=stops.findIndex(stop=>stop.day===day && stop.href===item.id);
+    if(index!==-1){
+      if(!isArt(item) || item.destinations.some(place=>destinationId(place)===stops[index].destination)){
+        throw Error('This stop is already on that day.');
+      }
+      // Reconnect a legacy stop or a location the artist has since removed.
+      stops[index]={...stops[index],destination};
+    }else{
+      if(stops.length>=60)throw Error('Start another route to add more stops.');
+      stops.push({day,href:item.id,duration:estimate(item),...(isArt(item)?{destination}:{})});
+    }
+    const trip={...record,stops:stops.sort((a,b)=>a.day.localeCompare(b.day))};
     const viewer=state.session().user?.id;
     busy=true;
     try{
@@ -214,21 +238,22 @@ export function patron(ui,state,collection) {
     }finally{busy=false;}
   }
   async function appendStop(item,action) {
-    if(!draft.day || draft.day<state.now() || !fits(item,draft.day))return add(item,draft.day,active);
+    if(item.destinations?.length>1 || !draft.day || draft.day<state.now() || !fits(item,draft.day))return add(item,draft.day,active);
     const top=action.getBoundingClientRect().top;
     action.disabled=true;
     try {
-      if(!await insert(item,{id:active,...draft}))return;
+      if(!await insert(item,{id:active,...draft,destination:isArt(item)?destinationId(item.destinations[0]):undefined}))return;
       // Keep the patron's reading position as the route grows above the list.
       const updated=Array.from(view.querySelectorAll('[data-saved-object]')).find(card=>card.dataset.savedObject===item.id);
       if(updated){
-        const last=updated.querySelector('button:last-child');
+        const last=updated.querySelector('.inline-route');
         window.scrollBy(0,last.getBoundingClientRect().top-top);
         updated.tabIndex=-1;updated.focus({preventScroll:true});
       }
     }catch(error){announce(error.message);action.disabled=false;}
   }
   function add(item,selectedDay,chosenTrip=active) {
+    if(!canRoute(item)){announce('This listing has no public visit location.');return;}
     const box=el('form',null,'route-form');
     const choose=routeSelect(chosenTrip);
     const min=item.start>state.now()?item.start:state.now();
@@ -254,17 +279,38 @@ export function patron(ui,state,collection) {
     const photo=listingPhoto(item);
     if(photo)stop.append(photo);
     stop.append(info);
-    box.append(stop,labeled('Route',choose),nameLabel,labeled('Visit date',date),save,report);
+    if(item.exhibitionsOnly)info.append(el('p',hostDirections));
+    box.append(stop);
+    const destinations=item.destinations||[];
+    let destination;
+    if(destinations.length){
+      const preview=el('p',null,'visit-muted');
+      preview.setAttribute('aria-live','polite');
+      if(destinations.length>1){
+        const picker=choices('destination',[['','Choose a location'],...destinations.map(place=>[destinationId(place),place.name])],'');
+        picker.required=true;
+        picker.onchange=()=>{
+          destination=destinations.find(place=>destinationId(place)===picker.value);
+          preview.textContent=destination?visitLabel(destination):'';
+        };
+        box.append(labeled('Where would you like to visit?',picker));
+      }else{
+        destination=destinations[0];
+        preview.textContent=visitLabel(destination);
+      }
+      box.append(preview);
+    }
+    box.append(labeled('Route',choose),nameLabel,labeled('Visit date',date),save,report);
     box.onsubmit=async event=>{
       event.preventDefault();save.disabled=true;
       try{
-        const trip=await insert(item,{id:choose.value,name:name.value,day:date.value});
+        const trip=await insert(item,{id:choose.value,name:name.value,day:date.value,destination:destination && destinationId(destination)});
         if(!trip)return;
         const done=el('div'),controls=actions();
         const routes=link('My Routes',href('routes'),'button');
         routes.addEventListener('click',()=>dialog.close());
         controls.append(routes,button('Keep exploring',()=>dialog.close(),'button secondary'));
-        done.append(el('p',item.title+' · '+dayLabel(date.value)),controls);
+        done.append(el('p',metadata([item.title,destination?.name,dayLabel(date.value)])),controls);
         open('Added to '+trip.name,done);
       }catch(error){report.textContent=error.message;}finally{save.disabled=false;}
     };
@@ -357,21 +403,29 @@ export function patron(ui,state,collection) {
       const {day}=stop;
       if(!days.has(day))days.set(day,{day,label:dayLabel(day),stops:[]});
       const item=indexed.get(stop.href);
+      if(isArt(item)){
+        const place=item.destinations?.find(place=>destinationId(place)===stop.destination);
+        days.get(day).stops.push({index,item,title:item.title,duration:place?(stop.duration||estimate(item)):0,
+          address:place?.address,locationHref:place?.href,
+          visitLength:place?duration(stop.duration||estimate(item)):'',
+          info:place?metadata([place.name,place.hours]):'Viewing location unavailable. Check the listing before visiting.'});
+        return;
+      }
       const event=item?.type==='event';
       const minutes=stop.duration||estimate(item);
       days.get(day).stops.push({index,item,title:item?.title||'Past or unavailable stop',duration:minutes,visitLength:duration(minutes),
-        address:item?.address||(!event && item?.area)||'',time:event?hours(item):'',
-        info:event?metadata([item.area,item.fee,!fits(item,day)&&'The dates changed. Review this stop.']):''});
+        address:item?.address||'',time:event?hours(item):'',
+        info:item?.exhibitionsOnly?hostDirections:event?metadata([item.area,item.fee,!fits(item,day)&&'The dates changed. Review this stop.']):''});
     });
     return Array.from(days.values()).sort((a,b)=>a.day.localeCompare(b.day));
   }
   function mapForDay(day) {
     if(day.map)return day.map;
-    const first=day.stops.find(stop=>stop.item?.address);
+    const first=day.stops.find(stop=>stop.address);
     if(!first)return null;
     // Preserve list positions until the map numbers the stops, even for missing addresses.
     return {city:first.item.city,transport:'walk',
-      stops:day.stops.map(({title,item})=>({name:title,address:item?.address,href:item?.id}))};
+      stops:day.stops.map(({title,item,locationHref,address})=>({name:title,address,href:locationHref||item?.id}))};
   }
   async function saveChange(change,message) {
     if(busy)return false;
@@ -436,7 +490,7 @@ export function patron(ui,state,collection) {
       stops.splice(to,0,...stops.splice(stop.index,1));
       update(stops,stop.title+' moved.',to);
     };
-    if(stop.item){
+    if(stop.item && stop.duration){
       const values=[15,30,45,60,90,120,150,180,240,stop.duration];
       const length=choices('duration',Array.from(new Set(values)).sort((a,b)=>a-b).map(n=>[n,duration(n)]),stop.duration);
       length.setAttribute('aria-label','Visit length for '+stop.title);

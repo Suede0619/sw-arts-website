@@ -1,6 +1,6 @@
 # ArtSouthwest website
 
-Place every listing bookmark at the bottom right of its card, detail actions or individual showtime row. Keep the icon off the photo. Check wrapped titles, narrow screens and the saved state after reload. The Saved navigation link still belongs in the header.
+Place every listing bookmark at the bottom right of its card, detail actions or individual showtime row. Keep the icon off the photo. Use the Save tooltip and place the same-size Add to route icon on its left for eligible listings. Artists and works need approved public visit addresses. Check the work’s own viewing selections. Never use private notes, an appointment contact, a seller or a city as a destination. Check wrapped titles, narrow screens and the saved state after reload. The Saved navigation link still belongs in the header.
 
 Keep words and controls off every photo, including all rotating scenes and swipe feedback. Describe the image in alt text. Keep generation details in internal records and omit them from public labels and copy. On city homepages, put the image in the left third and a naturally wrapping paragraph in the right two thirds. Stack the image above the copy on narrow screens.
 

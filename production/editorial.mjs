@@ -36,10 +36,10 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
     return `<figure class="${detail ? 'place-detail-art' : calendar?'event-figure':'weekly-image'}">${photo}</figure>`;
   }
   const wrap=body=>'<section class="full-section inset bottom-space">'+body+'</section>';
-  const eventSave=row=>save(href(row),row.title,[dateLabel(row),hoursLabel(row),row.venue].join(' · '));
-  function plan(row,day) {
+  function eventSave(row,day) {
     const when=day&&day>=row.startDate&&day<=row.endDate ? day : row.startDate;
-    return link('/routes?'+new URLSearchParams({city:row.city,event:row.id,day:when}),'Add to route','button secondary');
+    const route='/routes?'+new URLSearchParams({city:row.city,event:row.id,day:when});
+    return save(href(row),row.title,[dateLabel(row),hoursLabel(row),row.venue].join(' · '),true,route);
   }
   const detailHref=(row,day)=>href(row)+(day&&day>row.startDate&&day<=row.endDate?'?day='+day:'');
   function cityFeature(city,editorial) {
@@ -60,7 +60,7 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
         return `<article>${photo?`<div class="program-image">${image(row.image,row.imageAlt||row.title)}</div>`:''}
           <p>${esc(when)}</p><h3>${link(url,row.title,'program-title')}</h3>
           ${photo?'':`<p class="program-summary">${esc(row.summary)}</p>`}
-          <div class="card-bottom">${link(url,'Learn More','button secondary')}${eventSave(row)}</div></article>`;
+          <div class="card-bottom">${link(url,'Learn More','button secondary')}${eventSave(row,today)}</div></article>`;
       }).join('')}</div>` : '<p class="muted">No upcoming listings yet.</p>'}</section>`;
   }
   // Aggregate matching showtimes only after filtering. Keep the original
@@ -74,7 +74,7 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
     return `<li class="event-occurrence">
       <div><span class="calendar-date">${statusLabel(row)?esc(statusLabel(row))+' · ':''}${esc(dateLabel(row))}</span>
         <span>${esc(hoursLabel(row))}</span></div>
-      <div class="event-actions">${link(detailHref(row,day),'View details')}${available(row)?plan(row,day)+eventSave(row):''}</div></li>`;
+      <div class="event-actions">${link(detailHref(row,day),'View details')}${available(row)?eventSave(row,day):''}</div></li>`;
   }
   function program(items,day) {
     const row=items[0];
@@ -154,11 +154,10 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
       ${related ? `<p>Exhibition ${link(href(related),related.title)}</p>` : ''}
       ${openings.map(event=>`<p>Opening ${link(href(event),event.title)} · ${esc(dateLabel(event))} · ${esc(hoursLabel(event))}</p>`).join('')}
       ${row.artistSlug ? `<p>${link('/'+city+'/artists/'+row.artistSlug,'Artist profile')}</p>` : ''}
-      <div class="event-actions">${row.source?link(row.source,'Official event page','button',{newTab:true}):''}
-        ${available(row)?plan(row,when):''}</div>
+      ${row.source?`<div class="event-actions">${link(row.source,'Official event page','button',{newTab:true})}</div>`:''}
       <div class="event-actions">${row.address?link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(row.venue+', '+row.address),'Directions','text-link',{newTab:true}):''}
         <button class="text-link" type="button" data-share>Copy link</button><span aria-live="polite" data-share-status></span>
-        ${available(row)?eventSave(row):''}</div>
+        ${available(row)?eventSave(row,when):''}</div>
       </div></div></div>`);
   }
   function weekly(editorial, edition=false) {

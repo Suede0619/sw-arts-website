@@ -129,7 +129,7 @@ const events = inventory.filter(path=>path.startsWith('/assets/event-'));
 assert.deepEqual([...photoCredits.map(row=>row.image),...events].sort(),inventory.sort(), 'Every catalog image needs one credit');
 await writeFile(new URL('photo-credits.json',output),JSON.stringify({photoCredits,events}));
 await cp(new URL('art-categories.mjs', source), new URL('art-categories.mjs', output));
-for (const file of ['site.mjs','art-studies.mjs','directory-rotation.mjs','home-rotation.mjs','time-labels.mjs','about.mjs','photo-credits.mjs','editorial.mjs','visit-page.mjs','visit-routing.mjs','visit-events.mjs']) await cp(new URL(file, source), new URL(file, output));
+for (const file of ['site.mjs','art-visits.mjs','listing-icons.mjs','art-studies.mjs','directory-rotation.mjs','home-rotation.mjs','time-labels.mjs','about.mjs','photo-credits.mjs','editorial.mjs','visit-page.mjs','visit-routing.mjs','visit-events.mjs']) await cp(new URL(file, source), new URL(file, output));
 await writeFile(new URL('catalog-renderer.mjs', output),
   'import { createCatalog } from "./site.mjs";\n' +
   'export const catalog = createCatalog(' + JSON.stringify(places) + ', ' + JSON.stringify(assets) + ');\n');

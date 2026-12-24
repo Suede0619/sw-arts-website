@@ -66,3 +66,15 @@
 @media (max-width: 440px) {
   .event-lineup { grid-template-columns: minmax(0,1fr); }
 }
+
+/* Published studio visits and gallery representation on artist and artwork details. */
+.artist-bio .listing-actions, .catalog-detail .art-visits { width: 100%; }
+.artist-bio .text-link { margin-top: 0; }
+.catalog-detail .art-visits { margin-top: 1.5rem; overflow-wrap: anywhere; }
+.catalog-detail .art-visits h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
+.catalog-detail .art-visits h3 {
+  margin: 1rem 0 .375rem; font: inherit; font-size: .875rem; font-weight: 600; color: var(--forest);
+}
+.catalog-detail .art-visits p {
+  margin: .2rem 0 0; line-height: 1.55; font-size: .9375rem; color: inherit; white-space: pre-line;
+}

@@ -17,7 +17,7 @@ const workFor = id => data.works.find(x => x.id === id);
 const placeFor = id => data.places.find(x => x.place_id === id);
 const allIds = () => new Set([...data.works.map(x => x.id), ...data.places.map(x => x.place_id)]);
 const sourceLink = (url, label = 'Official source ') => `<a class="text-link" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${label}</a>`;
-const saveButton = id => `<button class="inline-save ${isSaved(id)?'saved':''}" data-action="save" data-id="${id}" aria-label="${isSaved(id)?'Remove from':'Save to'} your plan" aria-pressed="${isSaved(id)}">${bookmark}</button>`;
+const saveButton = id => `<button class="inline-save ${isSaved(id)?'saved':''}" title="Save" data-action="save" data-id="${id}" aria-label="${isSaved(id)?'Remove from':'Save to'} your plan" aria-pressed="${isSaved(id)}">${bookmark}</button>`;
 function toast(message) { $('#toast').textContent = message; $('#toast').classList.add('visible'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'), 2600); }
 function updateSaved() { try { localStorage.setItem('swart-plan-v1', JSON.stringify(saved)); } catch {} $('#plan-count').textContent = saved.length; }
 function toggleSave(id) { if (!allIds().has(id)) return; const had=isSaved(id); saved=had?saved.filter(x=>x!==id):[...saved,id]; updateSaved(); $$(`[data-action="save"][data-id="${id}"]`).forEach(el=>{el.classList.toggle('saved',!had);el.setAttribute('aria-pressed',String(!had));el.setAttribute('aria-label',`${had?'Save to':'Remove from'} your plan`);if(el.classList.contains('button'))el.innerHTML=(had?'Save to':'Remove from')+' your plan <span>＋</span>';}); if(state().path==='/plan') render(); toast(had?'Removed from your plan':'Saved to your Taos plan'); }

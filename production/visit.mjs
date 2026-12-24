@@ -1,3 +1,4 @@
+import { canRoute, listingIcons } from './listing-icons.mjs';
 import { timeRange } from './time-labels.mjs';
 import { discovery } from './visit-discover.mjs';
 import { patron } from './visit-patron.mjs';
@@ -24,7 +25,7 @@ function deviceState() {
   return { decisions: { ...legacy, ...modern.decisions }, plans: modern.plans || read('asw-itineraries-v1', []),
     trips:modern.trips||[], profile:modern.profile };
 }
-const indexed = new Map([...data.venues,...data.events,...data.works,...data.profiles].map(item=>[item.id,item]));
+const indexed = new Map([...data.venues,...data.events,...data.works,...data.soldWorks,...data.profiles].map(item=>[item.id,item]));
 let { decisions, plans, trips, profile, following=[] } = deviceState();
 let version = 0;
 let session = { user:null, signInAvailable:false, demo:data.demo };
@@ -199,7 +200,13 @@ function details(item) {
     if (item.demo) actions.append(el('span','Messaging unavailable for demo artists.','visit-muted'));
     else if (/^(https:\/\/|mailto:)/i.test(item.contact||'')) actions.append(link('Message to arrange a studio visit',item.contact,'button secondary'));
   }
-  if (!item.demo && item.link)actions.append(button('Add to route',()=>planner.add(item),'button'));
+  if (!item.demo && item.link){
+    const saved=decisions[item.id]==='saved';
+    actions.append(listingIcons(widgets,item,{saved,onRoute:()=>planner.add(item),onSave:async()=>{
+      await decision(item.id,saved?null:'saved');
+      dialog.close();
+    }}));
+  }
   block.append(actions);
   return block;
 }
@@ -704,7 +711,18 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCal
 tab=fromRoute();draw();
 loadSession().then(()=>{
   const query=new URLSearchParams(location.search);
-  if(tab!=='plan'||!query.has('event'))return;
+  if(tab!=='plan')return;
+  if(query.has('stop')){
+    const item=indexed.get(query.get('stop'));
+    history.replaceState(null,'',visitHref('plan',city));
+    if(!canRoute(item) || item.city!==city || item.type==='event'){
+      announce('This listing has no available visit location. Check its details before planning a stop.');
+      return;
+    }
+    planner.add(item);
+    return;
+  }
+  if(!query.has('event'))return;
   const event=indexed.get('/'+city+'/whats-on/'+query.get('event'));
   if(!event){announce('This listing is no longer available.');return;}
   const day=query.get('day');

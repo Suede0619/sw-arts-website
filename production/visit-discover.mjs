@@ -1,3 +1,4 @@
+import { listingIcons } from './listing-icons.mjs';
 import { visitCategories, categoryOf, visitMarkets } from './visit-routing.mjs';
 import { when } from './visit-patron.mjs';
 
@@ -119,7 +120,6 @@ export function discovery(ui,state,planner,account,data) {
       actions.append(link('Directions','https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination),'button secondary'));
     }
     if(card.demo && card.type==='work')actions.append(button('Demo checkout',()=>account.demoCheckout(card)));
-    if(!card.demo)actions.append(button('Add to route',()=>planner.add(card,card.type==='event'?lineupDay:undefined),'button secondary'));
     if(actions.childElementCount)body.append(actions);
     return body;
   }
@@ -177,10 +177,13 @@ export function discovery(ui,state,planner,account,data) {
       try {await state.choose(card.id,choice,animation);}
       finally {actionPending=false;view.querySelector('.visit-card,.discover-empty')?.focus({preventScroll:true});}
     };
-    const pass=button('Pass',()=>choose('passed')), save=button('Save',()=>choose('saved'),'button');
-    pass.prepend(el('span','← '));save.append(el('span',' →'));
-    pass.querySelector('span').setAttribute('aria-hidden','true');save.querySelector('span').setAttribute('aria-hidden','true');
-    actions.append(pass,save);
+    const pass=button('Pass',()=>choose('passed'));
+    pass.prepend(el('span','← '));
+    pass.querySelector('span').setAttribute('aria-hidden','true');
+    actions.append(pass,listingIcons(ui,card,{
+      onRoute:()=>planner.add(card,card.type==='event'?lineupDay:undefined),
+      onSave:()=>choose('saved'),
+    }));
     let down;
     function resetDrag() {
       down=null;current.classList.remove('is-dragging');

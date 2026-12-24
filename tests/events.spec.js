@@ -84,7 +84,7 @@ test('single and repeat dates follow the event details without a leading rule be
       await expect(occurrence.locator('.calendar-date')).toContainText(row===repeat?'Apr 3, 2027':'Apr 2, 2027');
       await expect(occurrence).toContainText('5:00 p.m. – 7:30 p.m.');
       await expect(occurrence.getByText('View details')).toHaveAttribute('href','/taos/whats-on/'+row.id);
-      await expect(occurrence.getByText('Add to route')).toHaveAttribute('href','/routes?city=taos&event='+row.id+'&day='+row.startDate);
+      await expect(occurrence.getByRole('link',{name:'Add to route'})).toHaveAttribute('href','/routes?city=taos&event='+row.id+'&day='+row.startDate);
       await expect(occurrence.locator('.inline-save')).toHaveAttribute('data-save','/taos/whats-on/'+row.id);
     }
     for(const width of [1440,768,390,320]) {

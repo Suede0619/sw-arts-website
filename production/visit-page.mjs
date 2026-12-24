@@ -19,20 +19,29 @@ export function renderVisit({ city, selected, places, artists, editorial, demo, 
   const venues = places.map(place => ({
     id:urls.place(place), kind:labels[place.category], type:'place', title:place.name,
     city:place.city, area:place.locality, description:place.description, address:place.visitContact?.exhibitionsOnly ? undefined : place.visitContact?.address,
+    exhibitionsOnly:place.visitContact?.exhibitionsOnly,
     image:place.image && (!standalone || place.image.storage!=='neon') ? '/'+place.image.src : null, alt:place.image?.alt, link:urls.place(place),
     planId: plannerStops[place.id] || place.id,
   }));
   const events = visitEvents(editorial?.upcoming || editorial?.week || [],venues);
   const works = artists.flatMap(artist => artist.availableWorks.map(work=>({
     id:urls.work(work), type:'work', kind:'Artwork', title:work.title, area:artist.name, city:artist.market,
+    destinations:work.destinations,
     medium:work.medium, size:work.dimensions && [work.dimensions.height,work.dimensions.width,work.dimensions.depth].filter(Boolean).join(' × ')+' '+work.dimensions.unit,
     price:work.price?.currency==='USD' ? work.price.amountMinor : null, description:work.story,
     image:media(work.images[0]), alt:work.images[0]?.alt, link:urls.work(work),
   })));
+  // Preserve bookmarks for sold pieces without offering them in Discover or on routes.
+  const soldWorks = artists.flatMap(artist => artist.works.filter(work=>work.availability==='sold').map(work=>({
+    id:urls.work(work), type:'work', kind:'Artwork · Sold', title:work.title, area:artist.name, city:artist.market,
+    image:media(work.images[0]), alt:work.images[0]?.alt, link:urls.work(work),
+  })));
   const profiles = artists.map(artist=>({
     id:urls.artist(artist), kind:'Artist', type:'artist', title:artist.name, city:artist.market, area:artist.city,
+    destinations:artist.destinations,
     image:media(artist.portrait), alt:artist.portrait?.alt, description:artist.bio, link:urls.artist(artist),
-    website:artist.website, contact:artist.contactLink, practice:artist.works[0]?.medium, galleries:[...new Set(artist.works.map(work=>work.galleryName).filter(Boolean))],
+    website:artist.website, contact:artist.contactLink, practice:artist.works[0]?.medium,
+    galleries:artist.destinations.filter(place=>place.key==='gallery').map(place=>place.name),
   }));
   if (standalone) {
     events.unshift(
@@ -58,7 +67,7 @@ export function renderVisit({ city, selected, places, artists, editorial, demo, 
         alt:title,description:'Demonstration artwork for trying checkout.',demo:true });
     });
   }
-  const serialized = JSON.stringify({ venues, events, works, profiles, demo, standalone }).replace(/</g,'\\u003c');
+  const serialized = JSON.stringify({ venues, events, works, soldWorks, profiles, demo, standalone }).replace(/</g,'\\u003c');
   const title = visitTitle(selected, city);
   return `<section class="visit-shell full-section inset" data-visit-app data-visit-default="${selected}" data-visit-city="${city}">
     <div class="visit-top">
