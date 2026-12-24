@@ -79,7 +79,6 @@ export function patron(ui,state,collection) {
     if(info)copy.append(el('p',info,'visit-muted'));
     if(item.type==='event'){
       copy.append(el('p',when(item)),el('p',item.description,'patron-summary'));
-      if(item.credit)copy.append(el('small',item.credit,'visit-muted'));
     }
     const controls=actions();
     if(!item.link)controls.append(button('Details',()=>open(item.title,details(item))));

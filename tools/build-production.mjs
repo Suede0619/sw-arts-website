@@ -1,4 +1,5 @@
 import { mark } from '../production/site.mjs';
+import { routeLandmarks } from '../production/photo-credits.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
@@ -10,6 +11,7 @@ const publicRoot = new URL('public/', output);
 const places = JSON.parse(await readFile(new URL('content/places.json', source), 'utf8'));
 const keys = new Set();
 const storedPhotos = [];
+const photoCredits = [];
 for (const listing of places) {
   assert.match(listing.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   assert.ok(['taos', 'santa-fe'].includes(listing.city));
@@ -36,13 +38,18 @@ for (const listing of places) {
   assert.ok(listing.image.position === undefined || ['lower','bottom'].includes(listing.image.position));
   const credit = listing.image.credit;
   assert.ok(credit?.source, 'Missing image source for ' + listing.id);
-  for (const href of [credit.source, credit.licenseUrl].filter(Boolean)) {
+  assert.ok(['source','photographer','artwork','rights_holder','courtesy'].includes(credit.status));
+  if (credit.status === 'photographer') assert.ok(credit.photographer?.trim());
+  for (const href of [credit.source, credit.licenseUrl, credit.originalUrl].filter(Boolean)) {
     const url = new URL(href);
     assert.ok(url.protocol === 'https:' && !url.username && !url.password, 'Invalid credit URL for ' + listing.id);
   }
   if (credit.license || credit.licenseUrl) {
     assert.ok(credit.author && credit.license && credit.licenseUrl, 'Incomplete image license for ' + listing.id);
   }
+  const byline = credit.author ? (credit.title ? credit.title + ' by ' : 'Photo by ') + credit.author : '';
+  const text = byline + (credit.notice || '') || 'Image from ' + new URL(credit.source).hostname.replace(/^www\./, '');
+  photoCredits.push({ image:'/'+listing.image.src, kind:'venue', ...credit, credit:text });
   if (listing.image.storage === 'neon') {
     assert.match(listing.image.src, /^assets\/[a-z0-9-]+-[a-f0-9]{12}\.webp$/);
     storedPhotos.push(listing.image.src);
@@ -89,6 +96,15 @@ const js = await readFile(new URL('interactions.mjs', source), 'utf8');
 const assets = { visitScript, icon: await versionedAsset(mark, 'svg'), css: await versionedAsset(css, 'css'), script: await versionedAsset(js, 'mjs') };
 const prototypeImages = ['gallery-hero.webp','landscape-study-card.webp',
   'abstract-study-card.webp','ceramic-study-card.webp','sage-study-card.webp'];
+const generated = [...prototypeImages, 'home-acequia-475ae5b5842c.webp','home-clay-aa4f46263af1.webp',
+  'home-courtyard-19f7c96f9ea1.webp','home-mesa-87fccefa78c8.webp','home-portrait-5daae1bb5288.webp','home-studio-f001cc81365d.webp'];
+for (const file of generated) {
+  photoCredits.push({ image:'/assets/'+file,kind:'illustration',status:'generated',credit:'ArtSouthwest · AI-generated illustration' });
+}
+for (const {src,author,title,source,license,licenseUrl} of Object.values(routeLandmarks)) {
+  photoCredits.push({ image:'/'+src, kind:'landmark', status:'photographer', photographer:author, source, license, licenseUrl,
+    credit:title+' by '+author+'. Resized and converted to WebP under the original license.' });
+}
 for (const file of prototypeImages) {
   await cp(new URL('../dist/assets/' + file, import.meta.url), new URL('assets/' + file, publicRoot));
 }
@@ -103,6 +119,12 @@ for (const {image} of places) if (image && image.storage !== 'neon') {
   await cp(new URL(image.src, source), new URL(image.src, publicRoot));
 }
 await writeFile(new URL('venue-photos.json', output), JSON.stringify(storedPhotos));
+// Event images are credited by the service's organizer manifest. Keep this inventory outside public/.
+const assetsOnDisk = (await readdir(new URL('assets/',publicRoot))).filter(file => /\.(webp|jpe?g|png|avif)$/i.test(file));
+const inventory = [...storedPhotos,...assetsOnDisk.map(file=>'assets/'+file)].map(path=>'/'+path);
+const events = inventory.filter(path=>path.startsWith('/assets/event-'));
+assert.deepEqual([...photoCredits.map(row=>row.image),...events].sort(),inventory.sort(), 'Every catalog image needs one credit');
+await writeFile(new URL('photo-credits.json',output),JSON.stringify({photoCredits,events}));
 await cp(new URL('art-categories.mjs', source), new URL('art-categories.mjs', output));
 for (const file of ['site.mjs','directory-rotation.mjs','about.mjs','photo-credits.mjs','editorial.mjs','visit-page.mjs','visit-routing.mjs','visit-events.mjs']) await cp(new URL(file, source), new URL(file, output));
 await writeFile(new URL('catalog-renderer.mjs', output),

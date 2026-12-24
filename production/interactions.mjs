@@ -471,10 +471,10 @@ function eventSubmission(form) {
     const hours=exhibition?value('hours'):[displayTime(value('startTime')),displayTime(value('endTime'))].filter(Boolean).join(' – ');
     preview('date',dates);
     preview('title',value('title')||'Event title');
-    preview('when',[hours,value('admission')].filter(Boolean).join(' · '));
+    preview('when',hours);
     preview('where',[value('venue'),value('address'),control('city').selectedOptions[0].textContent].filter(Boolean).join(', '));
     preview('summary',value('summary'));
-    preview('credit',value('imageCredit'));
+    preview('cost',value('admission'));
     photo.alt=value('imageAlt');
   }
   function clearPhoto() {

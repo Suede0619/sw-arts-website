@@ -51,11 +51,48 @@ test('calendar saves, local dates and route links work beyond the first week',as
   await expect(page.locator('.event-detail [data-save]')).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('.event-detail h1')).toHaveText('An exhibition of cyanotypes');
   await expect(page.getByRole('link',{name:'Add to route'})).toHaveAttribute('href','/routes?city=taos&event=ongoing&day=2027-05-08');
-  await expect(page.getByRole('link',{name:'Example photographer'})).toHaveAttribute('href','https://example.test/photo');
+  await expect(page.locator('.event-detail img')).toHaveAttribute('alt','Test print on a studio wall');
+  await expect(page.getByText('Example photographer')).toHaveCount(0);
   await page.goto('https://events.test/taos/whats-on?day=2027-09-27');
   await expect(page.getByText('No listings for those dates.')).toBeVisible();
   await page.getByText('See all upcoming dates').click();
   await expect(page.locator('.calendar-row')).toHaveCount(3);
+});
+
+test('single and repeat dates keep the same footer before and after filtering',async({page})=>{
+  const show=upcoming[0];
+  const repeat={...show,id:'repeat',startDate:'2027-04-03',endDate:'2027-04-03'};
+  const single={...show,id:'single',title:'Studio tour',summary:'Explore the studio.'};
+  await page.route('https://events.test/taos/whats-on**',route=>{
+    const {pathname,searchParams:query}=new URL(route.request().url());
+    const {html}=catalog.render(pathname,[],{editorial:{...editorial,upcoming:[show,single,repeat]},query});
+    return route.fulfill({contentType:'text/html',body:html});
+  });
+  for(const filtered of [false,true]) {
+    await page.goto('https://events.test/taos/whats-on'+(filtered?'?day='+show.startDate:''));
+    const grid=page.locator('.event-grid');
+    await expect(grid.locator('.calendar-row')).toHaveCount(2);
+    await expect(grid.locator('.event-title')).toHaveText([show.title,single.title]);
+    await expect(grid.locator('figcaption,.save-button')).toHaveCount(0);
+    await expect(grid).not.toContainText(show.imageCredit);
+    const rows=grid.locator('.event-program > ul:last-child > .event-occurrence');
+    const displayed=filtered?[show,single]:[show,repeat,single];
+    await expect(rows).toHaveCount(displayed.length);
+    for(const [i,row] of displayed.entries()) {
+      const footer=rows.nth(i);
+      await expect(footer.locator('.calendar-date')).toContainText(row===repeat?'Apr 3, 2027':'Apr 2, 2027');
+      await expect(footer).toContainText('5:00 p.m. – 7:30 p.m.');
+      await expect(footer.getByText('View details')).toHaveAttribute('href','/taos/whats-on/'+row.id);
+      await expect(footer.getByText('Add to route')).toHaveAttribute('href','/routes?city=taos&event='+row.id+'&day='+row.startDate);
+      await expect(footer.locator('.inline-save')).toHaveAttribute('data-save','/taos/whats-on/'+row.id);
+    }
+    for(const width of [1440,390,320]) {
+      await page.setViewportSize({width,height:900});
+      const bottoms=await grid.locator('.event-occurrence:last-child').evaluateAll(items=>items.map(el=>el.getBoundingClientRect().bottom));
+      if(width===1440)expect(bottoms[0]).toBeCloseTo(bottoms[1],0);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    }
+  }
 });
 
 test('calendar, event and submission fill the shared grid and fit a narrow screen',async({page})=>{
@@ -89,7 +126,7 @@ test('public listings require an image and permission and go to review, with ret
   await input('kind').selectOption('exhibition');
   await expect(input('startTime')).toBeHidden();
   for(const [key,value] of Object.entries({title:'New work',venue:'Example gallery',source:'https://example.test/open',
-    summary:'A fictional event for browser tests.',contact:'example@example.test',organizer:'Example organizer',
+    summary:'A fictional event for browser tests.',contact:'example@example.test',organizer:'Example organizer',imageCredit:'Example photographer',
     address:'123 Example Street',startDate:'2027-05-01',hours:'Tuesday to Saturday 10 a.m. to 4 p.m.',admission:'Free',imageAlt:'A gallery wall'})) {
     await input(key).fill(value);
   }
@@ -104,6 +141,7 @@ test('public listings require an image and permission and go to review, with ret
   await expect(page.locator('[data-image-status]')).toContainText('1,080 pixels');
   await page.getByRole('button',{name:'Remove image'}).click();
   await picture(1200);
+  await expect(page.locator('.event-sample')).not.toContainText('Example photographer');
   await expect(page.locator('[data-image-preview]')).toBeVisible();
   await expect(page.locator('[data-preview-title]')).toHaveText('New work');
   const submit=page.getByRole('button',{name:'Submit for review'});
@@ -122,6 +160,7 @@ test('public listings require an image and permission and go to review, with ret
   expect(requests[0].headers['idempotency-key']).toBe(requests[1].headers['idempotency-key']);
   expect(requests[0].fields.has('startTime')).toBe(false);
   expect(requests[0].fields.get('imageRights')).toBe('on');
+  expect(requests[0].fields.get('imageCredit')).toBe('Example photographer');
   expect(requests[0].fields.get('image').name).toBe('photo.png');
 });
 

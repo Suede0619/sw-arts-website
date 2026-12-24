@@ -32,7 +32,7 @@
   .photo-credits [data-filter-count] { padding-block: 0; }
 }
 .weekly-image { margin: 0; min-width: 0; }
-.weekly-image figcaption, .place-detail-art figcaption {
+.place-detail-art figcaption {
   padding: .375rem .75rem;
   color: var(--muted);
   overflow-wrap: anywhere;
