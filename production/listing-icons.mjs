@@ -13,9 +13,10 @@ export function listingIcons(ui,item,{onRoute,onSave,saved=false,added=false,rem
   if (canRoute(item)) {
     const route=ui.button('',onRoute,'inline-route');
     route.innerHTML=routeIcon;
-    route.title=added?'Added to route':'Add to route';
+    route.title='Add to route';
     route.setAttribute('aria-label',route.title);
-    route.disabled=added;
+    route.setAttribute('aria-haspopup','dialog');
+    route.classList.toggle('added',added);
     group.append(route);
   }
   const save=ui.button('',onSave,'inline-save');

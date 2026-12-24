@@ -49,8 +49,14 @@
 .route-fields label:has([type=date]) { width:min(12rem,100%); }
 .route-fields button { margin-block:0; }
 .route-builder > p,.route-empty { margin-block:.85rem; }
-.route-form { justify-items:start; margin-block:.9rem; }
+.route-form { grid-template-columns:minmax(0,1fr); justify-items:start; margin-block:.9rem; }
 .route-form label { width:min(20rem,100%); }
+.route-additions { margin-top:1.5rem; }
+.route-additions ol { padding-left:1.4rem; }
+.route-additions li { margin:.8rem 0; }
+.route-additions .visit-muted { margin:.3rem 0; }
+.route-fields label,.route-form label,.route-fields select,.route-form select { min-width:0; max-width:100%; }
+.route-form select,.route-fields select { text-overflow:ellipsis; }
 .route-form label:has([type=date]) { width:min(12rem,100%); }
 .route-form [role=status]:empty,.route-share [role=status]:empty { display:none; }
 .route-form [hidden] { display:none; }

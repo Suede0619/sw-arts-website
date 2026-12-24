@@ -345,11 +345,10 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 .site-frame .object-icons > :is(.inline-save,.inline-route):is(:hover,:focus-visible) {
   border-color:var(--forest); background:#e1e8e1; color:var(--forest);
 }
-.site-frame .object-icons > :is(.inline-save.saved,.inline-route:disabled) {
+.site-frame .object-icons > :is(.inline-save.saved,.inline-route.added) {
   color:var(--white); background:var(--forest); border-color:var(--forest); opacity:1;
 }
 .site-frame .object-icons .inline-save.saved svg { fill:currentColor; }
-.site-frame .object-icons .inline-route:disabled { cursor:default; }
 @media (pointer:coarse) {
   .site-frame .object-icons { gap:10px; }
   .site-frame .object-icons .inline-route { position:relative; }

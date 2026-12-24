@@ -7,7 +7,7 @@ const source = file => readFileSync(new URL('../production/' + file, import.meta
 const css = ['../dist/styles.css', 'layout.css', 'visit.css', 'discovery.css', 'patron-routes.css', 'spark.css']
   .map(source).join('\n');
 const places = ['First', 'Second'].map((name, index) => ({
-  name, id: name.toLowerCase(), category: 'gallery', city: 'taos', locality: 'Taos',
+  name, description:'Exhibition space', id: name.toLowerCase(), category: 'gallery', city: 'taos', locality: 'Taos',
   image: { src:'assets/gallery.webp', alt:'Gallery' }, visitContact: { address: (index + 1) + ' Test Lane, Taos, NM' },
 }));
 const hrefs = places.map(place => '/taos/galleries/' + place.id);
@@ -186,3 +186,116 @@ for (const method of ['GET', 'PUT']) {
     await expect(page.locator('#toast')).not.toHaveText('Saved to your account.');
   });
 }
+
+test('each click offers all routes and Spark keeps scheduled visits, added stops, directions and sharing', async ({page})=>{
+  const day='2031-05-10';
+  const plans=[{id:'spark',name:'Morning',input:{date:day,city:'taos',start:'plaza',startTime:'10:00',hours:'2',transport:'walk',interest:'art'},
+    plan:{origin:'Taos Plaza',stops:[{href:hrefs[0],name:'First',street:'1 Test Lane',time:'10:00',endTime:'10:30',duration:30}]}}];
+  const trips=[{id:'manual',name:'Morning',stops:[]}];
+  const service=await preview(page,{state:{plans,trips}});
+  await page.setViewportSize({width:360,height:760});
+  await page.goto(base+'/taos/galleries/second');
+  await page.locator('.inline-route').first().click();
+  const dialog=page.getByRole('dialog');
+  const picker=dialog.getByRole('combobox',{name:'Route',exact:true});
+  await expect(picker.locator('option')).toHaveText(['New route','Morning','Morning · Spark']);
+  await picker.selectOption('spark');
+  await expect(dialog.getByLabel('Visit date')).toHaveValue(day);
+  await expect(dialog.getByLabel('Route name')).toBeHidden();
+  expect(service.version).toBe(1);
+  await byName(dialog,'Add stop').click();
+  await expect(dialog).toContainText('Added to Morning');
+  expect(service.state.trips).toEqual(trips);
+  expect(service.state.plans[0].plan).toEqual(plans[0].plan);
+  expect(service.state.plans[0].extraStops).toEqual([{href:hrefs[1],day,duration:60}]);
+  await dialog.getByRole('link',{name:'My Routes'}).click();
+  await page.reload();
+  const route=page.locator('[data-route-id="spark"]');
+  await route.locator('.route-toggle').click();
+  await expect(route.locator('li')).toHaveCount(2);
+  await expect(route).toContainText('Added stop · confirm timing');
+  await byName(route,'View map').click();
+  const directions=route.getByRole('link',{name:'Open in Google Maps'});
+  expect(new URL(await directions.getAttribute('href')).searchParams.get('destination')).toContain('2 Test Lane');
+  await byName(route,'Share').click();
+  await expect(dialog).toContainText(/First[\s\S]*Second/);
+  await page.keyboard.press('Escape');
+  await byName(route,'Open in Spark').click();
+  await expect(page.locator('.route-additions')).toContainText('Second');
+  await byName(page,'Update route').click();
+  await expect(route).toBeVisible();
+  expect(service.state.plans[0].extraStops).toHaveLength(1);
+  await page.goto(base+'/routes?city=taos&stop='+encodeURIComponent(hrefs[0]));
+  await picker.selectOption('spark');
+  await expect(dialog).toContainText('already on that day');
+  await byName(dialog,'Add stop').click();
+  await expect(picker).toBeVisible();
+  expect(service.version).toBe(3);
+  await picker.selectOption('manual');
+  await byName(dialog,'Add stop').click();
+  await dialog.getByRole('link',{name:'My Routes'}).click();
+  await route.locator('.route-toggle').click();
+  await byName(route,'Remove stop').click();
+  await expect(route.locator('li')).toHaveCount(1);
+  expect(service.state.plans[0].extraStops).toEqual([]);
+  expect(service.state.trips[0].stops).toHaveLength(1);
+  expect(service.state.decisions[hrefs[1]]).toBe('saved');
+});
+
+test('the picker waits for account routes and a conflicting update keeps both additions',async({page})=>{
+  let release;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const trip={id:'existing',name:'A long route name '.repeat(6),stops:[]};
+  const day='2031-05-10';
+  let conflict=true;
+  const service=await preview(page,{state:{trips:[trip]},intercept:async (key,method)=>{
+    if(key!=='state')return;
+    if(method==='GET')await gate;
+    if(method==='PUT' && conflict){
+      conflict=false;
+      service.state.trips[0].stops.push({day,href:hrefs[0],duration:60});
+      return {status:409,json:{message:'Changed'}};
+    }
+  }});
+  await page.setViewportSize({width:320,height:700});
+  await page.goto(base+'/routes?city=taos&stop='+encodeURIComponent(hrefs[1]));
+  const dialog=page.getByRole('dialog');
+  await expect(dialog).toBeHidden();
+  release();
+  const picker=dialog.getByRole('combobox',{name:'Route',exact:true});
+  await picker.selectOption('existing');
+  await dialog.getByLabel('Visit date').fill(day);
+  expect(await dialog.evaluate(node=>node.scrollWidth<=node.clientWidth+1)).toBeTruthy();
+  await byName(dialog,'Add stop').click();
+  await expect(dialog).toContainText('Added to');
+  expect(service.state.trips[0].stops.map(stop=>stop.href)).toEqual(hrefs);
+});
+
+test('a route created in a second guest tab is available on the next click',async({page,context})=>{
+  await preview(page,{user:false});
+  await page.goto(base+'/routes?city=taos&stop='+encodeURIComponent(hrefs[0]));
+  const dialog=page.getByRole('dialog');
+  await byName(dialog,'Add stop').click();
+  await byName(dialog,'Keep exploring').click();
+  await page.goto(base+'/saved#saved');
+  const icon=page.locator('[data-saved-object="'+hrefs[0]+'"] .inline-route');
+  await expect(icon).toBeVisible();
+  const other=await context.newPage();
+  await preview(other,{user:false});
+  await other.goto(base+'/routes?city=taos&stop='+encodeURIComponent(hrefs[1]));
+  await other.getByRole('dialog').getByLabel('Route name').fill('Second tab');
+  await byName(other.getByRole('dialog'),'Add stop').click();
+  await byName(other,'Keep exploring').click();
+  await other.close();
+  await icon.click();
+  const picker=dialog.getByRole('combobox',{name:'Route',exact:true});
+  await expect(picker.locator('option')).toHaveCount(3);
+  await dialog.getByLabel('Visit date').fill('2031-05-20');
+  await picker.selectOption({label:'Second tab'});
+  await expect(dialog.getByLabel('Visit date')).toHaveValue('2031-05-20');
+  await byName(dialog,'Add stop').click();
+  await expect(dialog).toContainText('Added to Second tab');
+  const trips=await page.evaluate(()=>JSON.parse(localStorage.getItem('asw-visit-device-v1')).trips);
+  expect(trips).toHaveLength(2);
+  expect(trips[0].stops).toHaveLength(2);
+});
