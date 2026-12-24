@@ -130,6 +130,7 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 [data-photo-position="bottom"] img { object-position: center 88%; }
 .production-gallery-row { grid-template-columns: 1fr 1.3fr auto; }
 .production-gallery-row .row-actions { grid-column: auto; }
+.gallery-spotlight > * { min-width:0; }
 .gallery-row-title { display: flex; align-items: center; gap: 1rem; min-width: 0; }
 .gallery-row-image { flex: 0 0 clamp(68px, 8vw, 120px); aspect-ratio: 4 / 3; overflow: hidden; }
 .gallery-row-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -328,7 +329,7 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 /* Match the artist and staff controls. Keep navigation and icon-only actions compact. */
 @media(max-width:440px) { :root { --control-inline:.625rem; } }
 .site-frame :is(.button,.concierge-launch,.purchase-button),
-.visit-shell :is(.visit-view,.visit-dialog,.visit-top) button:not(.text-link) {
+.visit-shell :is(.visit-view,.visit-dialog,.visit-top) button:not(.text-link,.inline-route,.inline-save) {
   width:fit-content; max-width:100%; justify-self:start; min-height:var(--control-height);
   padding:calc(.4375rem - 1px) var(--control-inline); font-weight:400; line-height:1.2;
   text-align:center; justify-content:center; white-space:normal; overflow-wrap:anywhere;
@@ -342,3 +343,35 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 .visit-shell :is(.visit-view,.visit-dialog) :is(input:not([type=checkbox],[type=radio]),select) { max-width:min(100%,26rem); }
 .visit-shell :is(.visit-view,.visit-dialog) textarea { max-width:min(100%,38rem); }
 .site-frame .editorial-form :is(input:not([type=checkbox]),select), .site-frame .newsletter-fields input { max-width:min(100%,26rem); }
+
+/* Keep the route and bookmark together, even if they wrap below a long label. */
+.site-frame .object-icons {
+  display:inline-flex; flex:none; align-items:center; gap:.5rem; margin-inline-start:auto;
+}
+.site-frame .object-icons > :is(button.inline-save,button.inline-route,a.inline-route) {
+  display:grid; place-items:center; width:2.125rem; height:2.125rem; min-width:2.125rem;
+  min-height:2.125rem; margin:0; padding:0; color:var(--forest);
+  background:transparent; border:1px solid var(--line); flex:none;
+}
+.site-frame button.inline-save { width:2.125rem; height:2.125rem; }
+.site-frame .object-icons svg, .site-frame button.inline-save svg { width:1.125rem; height:1.125rem; pointer-events:none; }
+.site-frame .object-icons > :is(.inline-save,.inline-route):is(:hover,:focus-visible) {
+  border-color:var(--forest); background:#e1e8e1; color:var(--forest);
+}
+.site-frame .object-icons > :is(.inline-save.saved,.inline-route:disabled) {
+  color:var(--white); background:var(--forest); border-color:var(--forest); opacity:1;
+}
+.site-frame .object-icons .inline-save.saved svg { fill:currentColor; }
+.site-frame .object-icons .inline-route:disabled { cursor:default; }
+@media (pointer:coarse) {
+  .site-frame .object-icons { gap:10px; }
+  .site-frame .object-icons .inline-route { position:relative; }
+  .site-frame .object-icons > :is(.inline-route,.inline-save)::after { content:""; position:absolute; inset:-6px; }
+}
+.site-frame :is(.card-bottom,.work-buy-row,.row-actions):has(.object-icons) { flex-wrap:wrap; gap:.625rem; }
+.site-frame .event-occurrence .object-icons { margin-inline-start:0; }
+.site-frame .visit-view .patron-object > div { display:flex; flex-direction:column; }
+.site-frame .patron-object .visit-actions { margin-top:auto; }
+@media (max-width:540px) {
+  .site-frame .event-occurrence .object-icons { margin-inline-start:auto; }
+}

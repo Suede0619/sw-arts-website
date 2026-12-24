@@ -29,7 +29,6 @@
 .event-grid .calendar-row { display:flex; flex-direction:column; gap:1rem; padding:0 0 1.25rem; }
 .event-grid .calendar-row > * { width:100%; }
 .calendar-row .event-programs { align-self:start; }
-.event-actions .inline-save { width:2.125rem; height:2.125rem; }
 .event-copy, .event-sample { min-width:0; overflow-wrap:anywhere; }
 .event-sample .calendar-date {
   font-size:.9375rem; line-height:1.45; color:var(--clay); font-weight:400;

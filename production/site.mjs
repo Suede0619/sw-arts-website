@@ -7,6 +7,8 @@ import { purposeMessages, purposeSlot } from './home-rotation.mjs';
 import { renderVisit } from './visit-page.mjs';
 import { visitHref, visitTitle, visitTab, visitCity } from './visit-routing.mjs';
 import { createEditorialPages } from './editorial.mjs';
+import { artistVisits, destinations, galleryDirectory, visitDetails, workVisits } from './art-visits.mjs';
+import { bookmark, routeIcon } from './listing-icons.mjs';
 
 const cities = { taos: 'Taos', 'santa-fe': 'Santa Fe' };
 const sections = {
@@ -18,14 +20,12 @@ const placeSections = Object.fromEntries([...routes].map(([view, category]) => [
 const cityTitle = (view, city) => (view === 'artists' ? 'Artists' : sections[view]) + ' in ' + cities[city];
 const routeLabel = 'Create a route';
 const cityPattern = /^(taos|santa-fe)$/;
-const bookmark = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>';
 export const mark = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" color="#8a4432" stroke="currentColor" class="sun-mark" viewBox="0 0 48 40" aria-hidden="true" stroke-linecap="round" stroke-width="2.8">
   <path d="M3 29h42M12 35h24M10 29a14 14 0 0 1 28 0"/>
   <path d="M17 29a7 7 0 0 1 14 0" fill="currentColor" stroke="none"/>
   <path d="M24 3v6M12 6.5l2.8 5M4 16l4.3 2.5M36 6.5l-2.8 5M44 16l-4.3 2.5"/>
 </svg>`;
 const wordmark = `${mark}<span>ArtSouthwest</span>`;
-const routeIcon = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6H18a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h10.5"/></svg>';
 const idPattern = /^[a-z0-9][a-z0-9-]*$/i;
 const priceFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
 
@@ -68,8 +68,11 @@ function lead(city, title, copy, parent, parentLabel) {
     <div class="page-lead-row"><div><h1>${esc(title)}</h1>${copy ? `<p>${esc(copy)}</p>` : ''}</div></div></div>`;
 }
 
-function save(href, title, label) {
-  return `<button type="button" class="inline-save" data-save="${esc(href)}" data-title="${esc(title)}" data-label="${esc(label)}" aria-label="Save ${esc(title)} to your plan" aria-pressed="false">${bookmark}</button>`;
+function save(href, title, label, canRoute = true, routeHref) {
+  const button = `<button type="button" class="inline-save" title="Save" data-save="${esc(href)}" data-title="${esc(title)}" data-label="${esc(label)}" aria-label="Save ${esc(title)} to your plan" aria-pressed="false">${bookmark}</button>`;
+  if (!canRoute) return button;
+  const route = routeHref || '/routes?' + new URLSearchParams({ city: href.split('/')[1], stop: href });
+  return `<span class="object-icons"><a class="inline-route" title="Add to route" aria-label="Add to route" href="${esc(route)}">${routeIcon}</a>${button}</span>`;
 }
 
 function placeHref(place) {
@@ -88,15 +91,19 @@ function price(work) {
   return work.price?.currency === 'USD' && Number.isSafeInteger(work.price.amountMinor) ? priceFormatter.format(work.price.amountMinor / 100) : '';
 }
 
-function buildArtists(items) {
+function buildArtists(items, galleries) {
   return items.flatMap(artist => {
     const city = String(artist.city).split(',')[0].replace(/\s+NM\.?$/i, '').trim();
     const market = cityPattern.test(artist.market) ? artist.market :
       /^santa fe$/i.test(city) ? 'santa-fe' : /^(taos|el prado|arroyo seco|arroyo hondo|ranchos de taos|taos ski valley|rinconada)$/i.test(city) ? 'taos' : '';
     if (!market || !idPattern.test(artist.slug)) return [];
-    const profile = { ...artist, market };
+    const visits = artistVisits(artist, galleries);
+    const profile = { ...artist, market, visits, destinations: destinations(visits) };
     profile.works = (artist.works || []).filter(work => idPattern.test(work.id) && media(work.images?.[0]))
-      .map(work => ({ ...work, ...artworkTerms(work), artist: profile }));
+      .map(work => {
+        const locations = workVisits(work, visits);
+        return { ...work, ...artworkTerms(work), artist: profile, visits: locations, destinations: destinations(locations) };
+      });
     profile.availableWorks = profile.works.filter(work => work.availability !== 'sold');
     return [profile];
   });
@@ -111,7 +118,7 @@ function artCard(work) {
     <div class="art-meta"><span class="art-type">${esc(work.medium)}</span>
     <h3><a href="${href}">${esc(work.title)}</a></h3><p>${esc(work.artist.name)}</p></div>
     <div class="card-bottom">${price(work) ? `<span class="art-price">${esc(price(work))}</span>` : ''}
-      ${save(href, work.title, work.artist.name)}</div></article>`;
+      ${save(href, work.title, work.artist.name, work.destinations.length)}</div></article>`;
 }
 
 function artistCard(artist, style) {
@@ -122,7 +129,7 @@ function artistCard(artist, style) {
     ${portrait ? `<a class="artist-portrait" href="${href}">${image(portrait, artist.portrait.alt || artist.name, { width: 590, height: 380 })}</a>` : ''}
     <span class="eyebrow">${esc(artist.city)}</span><h3><a href="${href}">${esc(artist.name)}</a></h3>
     <p>${esc(summary)}</p>
-    <div class="card-bottom">${link(href, 'Meet the artist', style)}${save(href, artist.name, artist.city)}</div></article>`;
+    <div class="card-bottom">${link(href, 'Meet the artist', style)}${save(href, artist.name, artist.city, artist.destinations.length)}</div></article>`;
 }
 
 function placeVisual(place, className = 'place-image', { eager = false, showCaption = false } = {}) {
@@ -284,7 +291,7 @@ function listingPage(city, category, { rows: places, featured }, mobileVisit) {
   }
   if (category === 'gallery') {
     return `<section class="full-section inset bottom-space">${lead(city, cityTitle('galleries', city), 'Find galleries by neighborhood and explore their programs.')}
-    ${featured ? `<div class="gallery-spotlight">${placeVisual(featured, 'image-block', { eager: true })}<div class="spotlight-copy"><span class="eyebrow">${esc(featured.locality)}</span><h2>${esc(featured.name)}</h2><p>${esc(featured.description)}</p>${link(placeHref(featured), 'Explore the gallery')}</div></div>` : ''}
+    ${featured ? `<div class="gallery-spotlight">${placeVisual(featured, 'image-block', { eager: true })}<div class="spotlight-copy"><span class="eyebrow">${esc(featured.locality)}</span><h2>${esc(featured.name)}</h2><p>${esc(featured.description)}</p><div class="listing-actions">${link(placeHref(featured), 'Explore the gallery')}${save(placeHref(featured), featured.name, featured.locality)}</div></div></div>` : ''}
     ${filter('Find a gallery')}${places.map(galleryRow).join('')}${askBand(city,mobileVisit)}</section>`;
   }
   if (category === 'experience') return `<section class="full-section inset bottom-space">${lead(city, cityTitle('experiences', city), 'Museums, studio visits and places to spend time outdoors.')}${filter('Find an experience or neighborhood')}<div class="experience-grid">${places.map(place => experienceCard(place)).join('')}</div>${askBand(city,mobileVisit)}</section>`;
@@ -338,7 +345,9 @@ function detailArtist(artist) {
       <div class="artist-bio">
         <h1>${esc(artist.name)}</h1>
         ${body ? `<p>${esc(body)}</p>` : ''}
-        ${contact ? link(contact, 'Contact the artist') : ''}
+        ${visitDetails(artist.visits, { esc, link })}
+        <div class="listing-actions">${contact ? link(contact, 'Contact the artist') : ''}
+          ${save(artistHref(artist), artist.name, artist.city, artist.destinations.length)}</div>
       </div>
     </div>
     <div class="section">${sectionHeading('', 'Available work')}${artist.availableWorks.length ? `<div class="art-grid">${artist.availableWorks.map(artCard).join('')}</div>` : '<p class="muted">Check back for available work.</p>'}</div></section>`;
@@ -392,7 +401,7 @@ function purchaseOptions(work, places, artCheckout, purchasePreview) {
         ${label ? `<p class="object-price">${esc(label)}</p>` : ''}
         ${action}
       </div>
-      ${save(workHref(work), work.title, artist.name)}
+      ${save(workHref(work), work.title, artist.name, work.destinations.length)}
     </div>
     ${purchasePreview && !sold ? `<p class="purchase-note">${purchasePreview.published ? 'Opens the published listing in the test catalog.' : direct && amount ? 'Checkout opens after publication.' : 'Inquiries open after publication.'}</p>` : ''}
     ${checkout ? `<p class="purchase-note sandbox-note">Stripe sandbox. Test payments only. Checkout adds any applicable tax to the artwork price. No delivery.</p>
@@ -434,8 +443,9 @@ function detailWork(work, places, artCheckout, purchasePreview) {
           ${size ? `<div><dt>Dimensions</dt><dd>${esc(size)}</dd></div>` : ''}
           ${work.year ? `<div><dt>Year</dt><dd>${esc(work.year)}</dd></div>` : ''}
           ${work.edition ? `<div><dt>Edition</dt><dd>${esc(work.edition)}</dd></div>` : ''}
-          ${work.galleryName ? `<div><dt>Representing gallery</dt><dd>${esc(work.galleryName)}</dd></div>` : ''}
+          ${work.galleryName ? `<div><dt>Selling gallery</dt><dd>${esc(work.galleryName)}</dd></div>` : ''}
         </dl>
+        ${visitDetails(work.visits, { esc, link, work: true })}
         ${purchaseOptions(work, places, artCheckout, purchasePreview)}
         ${categoryLinks(artist.market, null, work.categories)}
       </div>
@@ -468,9 +478,9 @@ function headLinks(city, editorial, current) {
     .join('');
 }
 
-function photoCredits(places, published, editorial) {
+function photoCredits(places, artists, editorial) {
   return renderPhotoCredits(places, { cities, esc, filter, link, placeHref, workHref,
-    artists:buildArtists(published), events:editorial?.all || [] });
+    artists, events:editorial?.all || [] });
 }
 
 function shell({ city, view, artCategory, title, content, css, script, purposeScript, icon, hero, artistOrigin, editorial, mobileVisit }) {
@@ -488,7 +498,7 @@ function shell({ city, view, artCategory, title, content, css, script, purposeSc
     <nav class="desktop-nav" aria-label="Main navigation">${nav}</nav><div class="header-actions">
     <details class="region-menu" name="navigation"><summary class="region-button"><span>Explore</span> ${cities[city]}</summary>
       <nav aria-label="Choose a city">${Object.entries(cities).map(([key, label]) => `<a href="/${key}${suffix}"${city === key ? ' aria-current="true"' : ''}>${label}</a>`).join('')}</nav></details>
-    <a class="plan-link" href="${saved}" aria-label="Saved" aria-describedby="plan-count">${bookmark}<span class="plan-label">Saved</span><span id="plan-count">0</span></a>
+    <a class="plan-link" href="${saved}" title="Save" aria-label="Saved" aria-describedby="plan-count">${bookmark}<span class="plan-label">Saved</span><span id="plan-count">0</span></a>
     ${mobileVisit ? link(visitHref('collection',city),'My ArtSouthwest','account-link') : ''}
     <details class="mobile-menu" name="navigation"><summary class="menu-button" aria-label="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
       <nav aria-label="Mobile navigation">${nav}${mobileVisit ? link(visitHref('now',city),'Discover', 'discover-link') + link(visitHref('collection',city),'My ArtSouthwest','account-link') : ''}${link(plan, routeLabel, 'planner-link')}</nav></details></div></header>
@@ -502,10 +512,12 @@ function shell({ city, view, artCategory, title, content, css, script, purposeSc
 }
 
 export function createCatalog(places, assets) {
+  const visitGalleries = galleryDirectory(places, placeHref);
   const directories = createDirectories(places, Object.keys(cities), [...routes.values()]);
   const placeLookup = new Map(places.map(place => [placeHref(place), place]));
   const usesPublications = path => path === '/photo-credits' || /^\/(?:$|discover$|routes$|plan$|saved$|(?:taos|santa-fe)(?:\/?$|\/(?:art|artists)(?:\/|$)))/.test(path);
   return {
+    visitGalleries,
     usesPublications,
     directoryRosters: directories.rosters,
     restoreDirectoryHistory: directories.restore,
@@ -515,7 +527,8 @@ export function createCatalog(places, assets) {
       const artCategory = view === 'art' && parts.length === 3 && artCategories.has(slug) ? slug : null;
       const city = cityPattern.test(rawCity) ? rawCity : 'taos';
       const cityPlaces = places.filter(place => place.city === city);
-      const artists = buildArtists(published).filter(artist => artist.market === city);
+      const allArtists = buildArtists(published, visitGalleries);
+      const artists = allArtists.filter(artist => artist.market === city);
       let content, title = cities[city], hero = false, headerCity = city;
       if (!rawCity || (cityPattern.test(rawCity) && !view)) {
         hero = true;
@@ -557,7 +570,7 @@ export function createCatalog(places, assets) {
         headerCity = visitCity(query.get('city'));
         const selected = visitTab(path, query);
         title = visitTitle(selected, headerCity);
-        content = renderVisit({ city:headerCity, selected, places, artists:buildArtists(published), editorial, demo:mobileDemo, standalone:standaloneVisit,
+        content = renderVisit({ city:headerCity, selected, places, artists:allArtists, editorial, demo:mobileDemo, standalone:standaloneVisit,
           script:assets.visitScript, urls:{ place:placeHref, work:workHref, artist:artistHref }, media, esc });
       } else if ((path === '/routes' || path === '/plan')) {
         title = 'Plan a day in Taos'; content = planner();
@@ -567,7 +580,7 @@ export function createCatalog(places, assets) {
         title = 'Our Purpose';
         content = renderAbout({ wordmark, title, artistOrigin, link });
       } else if (rawCity === 'photo-credits' && !view) {
-        title = 'Photo Credits'; content = photoCredits(places, published, editorial);
+        title = 'Photo Credits'; content = photoCredits(places, allArtists, editorial);
       }
       const status = content ? 200 : 404;
       if (!content) {

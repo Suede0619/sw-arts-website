@@ -143,6 +143,75 @@ test('artist bookmarks stay at the lower right and share a profile across the di
   await expect(bookmark).toHaveAttribute('aria-pressed','false');
 });
 
+test('art bookmarks only offer visits at confirmed addresses and follow changes to published locations',async({page})=>{
+  const gallery='/taos/galleries/house-of-fire',profile='/taos/artists/studio';
+  const studio={address:'1 Example Street, Taos, NM',hours:'Friday afternoons'};
+  const artist={slug:'studio',city:'Taos',name:'Example Artist',bio:'Printmaker.',visit:{studio,gallery:{href:gallery}},
+    works:[['river',['studio','gallery']],['hills',[]],['lake',['studio']]].map(([id,viewAt])=>({
+      id,title:id,medium:'Woodcut',images:[{id}],viewAt,
+    }))};
+  const contact={slug:'contact',city:'Taos',name:'Visits by appointment',bio:'Painter.',visit:{studio:{email:'visit@example.org'}}};
+  await preview(page,{published:[artist,contact]});
+  await page.goto('https://visit.test/taos/artists');
+  const save=path=>page.locator('[data-save="'+path+'"]');
+  const card=path=>page.locator('[data-saved-object="'+path+'"]');
+  await save(profile).click();
+  await save('/taos/artists/contact').click();
+  await page.goto('https://visit.test'+profile);
+  for(const id of ['river','hills','lake'])await save(profile+'/'+id).click();
+  await page.goto('https://visit.test/saved#saved');
+  await page.locator('.saved-categories [data-category=art]').click();
+  await expect(page.locator('[data-saved-object]')).toHaveCount(5);
+  for(const path of [profile+'/hills','/taos/artists/contact']){
+    await expect(card(path).locator('.inline-save')).toHaveAttribute('title','Save');
+    await expect(card(path).locator('.inline-route')).toHaveCount(0);
+  }
+  for(const path of [profile,profile+'/river',profile+'/lake']){
+    const route=card(path).locator('.inline-route');
+    await expect(route).toHaveAttribute('title','Add to route');
+    const a=await route.boundingBox(),b=await card(path).locator('.inline-save').boundingBox();
+    expect([a.width,a.height,a.y]).toEqual([b.width,b.height,b.y]);
+    expect(a.x+a.width).toBeLessThan(b.x);
+  }
+  await page.getByLabel('Route name').fill('Prints');
+  await card(profile+'/river').locator('.inline-route').press('Enter');
+  const dialog=page.getByRole('dialog');
+  await dialog.getByLabel('Where would you like to visit?').selectOption(gallery);
+  await expect(dialog).toContainText('HOUSE of FIRE');
+  await dialog.getByRole('button',{name:'Add stop'}).click();
+  await dialog.getByRole('button',{name:'Keep exploring'}).click();
+  await card(profile+'/lake').locator('.inline-route').click();
+  await expect(page.locator('.route-builder li')).toHaveCount(2);
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('asw-visit-device-v1')).trips[0]);
+  expect(saved.stops.map(stop=>stop.destination)).toEqual([gallery,'studio']);
+  expect(JSON.stringify(saved)).not.toContain(studio.address);
+  await page.goto('https://visit.test/saved#routes');
+  const open=page.locator('.my-routes h2 button');
+  await open.click();
+  await expect(page.locator('.my-routes li').first()).toContainText('HOUSE of FIRE');
+  await expect(page.locator('.my-routes li').last()).toContainText(studio.address);
+  await page.getByRole('button',{name:'View map'}).click();
+  const map=page.getByRole('link',{name:'Open in Google Maps'});
+  expect(new URL(await map.getAttribute('href')).searchParams.get('destination')).toBe(studio.address);
+  delete artist.visit.studio;
+  await page.reload();
+  await open.click();
+  await expect(page.locator('.my-routes li').last()).toContainText('Viewing location unavailable');
+  await expect(page.locator('.my-routes')).not.toContainText(studio.address);
+  await page.getByRole('button',{name:'View map'}).click();
+  const pin=new URL(await map.getAttribute('href')).searchParams;
+  expect(pin.get('query')).toBe(renderer.visitGalleries.find(entry=>entry.href===gallery).address);
+  await page.locator('.my-routes').getByRole('button',{name:'Share'}).click();
+  const text=decodeURIComponent(await dialog.getByRole('link',{name:'Email'}).getAttribute('href'));
+  expect(text).toContain('HOUSE of FIRE');
+  expect(text).not.toContain(studio.address);
+  await page.goto('https://visit.test/routes?city=taos&stop='+encodeURIComponent(profile+'/lake'));
+  await expect(page.locator('.visit-status')).toContainText('no available visit location');
+  await page.goto('https://visit.test/taos/artists');
+  await page.locator('.artist-card .inline-route').click();
+  await expect(dialog).toContainText('HOUSE of FIRE');
+});
+
 test('city photos take the left third or stack above the full introduction',async({page})=>{
   await preview(page);
   for(const city of ['taos','santa-fe']){
@@ -447,10 +516,11 @@ test('Discover separates categories and keeps controls compact across display wi
       width:button.offsetWidth,height:button.offsetHeight,weight:getComputedStyle(button).fontWeight,
       padding:getComputedStyle(button).paddingInlineStart,area:actions.clientWidth
     })));
-    expect(sizes[0].height).toBe(sizes[1].height);
-    expect(sizes[0].weight).toBe('400');
-    expect(sizes[0].padding).toBe(sizes[1].padding);
-    expect(sizes[0].width+sizes[1].width).toBeLessThan(sizes[0].area);
+    const [pass,route,save]=sizes;
+    expect(pass.weight).toBe('400');
+    expect(route.height).toBe(route.width);
+    expect(route).toEqual(save);
+    expect(pass.width+route.width+save.width).toBeLessThan(pass.area);
     expect(await page.locator('html').evaluate(node=>node.scrollWidth)).toBeLessThanOrEqual(width);
   }
   await page.getByRole('link',{name:'Build with Spark'}).click();
