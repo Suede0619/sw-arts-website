@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { purposeMessages } from '../production/about.mjs';
 import { dailyMinutes } from '../production/directory-rotation.mjs';
 import { createCatalog } from '../production/site.mjs';
 
@@ -37,6 +38,36 @@ function home(city, time = midnight, published = artists) {
   return html;
 }
 const links = locator => locator.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
+
+function purpose(city, time) {
+  const block = home(city, time).match(/<section class="mission-block[\s\S]*?<\/section>/)[0];
+  expect(block).not.toMatch(/Taos|Santa Fe|<br\b/i);
+  return { heading: block.match(/<h2>([^<]+)<\/h2>/)[1], text: block.match(/<p>([^<]+)<\/p>/)[1] };
+}
+
+test('Our Purpose changes as a pair in every city at 1, 5 and 9 a.m. and p.m. Mountain Time', () => {
+  expect(purposeMessages).toHaveLength(6);
+  for (const key of ['heading', 'text']) expect(new Set(purposeMessages.map(item => item[key])).size).toBe(6);
+  for (const city of ['', ...Object.keys(markets)]) {
+    for (const [index, hour] of [1, 5, 9, 13, 17, 21].entries()) {
+      const change = midnight + hour * 3_600_000;
+      expect(purpose(city, change - 1)).toEqual(purposeMessages.at(index - 1));
+      expect(purpose(city, change)).toEqual(purposeMessages[index]);
+    }
+    expect(purpose(city, midnight)).toEqual(purposeMessages[5]);
+    expect(purpose(city, midnight + 25 * 3_600_000)).toEqual(purposeMessages[0]);
+  }
+});
+
+test('Our Purpose follows the local clock across both daylight saving changes', () => {
+  for (const time of ['2027-03-14T01:00:00-07:00', '2027-03-14T04:59:59-06:00',
+    '2027-11-07T01:00:00-06:00', '2027-11-07T01:00:00-07:00', '2027-11-07T04:59:59-07:00']) {
+    expect(purpose('taos', Date.parse(time))).toEqual(purposeMessages[0]);
+  }
+  for (const time of ['2027-03-14T05:00:00-06:00', '2027-11-07T05:00:00-07:00']) {
+    expect(purpose('taos', Date.parse(time))).toEqual(purposeMessages[1]);
+  }
+});
 
 for (const [city, label] of Object.entries(markets)) {
   test(label + ' has seven sections, four category destinations and three ways to plan', async ({ page }) => {

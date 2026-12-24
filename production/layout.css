@@ -66,8 +66,8 @@
 .study-note { max-width: 60ch; color: var(--muted); margin-bottom: 2rem; text-wrap: pretty; }
 .studies .art-meta p { margin-top: .35rem; line-height: 1.45; text-wrap: pretty; }
 .mission-block { align-items: center; }
-.mission-block h2 { font-size: clamp(2.2rem, 3.6vw, 3.5rem); text-wrap: balance; }
-.mission-block .mission-copy p { font-size: 1rem; line-height: 1.75; text-wrap: pretty; }
+.mission-block h2 { font-size: clamp(2.2rem, 3.6vw, 3.5rem); }
+.mission-block .mission-copy p { max-width: none; font-size: 1rem; line-height: 1.75; }
 .next-city { display: flex; gap: 1rem 3rem; justify-content: space-between; align-items: center; flex-wrap: wrap; padding-block: clamp(1.875rem, 3.75vw, 3.75rem); }
 .next-city .eyebrow, .home-collection .eyebrow { color: var(--clay); }
 .next-city h2 { margin-top: .65rem; text-wrap: balance; }
