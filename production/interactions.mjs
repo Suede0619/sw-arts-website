@@ -404,13 +404,18 @@ if (itinerary) {
   showSavedPlans();
 }
 
-// Keep a single route action visible as the hero scrolls out of view.
+// Yield to the inline planner when its section enters the viewport.
 const heroActions = document.querySelector('.hero-actions');
+const planning = document.querySelector('.ask-band, .home-planning');
 const launcher = document.querySelector('.concierge-launch');
-if (heroActions && launcher && 'IntersectionObserver' in window) {
-  new IntersectionObserver(([entry]) => {
-    launcher.hidden = entry.boundingClientRect.bottom > 0;
-  }).observe(heroActions);
+if (launcher && (heroActions || planning) && 'IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(() => {
+    const hero = heroActions?.getBoundingClientRect();
+    const band = planning?.getBoundingClientRect();
+    launcher.hidden = Boolean((hero && hero.bottom > 0) || (band && band.top <= innerHeight));
+  });
+  if (heroActions) observer.observe(heroActions);
+  if (planning) observer.observe(planning);
 }
 
 document.addEventListener('click', event => {

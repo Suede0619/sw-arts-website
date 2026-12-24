@@ -1053,3 +1053,29 @@ test('missing and failed event photos leave usable text in Discover, Saved, rout
   expect(await page.evaluate(()=>window.shared.files)).toBeUndefined();
   expect(await page.evaluate(()=>window.shared.text)).toContain(broken.title);
 });
+
+test('route shortcuts leave phone listings clear and yield to the inline desktop action', async ({page}) => {
+  await preview(page);
+  await page.goto('https://visit.test/santa-fe/food');
+  const floating=page.locator('.concierge-launch');
+  for (const width of [320,390,768,1140]) {
+    await page.setViewportSize({width,height:780});
+    await expect(floating).toBeHidden();
+    await page.locator('.menu-button').click();
+    const shortcut=page.locator('.mobile-menu .planner-link');
+    await expect(shortcut).toBeVisible();
+    await expect(shortcut).toHaveAttribute('href','/routes?city=santa-fe');
+    await page.keyboard.press('Escape');
+  }
+  await page.setViewportSize({width:1440,height:780});
+  await expect(floating).toBeVisible();
+  await page.getByRole('searchbox').fill('no matching restaurant');
+  await expect(page.locator('.ask-band .button')).toBeInViewport();
+  await expect(floating).toBeHidden();
+  await page.getByRole('button',{name:'Clear search'}).click();
+  await expect(floating).toBeVisible();
+  await page.locator('.ask-band').scrollIntoViewIfNeeded();
+  await expect(floating).toBeHidden();
+  await page.locator('.ask-band .button').click();
+  await expect(page.getByRole('combobox',{name:'Explore a city'})).toHaveValue('santa-fe');
+});
