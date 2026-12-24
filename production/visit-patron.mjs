@@ -40,7 +40,7 @@ export function patron(ui,state,collection) {
   const secondary=(title,run)=>button(title,run,'button secondary');
   const href=id=>state.href('collection').startsWith('#')?'#'+id:state.href('collection')+(id==='overview'?'':'#'+id);
   let filter,active,draft,busy=false;
-  function reset(){filter=active=draft=undefined;}
+  function reset(){filter=active=draft=undefined;closeRoute();}
   function section() {
     const key=location.hash.slice(1);
     if(['stripe-success','stripe-canceled','offers','purchases','collectors'].includes(key))return 'collection';
@@ -495,7 +495,15 @@ export function patron(ui,state,collection) {
     });
     area.append(list);return area;
   }
-  function routes() {
+  const openRoute=()=>view.querySelector('.my-routes .route-toggle[aria-expanded=true]');
+  function closeRoute(){
+    const toggle=openRoute();
+    if(!toggle)return;
+    toggle.setAttribute('aria-expanded','false');
+    document.getElementById(toggle.getAttribute('aria-controls')).hidden=true;
+  }
+  window.addEventListener('pagehide',closeRoute);
+  function routes(expandedId) {
     const controls=actions();
     const create=link('Create from Saved',href('saved'),'button');
     create.addEventListener('click',()=>selectRoute(''));
@@ -505,9 +513,29 @@ export function patron(ui,state,collection) {
     const records=[...state.trips(),...state.plans()].map(record=>({record,days:daysFor(record)}));
     records.sort((a,b)=>(a.days[0]?.day||'9999').localeCompare(b.days[0]?.day||'9999'));
     for(const {record,days} of records) {
-      const block=panel('article'),head=el('div',null,'route-heading'),tools=actions(),copy=el('div');
+      const block=panel('article'),head=el('div',null,'route-heading'),tools=actions();
+      const title=el('h2'),body=el('div');
       block.dataset.routeId=record.id;
-      copy.append(el('p',record.plan?'Spark':'From Saved','eyebrow'),el('h2',record.name));
+      body.id='route-details-'+list.childElementCount;
+      const toggle=button(record.name,()=>{
+        const opening=body.hidden;
+        closeRoute();
+        if(opening)expand();
+        // Closing a long route above this one can move the new heading off screen.
+        if(toggle.getBoundingClientRect().top<0)toggle.scrollIntoView({block:'nearest'});
+      },'route-toggle');
+      toggle.setAttribute('aria-controls',body.id);
+      title.append(toggle);
+      function expand(){
+        toggle.setAttribute('aria-expanded','true');
+        body.hidden=false;
+        if(body.childElementCount)return;
+        for(const day of days)body.append(dayView(record,day));
+        if(!days.length)body.append(el('p','No stops yet. Add some from Saved to choose a date.','visit-muted'));
+      }
+      body.hidden=true;
+      toggle.setAttribute('aria-expanded','false');
+      if(expandedId && record.id===expandedId)expand();
       if(days.length)tools.append(button('Share',()=>shareRoute(ui,record.name,days),'button'));
       if(record.plan)tools.append(secondary('Open in Spark',()=>state.openPlan(record)));
       else {
@@ -519,9 +547,7 @@ export function patron(ui,state,collection) {
           saveChange({[record.plan?'removePlan':'removeTrip']:record.id},'Route deleted.');
         }
       }));
-      head.append(copy,tools);block.append(head);
-      for(const day of days)block.append(dayView(record,day));
-      if(!days.length)block.append(el('p','No stops yet. Add some from Saved to choose a date.','visit-muted'));
+      head.append(title,tools);block.append(head,body);
       list.append(block);
     }
     if(!records.length)list.append(el('h2','Start with one stop'),el('p','Build your own route from Saved or let Spark suggest one for the time you have. Both appear here by visit date.'));
@@ -529,11 +555,13 @@ export function patron(ui,state,collection) {
   }
   function draw() {
     const key=section();
+    // Keep the open panel through an edit, but never save it with the route.
+    const expandedId=openRoute()?.closest('article').dataset.routeId;
     if(key==='collection')collection.draw();
     else {
       heading(key==='overview'?state.profile().name?'Welcome, '+state.profile().name:'My ArtSouthwest':sections[key]);
       if(key==='saved')favorites();
-      if(key==='routes')routes();
+      if(key==='routes')routes(expandedId);
       if(key==='account')account();
       if(key==='overview'){
         view.append(prompt());lineup(view);

@@ -576,6 +576,7 @@ test('Spark keeps the map and actual dates linked and reopens a named route',asy
   await expect(page).toHaveURL('https://visit.test/saved#routes');
   await page.reload();
   await expect(page.getByRole('heading',{name:'Taos with a friend'})).toBeVisible();
+  await page.getByRole('button',{name:'Taos with a friend'}).click();
   await expect(page.locator('.route-time').first()).toContainText('12:00 p.m. – 12:30 p.m.');
   await page.getByRole('button',{name:'Open in Spark'}).click();
   await expect(page.getByRole('link',{name:'Open in Google Maps'})).toHaveAttribute('href',/waypoints/);
@@ -792,6 +793,7 @@ test('manual map numbers match the route across an unavailable stop',async({page
     localStorage.setItem('asw-visit-device-v1',JSON.stringify({trips}));
   });
   await page.goto('https://visit.test/saved#routes');
+  await page.getByRole('button',{name:'Afternoon'}).click();
   await page.getByRole('button',{name:'View map'}).click();
   await expect(page.locator('.street-pin')).toHaveText(['1','3']);
   const directions=new URL(await page.getByRole('link',{name:'Open in Google Maps'}).getAttribute('href'));
@@ -816,14 +818,15 @@ test('saved Spark maps restore public landmarks and omit private starts',async({
     localStorage.setItem('asw-visit-device-v1',JSON.stringify({plans}));
   });
   await page.goto('https://visit.test/saved#routes');
-  const toggles=page.getByRole('button',{name:'View map'});
-  await expect(toggles).toHaveCount(5);
-  for(let i=0;i<5;i++)await toggles.first().click();
-  const links=page.locator('.route-directions a[href*="google.com/maps"]');
-  await expect(links).toHaveCount(5);
-  expect(await links.evaluateAll(nodes=>nodes.map(link=>new URL(link.href).searchParams.get('origin'))))
-    .toEqual(['Taos Art Museum at Fechin House, Taos, NM','Santa Fe Plaza, Santa Fe, NM','Taos Plaza',null,null]);
-  await expect(page.locator('.my-routes article .street-map')).toHaveCount(3);
+  const origins=['Taos Art Museum at Fechin House, Taos, NM','Santa Fe Plaza, Santa Fe, NM','Taos Plaza',null,null];
+  for(const [i,origin] of origins.entries()){
+    await page.getByRole('button',{name:'Route '+i}).click();
+    await page.getByRole('button',{name:'View map'}).click();
+    const link=page.getByRole('link',{name:'Open in Google Maps'});
+    await expect(link).toBeVisible();
+    expect(new URL(await link.getAttribute('href')).searchParams.get('origin')).toBe(origin);
+    await expect(page.locator('.my-routes article .street-map:visible')).toHaveCount(origin?1:0);
+  }
 });
 
 test('Saved builds editable manual routes alongside Spark routes in visit date order',async({page})=>{
@@ -862,16 +865,46 @@ test('Saved builds editable manual routes alongside Spark routes in visit date o
   await expect(page).toHaveURL(/#routes$/);
   await page.reload();
   await expect(page.locator('.my-routes h2')).toHaveText(['Morning walk','Afternoon out']);
-  await expect(page.locator('.my-routes li img')).toHaveCount(4);
-  await expect(page.locator('.my-routes select option:checked')).toHaveText(['45 min','1 hr','2 hr']);
+  const routes=page.locator('.my-routes');
+  const spark=routes.getByRole('button',{name:'Morning walk'});
+  const manual=routes.getByRole('button',{name:'Afternoon out'});
+  await expect(routes.locator('h2 button[aria-expanded=false]')).toHaveCount(2);
+  await expect(routes.locator('.route-day:visible')).toHaveCount(0);
+  await expect(routes.getByRole('link',{name:'Add stops'})).toBeVisible();
+  await spark.press('Enter');
+  await expect(spark).toHaveAttribute('aria-expanded','true');
+  await expect(routes.locator('li img:visible')).toHaveCount(1);
+  await manual.click();
+  await expect(spark).toHaveAttribute('aria-expanded','false');
+  await expect(manual).toHaveAttribute('aria-expanded','true');
+  await expect(routes.locator('li img:visible')).toHaveCount(3);
+  await expect(routes.locator('select option:checked')).toHaveText(['45 min','1 hr','2 hr']);
+  await routes.getByRole('combobox').first().selectOption('90');
+  await expect(routes.locator('li:visible').first()).toBeFocused();
+  await expect(manual).toHaveAttribute('aria-expanded','true');
   await page.locator('.my-routes').getByRole('button',{name:'Share'}).first().click();
   const body=await page.getByRole('dialog').getByRole('link',{name:'Email'}).getAttribute('href');
   expect(decodeURIComponent(body)).not.toMatch(/Your location|36\.4|-105\.5|Afternoon out/);
   await page.keyboard.press('Escape');
+  await expect(manual).toHaveAttribute('aria-expanded','true');
+  await manual.press('Space');
+  await expect(routes.locator('.route-day:visible')).toHaveCount(0);
+  await manual.press('Space');
+  await expect(routes.locator('li:visible')).toHaveCount(3);
   for(const width of [320,390,768,1200,1600]){
     await page.setViewportSize({width,height:820});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
+  await page.locator('.patron-nav').getByRole('link',{name:'Saved'}).click();
+  await expect(page.locator('.route-builder')).toBeVisible();
+  await page.goBack();
+  await expect(routes.locator('h2 button[aria-expanded=false]')).toHaveCount(2);
+  await manual.click();
+  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
+  await expect(routes.locator('h2 button[aria-expanded=false]')).toHaveCount(2);
+  await manual.click();
+  await page.reload();
+  await expect(routes.locator('h2 button[aria-expanded=false]')).toHaveCount(2);
 });
 
 test('account bookmarks and preferences survive a catalog write and keep private fields off device',async({page})=>{
@@ -961,6 +994,7 @@ test('missing and failed event photos leave usable text in Discover, Saved, rout
   await check('dialog .route-object');
   await modal.getByRole('button',{name:'Add stop'}).click();
   await modal.getByRole('link',{name:'My Routes'}).click();
+  await page.locator('.my-routes h2 button').click();
   await check('.route-stops .route-object');
   await page.evaluate(()=>{
     Object.defineProperty(navigator,'canShare',{value:()=>true});
