@@ -164,7 +164,8 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 .saved-item { grid-template-columns: 1fr auto; }
 @media (max-width: 1140px) {
   .mobile-menu { display: block; }
-  .site-frame:has(.artist-story, .work-detail) > .concierge-launch { display: none; }
+  /* The mobile menu has a route link. Keep the bottom of cards and the footer clear. */
+  .site-frame > .concierge-launch { display: none; }
   .desktop-nav { display: none; }
   .mobile-menu .menu-button { display: grid; align-items: center; min-height: 31px; min-width: 30px; justify-content: end; }
 }
