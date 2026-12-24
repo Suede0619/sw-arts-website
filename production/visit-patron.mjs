@@ -132,7 +132,12 @@ export function patron(ui,state,collection) {
     area.append(copy);
     if(sample) {
       const photo=image(sample);
-      if(photo){const anchor=link('',sample.link||href('saved'));anchor.append(photo,el('span',sample.title));area.append(anchor);}
+      if(photo){
+        const anchor=link('',sample.link||href('saved'));
+        anchor.setAttribute('aria-label',sample.title);
+        anchor.append(photo);
+        area.append(anchor);
+      }
     }
     return area;
   }

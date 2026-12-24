@@ -113,9 +113,23 @@ test('each city changes only the scheduled selection and keeps it stable until t
       expect((await selection(page, city, at + 86_400_000 - 1))[section]).toEqual(current[section]);
     }
   }
-  const scenes = [];
-  for (let day = 0; day < 5; day++) scenes.push((await selection(page, 'taos', midnight + day * 86_400_000)).hero);
-  expect(new Set(scenes).size).toBe(5);
+});
+
+test('every rotating city image has descriptive alt text and no overlay', async ({ page }) => {
+  for (const city of Object.keys(markets)) {
+    const count = city === 'taos' ? 5 : places.filter(p => p.city === city && p.category === 'experience' && p.image).length;
+    const scenes = new Set();
+    for (let day = 0; day < count; day++) {
+      await page.setContent(home(city, midnight + day * 86_400_000));
+      const frame = page.locator('.hero-image');
+      await expect(frame).toHaveText('');
+      await expect(frame.locator('> *')).toHaveCount(1);
+      await expect(frame.locator('img')).toHaveAttribute('alt', /\S/);
+      await expect(page.locator('.hero br')).toHaveCount(0);
+      scenes.add(await frame.locator('img').getAttribute('src'));
+    }
+    expect(scenes.size).toBe(count);
+  }
 });
 
 test('the repeated Mountain Time hour never rolls the Taos hero back', async ({ page }) => {

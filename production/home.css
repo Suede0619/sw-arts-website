@@ -17,10 +17,6 @@
 .site-frame .city-home .mission-copy .button.secondary:not([aria-current]) { color: var(--paper); }
 .site-frame .city-home .mission-copy .button.secondary:not([aria-current]):is(:hover,:focus-visible) { background: var(--paper); color: var(--forest); }
 .city-home .section-heading > .button { align-self: end; flex-shrink: 0; }
-.city-home .hero { grid-template-columns: repeat(2, minmax(0,1fr)); min-height: 0; }
-.city-home .hero-copy { padding-block: clamp(2rem,5vw,5rem); }
-.city-home .hero-image { min-height: clamp(25rem,34vw,34rem); }
-.city-home .image-caption { position: absolute; z-index: 1; left: 1.25rem; bottom: 1rem; color: white; font-size: .8125rem; }
 .city-home .hero-actions { gap: .75rem; }
 .city-home .section { padding-block: clamp(2.5rem,4.5vw,4.5rem); }
 .city-home .section + .section { border-top: 1px solid var(--line); }
@@ -51,10 +47,6 @@
   .city-home .section-heading { flex-wrap: wrap; gap: 1rem; }
 }
 @media (max-width: 840px) {
-  .city-home .hero { display: flex; flex-direction: column; }
-  .city-home .hero-copy { padding: 2rem var(--gutter); }
-  .city-home .hero p { max-width: 50ch; }
-  .city-home .hero-image { aspect-ratio: 3 / 2; min-height: 0; height: auto; margin: 0 var(--gutter) 1rem; }
   .city-home .home-trio { grid-template-columns: minmax(0,1fr); }
   .city-home .home-trio h3 { font-size: clamp(1.125rem,6.25cqi,1.75rem); }
   .city-home .home-trio p { max-width: 60ch; }

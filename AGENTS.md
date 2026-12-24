@@ -2,6 +2,8 @@
 
 Place every listing bookmark at the bottom right of its card, detail actions or individual showtime row. Keep the icon off the photo. Check wrapped titles, narrow screens and the saved state after reload. The Saved navigation link still belongs in the header.
 
+Keep words and controls off every photo, including all rotating scenes and swipe feedback. Describe the image in alt text. Keep generation details in internal records and omit them from public labels and copy. On city homepages, put the image in the left third and a naturally wrapping paragraph in the right two thirds. Stack the image above the copy on narrow screens.
+
 Keep every image credit in the database, including the source when the photographer is unknown. Verify the actual image, byline and rights before use. Keep credits off photos and away from their captions, previews and cards. Retain the text-only Photo Credits directory and license links. If photo bylines return in a future design, use italic type at 9 px.
 
 For every change to the catalog, navigation, discovery, Spark, routes, accounts, checkout or testing tools, check [ArtSouthwest Documentation](https://docs.artsouthwest.com/). If any step, screen, label, URL, permission, policy, limit or expected result changes, update the affected guides, screenshots, FAQs and test instructions in the same task. Cover new workflows and distinguish rehearsal from production.

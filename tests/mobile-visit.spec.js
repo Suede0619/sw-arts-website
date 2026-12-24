@@ -86,6 +86,31 @@ test('bookmarks stay at the lower right of artwork and homepage event cards',asy
   }
 });
 
+test('city photos take the left third or stack above the full introduction',async({page})=>{
+  await preview(page);
+  for(const city of ['taos','santa-fe']){
+    await page.goto('https://visit.test/'+city);
+    const frame=page.locator('.hero-image');
+    await expect(frame).toHaveText('');
+    await expect(frame.locator('img')).toHaveAttribute('alt',/\S/);
+    await expect(page.locator('.hero-copy > p')).toHaveCount(1);
+    for(const width of [1567,1024,841,840,390,320]){
+      await page.setViewportSize({width,height:900});
+      const photo=await frame.boundingBox(), copy=await page.locator('.hero-copy').boundingBox();
+      const intro=await page.locator('.hero-copy > p').boundingBox();
+      if(width>840){
+        expect(photo.x+photo.width).toBeLessThan(copy.x);
+        expect(Math.abs(copy.width-2*photo.width)).toBeLessThan(1);
+      }else{
+        expect(photo.y+photo.height).toBeLessThan(copy.y);
+        expect(Math.abs(copy.width-photo.width)).toBeLessThan(1);
+      }
+      expect(intro.width).toBeGreaterThan(copy.width-1);
+      expect(await page.locator('html').evaluate(el=>el.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
 test('phone homepage opens Discover and a touch drag previews and records both choices',async({page})=>{
   await preview(page);
   await page.goto('https://visit.test/');
@@ -107,7 +132,7 @@ test('phone homepage opens Discover and a touch drag previews and records both c
     for(const dx of [14,30,55,82]) {
       await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*direction,y}]});
     }
-    await expect(card.locator('.visit-stamp')).toHaveText(direction>0?'Save':'Pass');
+    await expect(card.locator('.visit-card-body .visit-stamp')).toHaveText(direction>0?'Save':'Pass');
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   }
   await swipe(1);
@@ -538,7 +563,7 @@ test('the visit header and collection refresh together when returning from the c
 
 test('calendar bookmarks, dated stops, sharing and Discover use the same listing',async({page})=>{
   const day='2029-10-14';
-  const listing={...exampleEvent,startDate:day,endDate:day,address:'1 Example Lane',image:'/assets/abstract-study-card.webp',imageAlt:'Fictional opening'};
+  const listing={...exampleEvent,startDate:day,endDate:day,address:'1 Example Lane',image:'/assets/abstract-study-card.webp',imageAlt:'Fictional opening',imageCredit:'Example Studio'};
   await preview(page,{events:[listing]});
   await page.goto('https://visit.test/routes?city=taos&event=fictional-opening&day='+day);
   const modal=page.getByRole('dialog');
@@ -550,11 +575,24 @@ test('calendar bookmarks, dated stops, sharing and Discover use the same listing
   expect(routes.x+routes.width).toBeLessThan(keep.x);
   await modal.getByRole('link',{name:'My Routes'}).click();
   await expect(page).toHaveURL(/\/saved#routes$/);
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'canShare',{value:()=>true});
+    Object.defineProperty(navigator,'share',{value:async payload=>{window.shared=payload;}});
+  });
   await page.reload();
   await expect(page.getByRole('heading',{name:'October in Taos'})).toBeVisible();
   await page.getByRole('button',{name:'Share',exact:true}).click();
   await expect(modal.getByRole('img',{name:'Fictional opening'})).toBeVisible();
   await expect(modal).toContainText('Example opening');
+  await expect(modal).not.toContainText('Example Studio');
+  const share=modal.getByRole('button',{name:'Share',exact:true});
+  await expect(async()=>{
+    await share.click();
+    expect(await page.evaluate(()=>window.shared.files?.length)).toBe(1);
+  }).toPass({timeout:5000});
+  const shared=await page.evaluate(()=>window.shared.text);
+  expect(shared).toContain('https://visit.test/photo-credits');
+  expect(shared).not.toContain('Example Studio');
   const email=await modal.getByRole('link',{name:'Email'}).getAttribute('href');
   expect(new URL(email).searchParams.get('body')).toContain('October in Taos\r\n\r\nSun, Oct 14, 2029\r\n\r\n1. Example opening\r\n3 pm – 4 pm\r\nExample gallery · Free');
   await expect(modal.getByRole('link',{name:'Text message'})).toHaveAttribute('href',/^sms:.*body=/);

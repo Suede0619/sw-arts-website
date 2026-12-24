@@ -319,7 +319,7 @@ export function collections(ui, state) {
         el('p','Record the artist, materials and dimensions alongside a photo. Keep the purchase price, where you found it and your notes private.'),
         el('p','Share individual works with other collectors when you choose.'),actions);
       const illustration=el('div',null,'collection-illustration');
-      illustration.append(image({image:'/assets/abstract-study-card.webp',title:'Abstract illustration by ArtSouthwest'}));
+      illustration.append(image({image:'/assets/abstract-study-card.webp',title:'Fields of terracotta, cream and ultramarine'}));
       intro.append(copy,illustration);view.append(intro);
     }
     const filters=choices('filter',[['All','All owned works'],['private','Private'],['public','Public'],['sale','For sale']],filter);
