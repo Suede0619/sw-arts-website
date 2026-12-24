@@ -160,7 +160,6 @@ function openStripe(value, hostname) {
 }
 function details(item) {
   const block=el('div');
-  if (item.credit)block.append(el('small',item.credit,'visit-muted'));
   if (item.demo) block.append(el('p','Fictional demo','visit-muted'));
   for(const line of [item.kind,item.area,item.address,item.travel,item.start && [item.start,item.time,item.endTime].filter(Boolean).join(' · '),
     item.end&&item.start!==item.end?'Through '+item.end:'',item.fee,item.medium,item.size,money(item.price),

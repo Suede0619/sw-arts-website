@@ -33,12 +33,10 @@ function calendarRange(editorial,query) {
 }
 
 export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
-  function editorialImage(row, { detail = false, portrait = false, calendar = false } = {}) {
+  function editorialImage(row, { detail = false, calendar = false } = {}) {
     if (!row.image) return '';
     const photo = image(row.image, row.imageAlt, { eager: detail });
-    const credit=(detail||calendar) && row.imageCredit && /^https:\/\//i.test(row.imageSource) ? link(row.imageSource,row.imageCredit,'event-credit',{newTab:true}) : esc(row.imageCredit);
-    const caption = !portrait && row.imageCredit ? `<figcaption>${credit}</figcaption>` : '';
-    return `<figure class="${detail ? 'place-detail-art' : calendar?'event-figure':'weekly-image'}">${photo}${caption}</figure>`;
+    return `<figure class="${detail ? 'place-detail-art' : calendar?'event-figure':'weekly-image'}">${photo}</figure>`;
   }
   const wrap=body=>'<section class="full-section inset bottom-space">'+body+'</section>';
   const eventSave=(row,inline=false)=>save(href(row),row.title,[dateLabel(row),hoursLabel(row),row.venue].join(' · '),inline);
@@ -47,21 +45,6 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
     return link('/routes?'+new URLSearchParams({city:row.city,event:row.id,day:when}),'Add to route','button secondary');
   }
   const detailHref=(row,day)=>href(row)+(day&&day>row.startDate&&day<=row.endDate?'?day='+day:'');
-  function card(row,day) {
-    const detail=detailHref(row,day);
-    return `<article class="calendar-row">
-      <div class="event-photo">${row.image?`<a class="calendar-image" href="${esc(detail)}" tabindex="-1">${image(row.image,row.imageAlt)}</a>`:''}
-        ${available(row)?eventSave(row):''}
-        ${row.imageCredit?`<small>${esc(row.imageCredit)}</small>`:''}</div>
-      <div class="event-card-copy">
-        <p class="calendar-date">${statusLabel(row)?esc(statusLabel(row))+' · ':''}${esc(dateLabel(row))}</p>
-        <h3>${link(detail,row.title,'event-title')}</h3>
-        <p class="event-when">${esc(hoursLabel(row))} · ${esc(row.admission||'Check admission with the venue')}</p>
-        <p class="event-where">${esc(row.venue)}${row.address?'<br>'+esc(row.address):''}</p>
-        <p class="event-summary">${esc(row.summary)}</p>
-        <div class="event-actions">${link(detail,'View details')}${available(row)?plan(row,day):''}</div>
-      </div></article>`;
-  }
   function cityFeature(city,editorial) {
     if (!editorial) return '';
     const today=editorial.day||todayInNM();
@@ -92,7 +75,7 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
     return `<li class="event-occurrence">
       <div><span class="calendar-date">${statusLabel(row)?esc(statusLabel(row))+' · ':''}${esc(dateLabel(row))}</span>
         <span>${esc(hoursLabel(row))}</span></div>
-      <div class="event-actions">${link(detailHref(row,day),'View details')}${plan(row,day)}${eventSave(row,true)}</div></li>`;
+      <div class="event-actions">${link(detailHref(row,day),'View details')}${available(row)?plan(row,day)+eventSave(row,true):''}</div></li>`;
   }
   function program(items,day) {
     const row=items[0];
@@ -102,9 +85,17 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
       <h3>${link(detailHref(row,day),row.title,'event-title')}</h3>
       <p>${esc(row.summary)}</p>
       <p class="event-where">${esc([row.venue,row.address].filter(Boolean).join(' · '))}</p>
-      <p class="event-cost">${esc(row.admission)}</p>
+      <p class="event-cost">${esc(row.admission||'Check admission with the venue')}</p>
       <ul>${items.map(item=>occurrence(item,day)).join('')}</ul>
     </article>`;
+  }
+  function listing(items,day) {
+    const row=items[0];
+    const photo=editorialImage(row,{calendar:true});
+    const poster=photo&&items.length===1
+      ? `<a class="calendar-image" href="${esc(detailHref(row,day))}" tabindex="-1">${photo}</a>` : photo;
+    return `<div class="calendar-row">${poster}
+      <div class="event-programs">${programs(items).map(entries=>program(entries,day)).join('')}</div></div>`;
   }
   function calendarListings(rows,day) {
     const venues=Map.groupBy(rows,row=>row.venueGroup||'');
@@ -120,12 +111,7 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
     if(individual.length) groups.unshift(link('#programs','Openings & events'));
     const index=groups.length>1 ? `<nav class="event-index" aria-label="Jump to listings">${groups.join('')}</nav>` : '';
     const gallery=individual.length ? `<section class="event-section" id="programs">
-      <div class="event-grid">${individual.map(items=>{
-        const row=items[0];
-        if(items.length===1) return card(row,day);
-        return `<div class="calendar-row">${editorialImage(row,{calendar:true})}
-          <div class="event-programs">${programs(items).map(entries=>program(entries,day)).join('')}</div></div>`;
-      }).join('')}</div></section>` : '';
+      <div class="event-grid">${individual.map(items=>listing(items,day)).join('')}</div></section>` : '';
     const schedules=institutions.map(({id,name,items})=>`<section class="event-section event-venue" id="${id}" aria-labelledby="${id}-title">
       <div class="event-venue-intro">
         <h2 id="${id}-title">${esc(name)}</h2>
@@ -195,8 +181,8 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
     const body=edition && issue ? `<article class="weekly-article"><p class="calendar-date">${esc(dateText(issue.date))}</p>
       ${Object.entries(cityNames).map(([city,name])=>{
         const rows=issue.events.filter(row=>row.city===city);
-        return rows.length ? '<h2>'+name+'</h2>'+rows.map(row=>card(row)).join('') : '';
-      }).join('')}${issue.artist ? `<h2>Artist story</h2><div class="weekly-story">${editorialImage(issue.artist, { portrait: true })}
+        return rows.length ? '<h2>'+name+'</h2>'+rows.map(row=>listing([row])).join('') : '';
+      }).join('')}${issue.artist ? `<h2>Artist story</h2><div class="weekly-story">${editorialImage(issue.artist)}
       <h3>${esc(issue.artist.title)}</h3><p>${esc(issue.artist.summary)}</p>${link('/'+issue.artist.city+'/artists/'+issue.artist.slug,'Meet the artist')}</div>` : ''}
       ${issue.sponsor ? `<aside class="weekly-sponsor"><p class="eyebrow">PAID SPONSORSHIP</p><h3>${esc(issue.sponsor.title)}</h3>
       ${editorialImage(issue.sponsor)}<p>${esc(issue.sponsor.summary)}</p>${link(issue.sponsor.destination,'Visit the sponsor')}</aside>` : ''}</article>` :
@@ -271,12 +257,12 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
             <div class="event-sample">
               <img data-image-preview hidden alt="">
               <p data-image-placeholder>Your image will appear here.</p>
-              <p class="calendar-date" data-preview-date></p>
               <h3 data-preview-title>Event title</h3>
-              <p data-preview-when></p>
-              <p data-preview-where></p>
               <p data-preview-summary></p>
-              <small data-preview-credit></small>
+              <p data-preview-where></p>
+              <p data-preview-cost></p>
+              <p class="calendar-date" data-preview-date></p>
+              <p data-preview-when></p>
             </div>
             ${submit}
           </section>

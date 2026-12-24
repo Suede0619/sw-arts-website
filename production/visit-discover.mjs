@@ -103,7 +103,6 @@ export function discovery(ui,state,planner,account,data) {
     ];
     for(const line of new Set(info))if(line)body.append(el('p',line,'visit-when'));
     if(card.description)body.append(el('p',card.description,'discover-copy'));
-    if(card.credit)body.append(el('small',card.credit,'visit-muted'));
     const actions=el('div',null,'visit-actions discover-links');
     if(card.link) {
       const labels={work:'View artwork',artist:'Artist profile',place:'View listing',event:'View event'};

@@ -41,14 +41,22 @@ test('photo credits link every venue image to its listing and source', async ({ 
   await expect(page.locator('.credit-listing:visible')).toHaveCount(places.length);
 });
 
-test('artworks, events and sponsors keep credits while old portraits lose them', () => {
+test('the text-only directory credits a repeated event photo once', () => {
+  const row = { id:'opening',city:'taos',title:'Opening',image:'/assets/show.webp',imageCredit:'Photo by Example Studio' };
+  const {html} = catalog.render('/photo-credits',[],{editorial:{all:[row,{...row,id:'encore'}]}});
+  expect(html.split('Photo by Example Studio</dd>')).toHaveLength(2);
+  expect(html).toContain('/taos/whats-on/opening');
+  expect(html).not.toContain('/assets/show.webp');
+});
+
+test('artwork, event, sponsor and portrait photos keep their alt text without visible credits', () => {
   const credit = '<Example & Studio>';
   const portrait = { id: 'test-image', credit: 'Archived portrait credit', alt: 'Test Artist at the loom' };
-  const work = { id: 'weave', title: 'Weave', images: [{ id: 'textile', credit }] };
+  const work = { id: 'weave', title: 'Weave', images: [{ id: 'textile', alt: 'Woven linen', credit }, { id: 'detail', alt: 'Fine threads', credit }] };
   const artist = { name: 'Test Artist', slug: 'test-artist', city: 'Taos', bio: 'Weaver.', portrait, works: [work] };
-  const event = { city: 'taos', id: 'test', image: '/event.webp', imageCredit: credit, startDate: '2027-04-18', startTime: '11:00' };
+  const event = { city: 'taos', id: 'test', image: '/event.webp', imageAlt: 'A wall of linen', imageCredit: credit, startDate: '2027-04-18', startTime: '11:00' };
   const feature = { slug: artist.slug, city: 'taos', image: '/portrait.webp', imageCredit: portrait.credit };
-  const editorial = { all: [event], issue: { date: '2027-04-15', events: [], sponsor: event, artist: feature } };
+  const editorial = { all: [event], issue: { date: '2027-04-15', events: [event], sponsor: event, artist: feature } };
   for (const path of ['/taos/artists', '/taos/artists/test-artist']) {
     const { html } = catalog.render(path, [artist]);
     expect(html).toContain('alt="Test Artist at the loom"');
@@ -57,11 +65,21 @@ test('artworks, events and sponsors keep credits while old portraits lose them',
   }
   for (const path of ['/taos/artists/test-artist/weave', '/taos/whats-on/test', '/weekly/2027-04-15']) {
     const { html } = catalog.render(path, [artist], { editorial });
-    expect(html).toContain('<figcaption>&lt;Example &amp; Studio&gt;</figcaption>');
+    expect(html).toContain(path.endsWith('/weave') ? 'alt="Woven linen"' : 'alt="A wall of linen"');
+    expect(html).not.toContain('<figcaption>');
+    expect(html).not.toContain('&lt;Example &amp; Studio&gt;');
     expect(html).not.toContain(credit);
     expect(html).not.toContain(portrait.credit);
   }
   expect(catalog.render('/photo-credits').html).not.toContain('portrait');
+});
+
+test('a gallery caption can identify the work without its photo byline', () => {
+  const place = places.find(item => item.category === 'gallery');
+  const image = { ...place.image, caption:'A fictional work. Photo by Example Studio.' };
+  const { html } = createCatalog([{ ...place, image }], {}).render('/'+place.city+'/galleries/'+place.id);
+  expect(html).toContain('<figcaption>A fictional work.</figcaption>');
+  expect(html).not.toContain('Example Studio');
 });
 
 test('the full artist portrait meets the biography at desktop and phone widths', async ({ page }) => {

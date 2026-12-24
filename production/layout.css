@@ -230,7 +230,6 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 .calendar-row h3 a { text-decoration:none; }
 .calendar-row h3 a:hover { text-decoration:underline; }
 .calendar-date { color:var(--clay); font-weight:600; }
-.calendar-image img { display:block; width:100%; height:auto; aspect-ratio:3 / 2; object-fit:cover; }
 .calendar-feature .calendar-row { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); align-items:center; }
 .editorial-empty, .editorial-status { padding:.75rem 1rem; background:var(--wash); }
 .editorial-form { max-width:47rem; display:grid; gap:1.25rem; padding-top:1.2rem; border-top:1px solid var(--line); }
@@ -266,7 +265,6 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 .catalog-detail > * { min-width:0; }
 .catalog-detail .large-work { margin:0; flex-direction:column; gap:.75rem; min-height:0; max-height:none; }
 .catalog-detail .large-work img { width:100%; height:auto; max-height:650px; }
-.large-work figcaption, .artwork-views figcaption { color:var(--muted); text-align:center; font-size:.875rem; }
 .artwork-views { margin-top:2rem; }
 .artwork-views h2 { margin-bottom:1.25rem; }
 .artwork-view { margin:0; }

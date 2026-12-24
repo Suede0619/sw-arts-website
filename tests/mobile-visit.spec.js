@@ -146,7 +146,7 @@ test('approved artist gallery links to accessible artwork and a guest can start 
   await expect(page.getByAltText('Detail of painted rock')).toBeVisible();
   await expect(page.getByText('20 × 25 in')).toBeVisible();
   await expect(page.getByText('1 of 1')).toBeVisible();
-  await expect(page.getByText('Fictional studio')).toBeVisible();
+  await expect(page.getByText('Fictional studio')).toHaveCount(0);
   await expect(page.locator('.object-price')).toHaveText('$180.00');
   await expect(page.locator('.sandbox-note')).toBeVisible();
   await expect(page.locator('.sandbox-note')).toContainText('adds any applicable tax');
@@ -286,7 +286,7 @@ test('Discover keeps event details visible once and saves persist after keyboard
   await expect(deck.getByRole('heading',{name:exampleEvent.title})).toBeVisible();
   await expect(deck.getByRole('button',{name:/See details|Hide details/})).toHaveCount(0);
   await expect(deck.getByText(exampleEvent.summary,{exact:true})).toHaveCount(1);
-  await expect(deck.getByText(credit,{exact:true})).toHaveCount(1);
+  await expect(deck.getByText(credit,{exact:true})).toHaveCount(0);
   await expect(deck.getByText(/3 pm.*4 pm.*Free/)).toBeVisible();
   await expect(deck.getByRole('link',{name:'Directions'})).toBeVisible();
   await deck.getByLabel('Filter by date').fill('2027-04-02');
@@ -302,6 +302,7 @@ test('Discover keeps event details visible once and saves persist after keyboard
   await expect(deck.getByRole('button',{name:'Saved 1'})).toBeVisible();
   await page.locator('.plan-link').click();
   await expect(page.locator('[data-saved-object]').getByRole('link',{name:exampleEvent.title,exact:true})).toBeVisible();
+  await expect(page.getByText(credit,{exact:true})).toHaveCount(0);
   expect(await page.locator('html').evaluate(node=>node.scrollWidth)).toBeLessThanOrEqual(375);
 });
 

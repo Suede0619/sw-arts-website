@@ -22,7 +22,10 @@
       "alt": "A tall wooden sculpture stands between paintings in the Family Style exhibition at Roux.",
       "credit": {
         "source": "https://www.roux.art/exhibitions",
-        "notice": "Photo by Molly Wagoner Photography"
+        "notice": "Photo by Molly Wagoner Photography",
+        "status": "photographer",
+        "photographer": "Molly Wagoner Photography",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/696147868fbdd1085821a9f3/1bddb133-301a-4f86-8cdf-360ae778f6ed/Roux_July_2026_043.jpg"
       }
     }
   },
@@ -48,7 +51,9 @@
       "storage": "neon",
       "alt": "Yellow triangles frame paintings and sculpture in a group show at Kouri + Corrao Gallery.",
       "credit": {
-        "source": "https://kouricorrao.com/kill-the-fatted-calf"
+        "source": "https://kouricorrao.com/kill-the-fatted-calf",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/6144f28cadbbea700e27e893/8263232d-2dee-47d1-8ab3-3f0bcafebb8c/Kill+The+Fatted+Calf+Installation+II.jpg"
       }
     }
   },
@@ -75,7 +80,9 @@
       "storage": "neon",
       "alt": "Evening light glows through the open door of smoke the moon on Canyon Road.",
       "credit": {
-        "source": "https://www.smokethemoon.com/about"
+        "source": "https://www.smokethemoon.com/about",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/624b1ecf82b2de3d116ed392/2a072d8b-c50f-4934-9fdb-da9557b35a22/BUILDING+EXTERIOR.jpg"
       }
     }
   },
@@ -103,7 +110,9 @@
       "credit": {
         "source": "https://www.momosantafe.com/",
         "title": "Above the Rift",
-        "author": "Eli Walters"
+        "author": "Eli Walters",
+        "status": "artwork",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/69ab40f8ee55244e381b2902/89e32d0c-67b0-46aa-a8ed-0e414b658628/Eli+Walters_Above+the+Rift_20x16_July+2026.jpg"
       },
       "caption": "Above the Rift by Eli Walters, from A Southwest Revision at MoMo Santa Fe."
     }
@@ -131,7 +140,9 @@
       "alt": "Painted figures and lettering cover the low stucco building that houses KEEP Contemporary.",
       "credit": {
         "source": "https://observer.com/2026/04/site-santa-fe-contemporary-art-scene-best-galleries-digital-art/",
-        "notice": "Photo courtesy of KEEP Contemporary"
+        "notice": "Photo courtesy of KEEP Contemporary",
+        "status": "courtesy",
+        "originalUrl": "https://observer.com/wp-content/uploads/sites/2/2026/04/IMG_5434.jpeg"
       }
     }
   },
@@ -158,7 +169,9 @@
       "alt": "White paintings surround a central pedestal in the Jugnet + Clairet exhibition at Pie Projects.",
       "credit": {
         "source": "https://pieprojects.org/exhibitions/56-jugnet-clairet-d.a.a.a./",
-        "notice": "D.A.A.A. by Jugnet + Clairet at Pie Projects"
+        "notice": "D.A.A.A. by Jugnet + Clairet at Pie Projects",
+        "status": "artwork",
+        "originalUrl": "https://static-assets.artlogic.net/w_2000,h_2000,c_limit,f_auto,fl_lossy,q_auto/ws-artlogicwebsite1137/usr/images/exhibitions/hero_image/items/ca/ca74d33d52014403ac27c2592efef372/1-d.a.a.a.-pie-projects-dsc06496.jpg"
       }
     }
   },
@@ -185,7 +198,9 @@
       "alt": "Framed portraits line the white walls in Bob Richardson’s We, the People at FOMA Gallery.",
       "credit": {
         "source": "https://www.bobrichardsonstudio.com/bobblogs/2025/10/2/foma-we-the-people",
-        "notice": "We, the People by Bob Richardson at FOMA Gallery"
+        "notice": "We, the People by Bob Richardson at FOMA Gallery",
+        "status": "artwork",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/588b7d9f1b10e34f9c3d3a4e/1759467118010-F7YPYRAQ75T7VPTZ97PR/20250905-FOMA-Bob6944.jpg"
       }
     },
     "sourceLabel": "View a past exhibition"
@@ -212,7 +227,9 @@
       "storage": "neon",
       "alt": "Paintings hang in two tall rows around a corner at FaraHNHeight Fine Art.",
       "credit": {
-        "source": "https://farahnheight.com/"
+        "source": "https://farahnheight.com/",
+        "status": "source",
+        "originalUrl": "https://farahnheight.com/wp-content/uploads/2026/02/Farahnheight_InteriorGallery-scaled-1.webp"
       }
     }
   },
@@ -233,7 +250,10 @@
         "title": "Museum of Contemporary Native Arts, Santa Fe, New Mexico",
         "source": "https://commons.wikimedia.org/wiki/File:Museum_of_Contemporary_Native_Arts,_Santa_Fe.jpg",
         "license": "CC BY-SA 2.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "status": "photographer",
+        "photographer": "Ken Lund",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/6/66/Museum_of_Contemporary_Native_Arts%2C_Santa_Fe.jpg"
       }
     },
     "detail": [
@@ -259,7 +279,9 @@
       "alt": "The blue Vital Spaces sign spans a row of glass doors on Cerrillos Road.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.vitalspaces.org/spaces/vital-spaces-at-3140-cerrillos/"
+        "source": "https://www.vitalspaces.org/spaces/vital-spaces-at-3140-cerrillos/",
+        "status": "source",
+        "originalUrl": "https://www.vitalspaces.org/wp-content/uploads/2025/12/VitalSpaces-3140.jpg"
       }
     },
     "detail": [
@@ -286,7 +308,9 @@
       "storage": "neon",
       "credit": {
         "source": "https://www.santafegalleryassociation.org/member-galleries",
-        "title": "Thoma Collection entrance under its former name, Art Vault"
+        "title": "Thoma Collection entrance under its former name, Art Vault",
+        "status": "source",
+        "originalUrl": "https://static.wixstatic.com/media/52c7cf_a8d86b46dcf74993a478c466626da82b~mv2.jpg"
       },
       "caption": "The entrance on South Guadalupe Street with its former Art Vault sign."
     },
@@ -317,7 +341,9 @@
         "title": "The Slopes of Celle-sous-Moret Seen from St. Mammes, 1884",
         "source": "https://commons.wikimedia.org/wiki/File:The_Slopes_of_Celle-sous-Moret_Seen_from_St._Mammes_by_Alfred_Sisley.jpg",
         "license": "Public domain in the United States",
-        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "status": "artwork",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/91/The_Slopes_of_Celle-sous-Moret_Seen_from_St._Mammes_by_Alfred_Sisley.jpg"
       },
       "caption": "Alfred Sisley, The Slopes of Celle-sous-Moret Seen from St. Mammes, 1884. Tia Collection."
     },
@@ -345,7 +371,9 @@
       "alt": "A ramp leads past a metal sculpture to the entrance of the Center for Contemporary Arts.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.ccasantafe.org/"
+        "source": "https://www.ccasantafe.org/",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/6a4d82ab8874cd28aa2aaa40/10ff9642-5d89-448d-ae23-b1da453b39f5/CCA.JPG"
       }
     },
     "detail": [
@@ -371,7 +399,9 @@
       "alt": "A laser cutter at MAKE Santa Fe traces a design on a sheet of wood.",
       "storage": "neon",
       "credit": {
-        "source": "https://makesantafe.org/about-make-santa-fe/"
+        "source": "https://makesantafe.org/about-make-santa-fe/",
+        "status": "source",
+        "originalUrl": "https://makesantafe.org/wp-content/uploads/2024/07/IMG_1944-1024x768.jpg"
       }
     },
     "detail": [
@@ -397,7 +427,9 @@
       "alt": "Rows of brushes, paints and drawing materials fill the bright aisles at Artisan Santa Fe.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.artisansantafe.com/"
+        "source": "https://www.artisansantafe.com/",
+        "status": "source",
+        "originalUrl": "https://www.artisansantafe.com/wp-content/uploads/2023/08/Slider_StorePhoto-1-gigap.jpg"
       }
     },
     "detail": [
@@ -427,7 +459,9 @@
       "alt": "A red glass chandelier hangs over the dining room at Coyote Café, with the open kitchen to one side.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.coyotecafe.com/"
+        "source": "https://www.coyotecafe.com/",
+        "status": "source",
+        "originalUrl": "https://static.wixstatic.com/media/a9c9a7_be0b0570c5734603ba926070caa0d361~mv2.jpg"
       }
     },
     "visitContact": {
@@ -453,7 +487,9 @@
       "alt": "The covered entrance to the Eldorado Hotel & Spa, home to Solymar Coastal Kitchen.",
       "storage": "neon",
       "credit": {
-        "source": "https://solymarsantafe.com/visit/"
+        "source": "https://solymarsantafe.com/visit/",
+        "status": "source",
+        "originalUrl": "https://solymarsantafe.com/wp-content/uploads/2026/09/Eldorado-Exteriors-12-1350x1000-1.jpg"
       }
     },
     "visitContact": {
@@ -479,7 +515,9 @@
       "alt": "Wooden chairs and rows of set tables in Paloma’s bright dining room.",
       "storage": "neon",
       "credit": {
-        "source": "https://palomasantafe.com/"
+        "source": "https://palomasantafe.com/",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/6271776fa94a7541c5068435/241fe59c-5bb6-4322-9839-86acb0887d65/Paloma-05.jpeg"
       }
     },
     "visitContact": {
@@ -507,7 +545,9 @@
       "storage": "neon",
       "credit": {
         "source": "https://www.visitsantafe.com/listing/skyfire-at-bishops-lodge-auberge-collection/2048/",
-        "notice": "Visit Santa Fe"
+        "notice": "Visit Santa Fe",
+        "status": "courtesy",
+        "originalUrl": "https://assets.simpleviewinc.com/simpleview/image/upload/crm/santafenm/BL_Dine_Sky-Fire_Outdoor_2021_80374-1-_98407561-0368-4924-888AEF27D89B8B6B_64c4e636-e16c-4be9-bdb703ff43f0e352.jpg"
       }
     },
     "visitContact": {
@@ -533,7 +573,8 @@
       "alt": "A rack of lamb with mole and fresh herbs at Bella’s Casa Chimayó.",
       "storage": "neon",
       "credit": {
-        "source": "https://casachimayosantafe.com/"
+        "source": "https://casachimayosantafe.com/",
+        "status": "source"
       }
     },
     "visitContact": {
@@ -561,7 +602,10 @@
       "credit": {
         "source": "https://www.visitsantafe.com/listing/bishops-lodge-auberge-collection/1882/",
         "author": "INGALLS",
-        "notice": " · Visit Santa Fe"
+        "notice": " · Visit Santa Fe",
+        "status": "photographer",
+        "photographer": "INGALLS",
+        "originalUrl": "https://assets.simpleviewinc.com/simpleview/image/upload/crm/santafenm/BL_Accommodations_Casita-Three-Bedroom_2021_070809-1-_B0DEBE1F-3534-4626-8245FE57D99796B3_a02a2fd8-1b65-407f-83810fabf46706fd.jpg"
       }
     },
     "visitContact": {
@@ -587,7 +631,9 @@
       "alt": "Casitas among the trees below the mountains at Rancho Encantado.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.visitsantafe.com/listing/four-seasons-resort-rancho-encantado-santa-fe/233/"
+        "source": "https://www.visitsantafe.com/listing/four-seasons-resort-rancho-encantado-santa-fe/233/",
+        "status": "source",
+        "originalUrl": "https://assets.simpleviewinc.com/simpleview/image/upload/crm/santafenm/29838-Overview-20of-20Casita-20Buildings_77eb812c-5056-a36a-0a8381d9b51fc42d.jpg"
       }
     },
     "visitContact": {
@@ -613,7 +659,9 @@
       "alt": "Low casitas and adobe-colored chimneys among the trees at Ojo Santa Fe.",
       "storage": "neon",
       "credit": {
-        "source": "https://ojosparesorts.com/ojo-santa-fe/stay/"
+        "source": "https://ojosparesorts.com/ojo-santa-fe/stay/",
+        "status": "source",
+        "originalUrl": "https://ojosparesorts.com/wp-content/uploads/2024/07/Ojo-Santa-Fe-Hotel-Exterior-Casitas-Suites.jpg"
       }
     },
     "visitContact": {
@@ -639,7 +687,9 @@
       "alt": "Exposed beams, patterned floors and a large flower arrangement in the lobby of Eldorado Hotel & Spa.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.eldoradohotel.com/"
+        "source": "https://www.eldoradohotel.com/",
+        "status": "source",
+        "originalUrl": "https://cdn.prod.website-files.com/6413d060207e02e82004493a/6894d5b804d75ab1f25b4928_Eldorado-12.avif"
       }
     },
     "visitContact": {
@@ -665,7 +715,9 @@
       "alt": "A bedroom in The Mystic’s casita with wood beams, patterned rugs and glass doors.",
       "storage": "neon",
       "credit": {
-        "source": "https://themysticsantafe.com/santa-fe-motel-rooms/"
+        "source": "https://themysticsantafe.com/santa-fe-motel-rooms/",
+        "status": "source",
+        "originalUrl": "https://themysticsantafe.com/wp-content/uploads/2024/03/Mystic-casita-master-2-scaled.jpg"
       }
     },
     "visitContact": {
@@ -691,7 +743,9 @@
       "alt": "A turquoise door opens into a guest room with a beamed ceiling and woven rug at Las Palomas.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.laspalomas.com/photos"
+        "source": "https://www.laspalomas.com/photos",
+        "status": "source",
+        "originalUrl": "https://symphony.cdn.tambourine.com/las-palomas-redesign/media/9-laspalomas-6311056d418ac.webp"
       }
     },
     "visitContact": {
@@ -722,11 +776,13 @@
     "image": {
       "src": "assets/taos-house-of-fire-723597b8d6f9.webp",
       "alt": "White porcelain forms with blue and green tips rise from a plinth at HOUSE of FIRE in Taos.",
-      "caption": "The Conference of the Birds by Marta Brava. Photo by James Choi.",
+      "caption": "The Conference of the Birds by Marta Brava.",
       "storage": "neon",
       "credit": {
         "source": "https://www.instagram.com/houseoffiretaos/reel/Dg8yM3HvhQG/",
-        "notice": "The Conference of the Birds by Marta Brava. Photo by James Choi."
+        "notice": "The Conference of the Birds by Marta Brava. Photo by James Choi.",
+        "status": "photographer",
+        "photographer": "James Choi"
       }
     }
   },
@@ -752,7 +808,9 @@
       "alt": "A geometric weaving in cream, brown and gold from RB Ravens Gallery.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.rbravens.com/blank"
+        "source": "https://www.rbravens.com/blank",
+        "status": "source",
+        "originalUrl": "https://static.wixstatic.com/media/a0277d_3e706b1f33b84760bafcd34ec7c2cb6e~mv2.jpg"
       }
     }
   },
@@ -778,7 +836,9 @@
       "alt": "The front steps of the main 203 Fine Art gallery on Gusdorf Road.",
       "storage": "neon",
       "credit": {
-        "source": "https://203fineart.com/locations/"
+        "source": "https://203fineart.com/locations/",
+        "status": "source",
+        "originalUrl": "https://static-assets.artlogic.net/w_620,h_620,c_limit,f_auto,fl_lossy,q_auto/ws-artlogicwebsite2203/usr/images/feature_panels/image/items/31/31fdda4d089c4f8a892544f1a1eecebd/a520d126-fda1-7601-4e6c-c2ee1fac2286.jpg"
       }
     }
   },
@@ -804,7 +864,9 @@
       "alt": "The fireplace and art display in the historic Parsons Fine Art gallery.",
       "storage": "neon",
       "credit": {
-        "source": "https://parsonsart.com/"
+        "source": "https://parsonsart.com/",
+        "status": "source",
+        "originalUrl": "https://parsonsart.com/parsons_west.jpg"
       }
     }
   },
@@ -830,7 +892,9 @@
       "alt": "Paintings and sculpture inside Parsons Gallery of the West.",
       "storage": "neon",
       "credit": {
-        "source": "https://parsonsart.com/"
+        "source": "https://parsonsart.com/",
+        "status": "source",
+        "originalUrl": "https://parsonsart.com/gotw.jpg"
       }
     }
   },
@@ -856,7 +920,9 @@
       "alt": "Room view with Ed Sandoval paintings hung on several walls.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.edsandovalgallery.com/"
+        "source": "https://www.edsandovalgallery.com/",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/5bb3c27ea0cd2736758b687a/5e94874e-ba45-459c-9bcd-0f6212b9a17b/12.jpg"
       }
     }
   },
@@ -882,7 +948,9 @@
       "alt": "Blue columns and the Wilder Nightingale gallery entrance.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.newmexico.org/listing/wilder-nightingale-fine-art/5032/"
+        "source": "https://www.newmexico.org/listing/wilder-nightingale-fine-art/5032/",
+        "status": "source",
+        "originalUrl": "https://assets.simpleviewinc.com/simpleview/image/upload/crm/newmexico/IMG_20170606_133358_D58A2D8D-ACE9-4C8A-905EABF75FCC3766_8cd2df3d-febc-4c07-bb7c8e4b526f92d3.jpg"
       }
     },
     "sourceLabel": "View gallery information"
@@ -909,7 +977,9 @@
       "alt": "Michael Gorman in the doorway of his Taos Plaza gallery.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.michaelgormangallery.com/"
+        "source": "https://www.michaelgormangallery.com/",
+        "status": "source",
+        "originalUrl": "https://static.wixstatic.com/media/f15238_ef13a389b9f541a181361ab6cb6d5f9b~mv2_d_4279_2834_s_4_2.jpg"
       }
     }
   },
@@ -935,7 +1005,9 @@
       "alt": "Seared scallops and green vegetables on a plate from SUCHNESS Dining Room.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.suchnessdiningroom.com/"
+        "source": "https://www.suchnessdiningroom.com/",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/65996a4b4de9626aab75ef55/42843fad-e92c-4258-ae6f-f77f99f43b04/scallop+5.JPG"
       }
     }
   },
@@ -956,7 +1028,9 @@
       "alt": "Two dinner plates on a white tablecloth at The Love Apple.",
       "storage": "neon",
       "credit": {
-        "source": "https://taosdining.com/eateries/the-love-apple/"
+        "source": "https://taosdining.com/eateries/the-love-apple/",
+        "status": "source",
+        "originalUrl": "https://taosdining.com/images/the-love-apple-2.webp"
       }
     },
     "visitContact": {
@@ -982,7 +1056,9 @@
       "alt": "Three dishes on a wood table at medley.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.medleytaos.com/"
+        "source": "https://www.medleytaos.com/",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/618c7b4087f7ab594972636b/0e2212df-1513-4ec9-91e1-abac98ac91e4/medley_taos_homepage.jpg"
       }
     },
     "visitContact": {
@@ -1008,7 +1084,9 @@
       "alt": "Shared plates on a table at Juliette.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.restaurantjuliette.com/"
+        "source": "https://www.restaurantjuliette.com/",
+        "status": "source",
+        "originalUrl": "https://cdn.prod.website-files.com/67eb8282be63aecbbe915772/69603dd5f94dfc9cb39ff50d_B0006332.jpg"
       }
     },
     "visitContact": {
@@ -1037,7 +1115,10 @@
       "storage": "neon",
       "credit": {
         "source": "https://aceqrestaurant.com/food-drink",
-        "notice": "Photo by Cals Vision"
+        "notice": "Photo by Cals Vision",
+        "status": "photographer",
+        "photographer": "Cals Vision",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/66ea97b17fc7403761a92843/6194e1c2-89f8-4d02-b6ea-ca4af1b74ca3/ACEQ-JAN26-CALSVISION-6648.jpg"
       }
     },
     "visitContact": {
@@ -1068,7 +1149,9 @@
       "alt": "A plated dish on a patterned table at Dawn Butterfly.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.dawnbutterfly.com/restaurant"
+        "source": "https://www.dawnbutterfly.com/restaurant",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/68027e7aac539f75c9dff958/c1af266c-2006-4cd0-8e38-588f886dbcf8/CJ_comingsoon.jpg"
       }
     }
   },
@@ -1089,7 +1172,9 @@
       "alt": "A guest room at Hotel Willa with terracotta walls and a wood ceiling.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.hotelwilla.com/stay/rooms"
+        "source": "https://www.hotelwilla.com/stay/rooms",
+        "status": "source",
+        "originalUrl": "https://cdn.prod.website-files.com/646e6f9b031236bb3c45abc6/64a301897f526f94f0770132_Hotel%20Willa%20Room.webp"
       }
     },
     "visitContact": {
@@ -1116,7 +1201,9 @@
       "alt": "The bedroom and kiva fireplace in El Monte Sagrado’s Painted Horse Casita.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.elmontesagrado.com/stay"
+        "source": "https://www.elmontesagrado.com/stay",
+        "status": "source",
+        "originalUrl": "https://cdn.prod.website-files.com/64adc853ae7ab9ad9bf62de2/6880005c8d836671150cafe0_PaintedHorse32-2.avif"
       }
     },
     "visitContact": {
@@ -1143,7 +1230,9 @@
       "alt": "The Blake beneath snowy slopes at Taos Ski Valley.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.skitaos.com/stay"
+        "source": "https://www.skitaos.com/stay",
+        "status": "source",
+        "originalUrl": "https://tacky-rare-back.media.strapiapp.com/01_21_23_The_Blake_Exterior_2_e962191d70.jpg"
       }
     },
     "visitContact": {
@@ -1171,7 +1260,9 @@
       "alt": "A guest room at Palacio de Marquesa with a fireplace and armchairs.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.marquesataos.com/stay"
+        "source": "https://www.marquesataos.com/stay",
+        "status": "source",
+        "originalUrl": "https://cdn.prod.website-files.com/642b62d0d9321facb7fea9be/642b9a17a11863ef5f328fa1_D96B9C61-9357-F5B9-84849A2210B34AA9-min.avif"
       }
     },
     "visitContact": {
@@ -1197,7 +1288,9 @@
       "alt": "The Barred Rock Adobe kitchen at Casa Gallina.",
       "storage": "neon",
       "credit": {
-        "source": "https://casagallina.net/project_category/casitas/"
+        "source": "https://casagallina.net/project_category/casitas/",
+        "status": "source",
+        "originalUrl": "https://casagallina.net/wp-content/uploads/2016/03/barred_kitch_9843-1080x675.jpg"
       }
     },
     "visitContact": {
@@ -1224,7 +1317,9 @@
       "alt": "An adobe fireplace in a guest accommodation at Hacienda del Sol.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.taoshaciendadelsol.com/rooms"
+        "source": "https://www.taoshaciendadelsol.com/rooms",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/61dd4ccaec35765b9d8e65b0/16b30a60-6a86-4abe-9b8a-e5168b84a9e2/IMG_5823.jpg"
       }
     },
     "visitContact": {
@@ -1250,7 +1345,9 @@
       "alt": "The adobe facade and red entrance at La Doña Luz Inn.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.ladonaluz.com/"
+        "source": "https://www.ladonaluz.com/",
+        "status": "source",
+        "originalUrl": "https://www.ladonaluz.com/media/20250729_185425m_1000w.jpg"
       }
     },
     "visitContact": {
@@ -1277,7 +1374,9 @@
       "alt": "Shade trees in the courtyard at Mabel Dodge Luhan House.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.mabeldodgeluhan.com/accommodations/"
+        "source": "https://www.mabeldodgeluhan.com/accommodations/",
+        "status": "source",
+        "originalUrl": "https://www.mabeldodgeluhan.com/wp-content/uploads/2014/12/sunlit_courtyard.jpg"
       }
     },
     "visitContact": {
@@ -1312,7 +1411,10 @@
         "title": "Exterior of the San Francisco de Asis Mission Church, photographed in 2012",
         "source": "https://www.nps.gov/places/san-francisco-de-assisi-mission-church-ranchos-de-taos-new-mexico.htm",
         "license": "CC BY-SA 3.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "status": "photographer",
+        "photographer": "Travis K. Witt",
+        "originalUrl": "https://www.nps.gov/common/uploads/cropped_image/primary/909DFF9A-EE25-EEA2-71DD005A350758FC.jpg"
       }
     }
   },
@@ -1333,7 +1435,9 @@
       "alt": "The steel arch of the Rio Grande Gorge Bridge spanning the canyon at sunset.",
       "storage": "neon",
       "credit": {
-        "source": "https://taos.org/explore/landmarks/gorge-bridge/"
+        "source": "https://taos.org/explore/landmarks/gorge-bridge/",
+        "status": "source",
+        "originalUrl": "https://taos.org/wp-content/uploads/2021/10/header_gorge_bridge_multi-season.jpg"
       }
     },
     "visitContact": {
@@ -1367,7 +1471,9 @@
       "alt": "Curved walls and recessed doors at the Earthship Visitor Center.",
       "storage": "neon",
       "credit": {
-        "source": "https://earthship.com/visit/"
+        "source": "https://earthship.com/visit/",
+        "status": "source",
+        "originalUrl": "https://d2pbni5h22hdt0.cloudfront.net/wp-content/uploads/2023/10/01121428/VC_8_20_23-7-2048x1366.jpg"
       }
     }
   },
@@ -1399,7 +1505,10 @@
         "title": "Bienvenidos a Arroyo Seco",
         "source": "https://commons.wikimedia.org/wiki/File:Bienvenidos_a_Arroyo_Seco.jpg",
         "license": "CC BY 2.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "status": "photographer",
+        "photographer": "Paul Sableman",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/54/Bienvenidos_a_Arroyo_Seco.jpg"
       }
     }
   },
@@ -1430,7 +1539,10 @@
         "author": "Highlightwiki",
         "source": "https://commons.wikimedia.org/wiki/File:Williams_Lake_in_New_Mexico,_as_of_2024.jpg",
         "license": "CC BY 4.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "status": "photographer",
+        "photographer": "Highlightwiki",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/71/Williams_Lake_in_New_Mexico%2C_as_of_2024.jpg"
       }
     }
   },
@@ -1461,7 +1573,10 @@
         "author": "Highlightwiki",
         "source": "https://commons.wikimedia.org/wiki/File:The_John_Dunn_Bridge_in_Arroyo_Hondo,_NM_in_2024.jpg",
         "license": "CC BY 4.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "status": "photographer",
+        "photographer": "Highlightwiki",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d5/The_John_Dunn_Bridge_in_Arroyo_Hondo%2C_NM_in_2024.jpg"
       }
     }
   },
@@ -1483,7 +1598,10 @@
       "storage": "neon",
       "credit": {
         "source": "https://taospueblo.com/",
-        "notice": "Photo by Jerome"
+        "notice": "Photo by Jerome",
+        "status": "photographer",
+        "photographer": "Jerome",
+        "originalUrl": "https://taospueblo.com/wp-content/uploads/2025/10/Summer-Day.jpeg"
       }
     },
     "visitContact": {
@@ -1510,7 +1628,9 @@
       "alt": "The Couse home, studio and garden on Kit Carson Road.",
       "storage": "neon",
       "credit": {
-        "source": "https://couse-sharp.org/"
+        "source": "https://couse-sharp.org/",
+        "status": "source",
+        "originalUrl": "https://couse-sharp.org/cache/9e83a547c9df6c883ada9cca438417d3_w820_h560_scaled.jpeg"
       }
     },
     "visitContact": {
@@ -1542,7 +1662,9 @@
       "alt": "The wood cabin among trees at the D.H. Lawrence Ranch.",
       "storage": "neon",
       "credit": {
-        "source": "https://dhlawrenceranch.unm.edu/d.h.-lawrence-ranch/index.html"
+        "source": "https://dhlawrenceranch.unm.edu/d.h.-lawrence-ranch/index.html",
+        "status": "source",
+        "originalUrl": "https://dhlawrenceranch.unm.edu/wp-content/uploads/2014/06/2008-07-17-11.06.16.jpg"
       }
     }
   },
@@ -1572,7 +1694,9 @@
         "title": "Santa Fe Adobe",
         "source": "https://commons.wikimedia.org/wiki/File:Santa_Fe_Adobe_by_Jozef_Bakos_(ca._1919).jpg",
         "license": "Public domain in the United States",
-        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-US-expired"
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-US-expired",
+        "status": "artwork",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Santa_Fe_Adobe_by_Jozef_Bakos_%28ca._1919%29.jpg"
       }
     }
   },
@@ -1598,7 +1722,9 @@
       "alt": "Street view of the Gerald Peters Gallery building in Santa Fe.",
       "storage": "neon",
       "credit": {
-        "source": "https://walterburkecatering.com/locations/"
+        "source": "https://walterburkecatering.com/locations/",
+        "status": "source",
+        "originalUrl": "https://content.app-sources.com/s/90493542378411451/uploads/Images/front-of-gerald-peters-gallery-1872027.jpg"
       }
     }
   },
@@ -1626,7 +1752,10 @@
         "author": "M.Bucka",
         "source": "https://commons.wikimedia.org/wiki/File:Canyon_Road_in_Santa_Fe,_New_Mexico,_USA_(39).jpg",
         "license": "CC BY-SA 4.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "status": "photographer",
+        "photographer": "M.Bucka",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Canyon_Road_in_Santa_Fe%2C_New_Mexico%2C_USA_%2839%29.jpg"
       }
     }
   },
@@ -1652,7 +1781,9 @@
       "alt": "Interior of Manitou Galleries on West Palace Avenue.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.santafe.org/listing/manitou-galleries-%28palace-avenue-location%29/122/"
+        "source": "https://www.santafe.org/listing/manitou-galleries-%28palace-avenue-location%29/122/",
+        "status": "source",
+        "originalUrl": "https://assets.simpleviewinc.com/simpleview/image/upload/c_limit%2Cq_75%2Cw_1200/v1/crm/santafenm/32912-gallery_3bd1b5b8-5056-a36a-0aa14acfd1e7e94e.jpg"
       }
     }
   },
@@ -1678,7 +1809,9 @@
       "alt": "Sculptures flank the courtyard entrance to Legacy Gallery on Canyon Road.",
       "storage": "neon",
       "credit": {
-        "source": "https://legacygallery.com/about/"
+        "source": "https://legacygallery.com/about/",
+        "status": "source",
+        "originalUrl": "https://legacygallery.com/wp-content/uploads/2023/07/canyonfront.jpg"
       }
     }
   },
@@ -1704,7 +1837,8 @@
       "alt": "Pottery displayed on white plinths at King Galleries in Santa Fe.",
       "storage": "neon",
       "credit": {
-        "source": "https://kinggalleries.com/king-galleries-location/"
+        "source": "https://kinggalleries.com/king-galleries-location/",
+        "status": "source"
       }
     }
   },
@@ -1731,7 +1865,8 @@
       "storage": "neon",
       "credit": {
         "source": "https://www.faustgallery.com/santa-fe-location/",
-        "notice": "Sterling silver and coral earrings by James Little, shown by Faust Gallery."
+        "notice": "Sterling silver and coral earrings by James Little, shown by Faust Gallery.",
+        "status": "artwork"
       },
       "caption": "Sterling silver and coral earrings by James Little, shown by Faust Gallery."
     }
@@ -1750,7 +1885,9 @@
       "storage": "neon",
       "credit": {
         "source": "https://www.okeeffemuseum.org/events/first-friday-19/",
-        "notice": "© Kristian Breeze"
+        "notice": "© Kristian Breeze",
+        "status": "rights_holder",
+        "originalUrl": "https://www.okeeffemuseum.org/wp-content/uploads/2024/03/2023_SantaFeCampusExterior-3.jpg"
       }
     },
     "detail": [
@@ -1776,7 +1913,9 @@
       "alt": "Adobe walls and a vine-covered pergola frame a sculpture garden at the New Mexico Museum of Art.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.nmartmuseum.dca.nm.gov/rentals/"
+        "source": "https://www.nmartmuseum.dca.nm.gov/rentals/",
+        "status": "source",
+        "originalUrl": "https://www.nmartmuseum.dca.nm.gov/wp-content/uploads/sites/10/2026/10/EastSculpGrdnHiRes-2-of-6-1.webp"
       }
     },
     "detail": [
@@ -1803,7 +1942,9 @@
       "storage": "neon",
       "position": "lower",
       "credit": {
-        "source": "https://visitsfbg.org/visit/"
+        "source": "https://visitsfbg.org/visit/",
+        "status": "source",
+        "originalUrl": "https://visitsfbg.org/wp-content/uploads/Photo-Jun-25-2025-20-25-26-scaled.jpg"
       }
     },
     "detail": [
@@ -1829,7 +1970,11 @@
       "alt": "A donkey carries firewood along the Palace of the Governors in falling snow.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.nmhistorymuseum.dca.nm.gov/"
+        "source": "https://www.nmhistorymuseum.dca.nm.gov/",
+        "status": "photographer",
+        "photographer": "Tira Howard Photography",
+        "originalUrl": "https://www.nmhistorymuseum.dca.nm.gov/wp-content/uploads/sites/4/2026/08/Palace-of-the-Governors-TiraHowardPhotography.webp",
+        "notice": "Photo by Tira Howard Photography"
       }
     },
     "detail": [
@@ -1855,7 +2000,9 @@
       "alt": "Vladem Contemporary’s angular building in the Santa Fe Railyard.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.nmartmuseum.dca.nm.gov/"
+        "source": "https://www.nmartmuseum.dca.nm.gov/",
+        "status": "source",
+        "originalUrl": "https://www.nmartmuseum.dca.nm.gov/wp-content/uploads/sites/10/2026/09/Howard-Interior-Hero-Size.webp"
       }
     },
     "detail": [
@@ -1881,7 +2028,9 @@
       "alt": "The folded metal exterior of SITE SANTA FE in the Railyard.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.sitesantafe.org/en/plan-your-visit/"
+        "source": "https://www.sitesantafe.org/en/plan-your-visit/",
+        "status": "source",
+        "originalUrl": "https://cdn.sanity.io/images/nbx48pes/production/b8ea5f74a7cacf3e53ea86e2fbb35a73440ee86c-1080x720.jpg"
       }
     },
     "detail": [
@@ -1907,7 +2056,9 @@
       "alt": "Red and green tomatoes at the Santa Fe Farmers’ Market.",
       "storage": "neon",
       "credit": {
-        "source": "https://santafefarmersmarket.com/"
+        "source": "https://santafefarmersmarket.com/",
+        "status": "source",
+        "originalUrl": "https://santafefarmersmarket.com/wp-content/uploads/2022/07/IMG_1120-scaled.jpg"
       }
     },
     "detail": [
@@ -1933,7 +2084,9 @@
       "alt": "A visitor framed by the glowing refrigerator doorway at House of Eternal Return.",
       "storage": "neon",
       "credit": {
-        "source": "https://meowwolf.com/visit/santa-fe"
+        "source": "https://meowwolf.com/visit/santa-fe",
+        "status": "source",
+        "originalUrl": "https://webassets.meowwolf.com/cdn.prod/5dad7a19f43e6f31a9e92718/686587beee7c75c065f5f04c_SFE_HOER_SODER_REFRIGERATOR_1314.webp"
       }
     },
     "detail": [
@@ -1968,7 +2121,9 @@
       "alt": "The dining room at Horno, with exposed beams and wood floors.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.hornorestaurant.com/about"
+        "source": "https://www.hornorestaurant.com/about",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/60c8ed0032f3f52736105aa7/1624416301920-F3HOUYIO21H3UQF5SYSU/GI9A3391.jpg"
       }
     }
   },
@@ -1994,7 +2149,9 @@
       "alt": "White tablecloths and a lit chandelier in Market Steer Steakhouse’s main dining room.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.marketsteersteakhouse.com/"
+        "source": "https://www.marketsteersteakhouse.com/",
+        "status": "source",
+        "originalUrl": "https://www.marketsteersteakhouse.com/resources/mss_main_dining_room_justin.webp"
       }
     }
   },
@@ -2012,7 +2169,10 @@
       "storage": "neon",
       "credit": {
         "source": "https://www.lachozasf.com/",
-        "notice": "© Corrie Photography 2013"
+        "notice": "© Corrie Photography 2013",
+        "status": "photographer",
+        "photographer": "Corrie Photography",
+        "originalUrl": "https://www.lachozasf.com/wp-content/uploads/2015/02/lightbox.table_.jpg"
       }
     },
     "detail": [
@@ -2039,7 +2199,9 @@
       "storage": "neon",
       "position": "lower",
       "credit": {
-        "source": "https://tenthousandwaves.com/food"
+        "source": "https://tenthousandwaves.com/food",
+        "status": "source",
+        "originalUrl": "https://tenthousandwaves.com/uploads/images/_webp/izanami-with-sky_.jpg_webp_bb69605b16336269507d61e2caa387f5.webp"
       }
     },
     "detail": [
@@ -2074,7 +2236,9 @@
       "alt": "The outdoor patio at Cafecito in the Baca Railyard.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.cafecitosantafe.com/"
+        "source": "https://www.cafecitosantafe.com/",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/5d5c35d09c5b31000112bab9/1762674280368-45NU0HQN1S4YEO2VGY4J/cafecito-exterior-patio-santafe.jpg"
       }
     }
   },
@@ -2100,7 +2264,9 @@
       "alt": "The pastry counter inside Dolina Bakery & Café.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.dolinasantafe.com/contact/"
+        "source": "https://www.dolinasantafe.com/contact/",
+        "status": "source",
+        "originalUrl": "https://www.dolinasantafe.com/wp-content/uploads/2018/03/cover030718c.jpg"
       }
     }
   },
@@ -2117,7 +2283,9 @@
       "alt": "The wood-beamed dining room at Joseph’s Culinary Pub.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.josephsculinarypub.com/"
+        "source": "https://www.josephsculinarypub.com/",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/63f298cbe8a0b30161f6285f/2f43d19c-bb85-472b-a1d8-0f15bc4970b2/JosephInterior_Merriam001.jpg"
       }
     },
     "detail": [
@@ -2147,7 +2315,9 @@
       "alt": "La Fonda on the Plaza, with adobe walls and illuminated windows at dusk.",
       "storage": "neon",
       "credit": {
-        "source": "https://lafondasantafe.com/"
+        "source": "https://lafondasantafe.com/",
+        "status": "source",
+        "originalUrl": "https://lafondasantafe.com/wp-content/uploads/2026/08/la-fonda-hero-image.webp"
       }
     },
     "visitContact": {
@@ -2173,7 +2343,9 @@
       "alt": "A Patio King guest room at El Rey Court with exposed beams and red chairs.",
       "storage": "neon",
       "credit": {
-        "source": "https://elreycourt.com/hotel/rooms"
+        "source": "https://elreycourt.com/hotel/rooms",
+        "status": "source",
+        "originalUrl": "https://static.spacecrafted.com/bb8e931aed4f4596bef5dac4eb0e6248/i/ac394e5a6286425aba23618ba022e212/1/4SoifmQpDrHbZJ6W5XJrp/Patio%20King"
       }
     },
     "visitContact": {
@@ -2199,7 +2371,9 @@
       "alt": "A Five Graces guest suite with carved woodwork, patterned tile and a kiva fireplace.",
       "storage": "neon",
       "credit": {
-        "source": "https://fivegraces.com/"
+        "source": "https://fivegraces.com/",
+        "status": "source",
+        "originalUrl": "https://cdn.shortpixel.ai/spai/q_lossy+ret_img+to_webp/fivegraces.com/wp-content/uploads/2024/01/PremiumJuniorSuite_TheInnofTheFiveGraces_Bedroom_Magnolia_Web-1600x1200.jpg"
       }
     },
     "visitContact": {
@@ -2225,7 +2399,9 @@
       "alt": "The entrance to the Rosewood Inn of the Anasazi, framed by greenery.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.rosewoodhotels.com/en/inn-of-the-anasazi-santa-fe"
+        "source": "https://www.rosewoodhotels.com/en/inn-of-the-anasazi-santa-fe",
+        "status": "source",
+        "originalUrl": "https://picasso.rosewoodhotelgroup.com/transform/309aa688-94fd-4f14-aa25-b3529165cc2d/RWANZ_3-0_Brand-com_Assets_Facilities_Exteriors_EntranceH_1"
       }
     },
     "visitContact": {
@@ -2251,7 +2427,9 @@
       "alt": "The lounge at Hotel Santa Fe with an adobe fireplace, pottery and woven rugs.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.hotelsantafe.com/"
+        "source": "https://www.hotelsantafe.com/",
+        "status": "source",
+        "originalUrl": "https://symphony.cdn.tambourine.com/hotel-santa-fe/media/HSF-Home-Gallery-01-594d26044d1f1.jpg"
       }
     },
     "visitContact": {
@@ -2277,7 +2455,9 @@
       "alt": "A suite at Inn on the Alameda with a kiva fireplace and a door to the patio.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.innonthealameda.com/stay"
+        "source": "https://www.innonthealameda.com/stay",
+        "status": "source",
+        "originalUrl": "https://image-tc.galaxy.tf/wijpeg-2u1ji309vrcgecn4unpv9yrvp/sfp-one-bedroom-suite-living-room-06_standard.jpg"
       }
     },
     "visitContact": {
@@ -2303,7 +2483,9 @@
       "alt": "The adobe exterior of the Inn of the Turquoise Bear beside a garden path.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.turquoisebear.com/"
+        "source": "https://www.turquoisebear.com/",
+        "status": "source",
+        "originalUrl": "https://www.turquoisebear.com/wp-content/uploads/header-sitemap-1.jpg"
       }
     },
     "visitContact": {
@@ -2329,7 +2511,9 @@
       "alt": "The entrance of Hotel St. Francis with snow on the trees.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.hotelstfrancis.com/"
+        "source": "https://www.hotelstfrancis.com/",
+        "status": "source",
+        "originalUrl": "https://cdn.prod.website-files.com/64928ee365a436218d30a3e6/654b9d2f487b7335a5b77113_hero-img-nw.avif"
       }
     },
     "visitContact": {
@@ -2355,7 +2539,9 @@
       "alt": "The landscaped garden beside the Drury Plaza Hotel’s historic brick building.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.druryplazahotelsantafe.com/gallery"
+        "source": "https://www.druryplazahotelsantafe.com/gallery",
+        "status": "source",
+        "originalUrl": "https://lh3.googleusercontent.com/KaTx2Icg1ATr6CDqk7Ysa1LQd4irbZ5RQKoKknXrJiGSeVvMij5ZSmnSkWEaagWyjeD8N85EjS_6o8guKDo4BQArCnAFbwz79sueHHxOX68kAlIWgyo=w1440"
       }
     },
     "visitContact": {
@@ -2381,7 +2567,9 @@
       "alt": "Wood-framed screens and a tokonoma alcove in the Bessou lodging at Ten Thousand Waves.",
       "storage": "neon",
       "credit": {
-        "source": "https://tenthousandwaves.com/lodging/rooms/emperor/bessou"
+        "source": "https://tenthousandwaves.com/lodging/rooms/emperor/bessou",
+        "status": "source",
+        "originalUrl": "https://tenthousandwaves.com/uploads/images/_webp/bessou-tokonoma_.jpeg_webp_bb69605b16336269507d61e2caa387f5.webp"
       }
     },
     "visitContact": {
@@ -2412,7 +2600,9 @@
       "alt": "The warmly lit wooden bar at Lambert’s of Taos.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.lambertsoftaos.com/"
+        "source": "https://www.lambertsoftaos.com/",
+        "status": "source",
+        "originalUrl": "https://static.wixstatic.com/media/9dffb3_cf0e779ed70444bc955e326602a5474d~mv2.jpg/v1/fit/w_1200,h_800,q_90/9dffb3_cf0e779ed70444bc955e326602a5474d~mv2.jpg"
       }
     }
   },
@@ -2433,7 +2623,10 @@
       "alt": "The historic Taos Inn and its blue sign with Taos Mountain beyond.",
       "storage": "neon",
       "credit": {
-        "source": "https://taosskivalley.com/member/historic-taos-inn/"
+        "source": "https://taosskivalley.com/member/historic-taos-inn/",
+        "status": "rights_holder",
+        "originalUrl": "https://taosskivalley.com/wp-content/uploads/2022/06/taos-inn-winter-exterior.jpg",
+        "notice": "COPYRIGHT 2015 All Rights Reserved"
       }
     },
     "visitContact": {
@@ -2464,7 +2657,9 @@
       "alt": "Interior of Blue Rain Gallery’s Santa Fe location.",
       "storage": "neon",
       "credit": {
-        "source": "https://blueraingallery.com/about"
+        "source": "https://blueraingallery.com/about",
+        "status": "source",
+        "originalUrl": "https://blueraingallery.com/images/about/blue-rain-gallery-santa-fe.jpg"
       }
     }
   },
@@ -2490,7 +2685,9 @@
       "alt": "Exterior of EVOKE Contemporary in the Santa Fe Railyard.",
       "storage": "neon",
       "credit": {
-        "source": "https://evokecontemporary.com/contact/"
+        "source": "https://evokecontemporary.com/contact/",
+        "status": "source",
+        "originalUrl": "https://evokecontemporary.com/images/evoke-exterior.jpg"
       }
     }
   },
@@ -2519,7 +2716,10 @@
         "title": "NUART GALLERY - 670 Canyon Rd, Santa Fe, NM, US",
         "source": "https://commons.wikimedia.org/wiki/File:NUART_GALLERY_-_670_Canyon_Rd,_Santa_Fe,_NM,_US_-_panoramio.jpg",
         "license": "CC BY 3.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "status": "photographer",
+        "photographer": "MARELBU",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/70/NUART_GALLERY_-_670_Canyon_Rd%2C_Santa_Fe%2C_NM%2C_US_-_panoramio.jpg"
       }
     }
   },
@@ -2536,7 +2736,9 @@
       "alt": "The exterior of the Museum of Indian Arts & Culture on Museum Hill.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.indianartsandculture.dca.nm.gov/"
+        "source": "https://www.indianartsandculture.dca.nm.gov/",
+        "status": "source",
+        "originalUrl": "https://www.indianartsandculture.dca.nm.gov/wp-content/uploads/sites/6/2026/10/490660340_1098626142308254_6165121411252643715_n.jpg"
       }
     },
     "detail": [
@@ -2571,7 +2773,9 @@
       "alt": "MoMo Taos storefront on Bent Street.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.momotaos.com/contact"
+        "source": "https://www.momotaos.com/contact",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/57b4b2a3f7e0abe12efe0ff8/1647887687258-3V2L96WU9FVFVZWKOQGT/IMG_0849.JPG"
       }
     }
   },
@@ -2597,7 +2801,9 @@
       "alt": "Wood floors and white walls frame paintings and sculpture inside Untitled Fine Art.",
       "storage": "neon",
       "credit": {
-        "source": "https://untitledfineartgallery.com/about-the-gallery/"
+        "source": "https://untitledfineartgallery.com/about-the-gallery/",
+        "status": "source",
+        "originalUrl": "https://untitledfineartgallery.com/wp-content/uploads/2015/09/IMG_1741-1024x768.jpg"
       }
     }
   },
@@ -2619,7 +2825,10 @@
       "storage": "neon",
       "credit": {
         "source": "https://harwoodmuseum.org/wp-content/uploads/Agnes-Martin-by-Brad-Trone-1-FOR-WEBSITE.jpg",
-        "notice": "© Brad Trone"
+        "notice": "© Brad Trone",
+        "status": "photographer",
+        "photographer": "Brad Trone",
+        "originalUrl": "https://harwoodmuseum.org/wp-content/uploads/Agnes-Martin-by-Brad-Trone-1-FOR-WEBSITE.jpg"
       }
     },
     "visitContact": {
@@ -2652,7 +2861,9 @@
       "alt": "Tables and track lighting in the dining room at Aji Restaurant.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.opentable.com/r/aji-restaurant-taos"
+        "source": "https://www.opentable.com/r/aji-restaurant-taos",
+        "status": "source",
+        "originalUrl": "https://resizer.otstatic.com/v4/photos/26339569-3"
       }
     }
   },
@@ -2679,7 +2890,9 @@
       "alt": "Plates of New Mexican food with chile and beans at Orlando’s New Mexican Café.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.orlandosnmcafe.00systemcreations.com/"
+        "source": "https://www.orlandosnmcafe.00systemcreations.com/",
+        "status": "source",
+        "originalUrl": "https://images.leadconnectorhq.com/image/f_webp/q_80/r_1200/u_https://assets.cdn.filesafe.space/P9xOpHeyuhduQ9ar3dE2/media/63ade6db408c0b2cd000b179.jpeg"
       }
     }
   },
@@ -2705,7 +2918,9 @@
       "alt": "A row of windows looks out from the dining space at The Stakeout.",
       "storage": "neon",
       "credit": {
-        "source": "https://stakeout.squarespace.com/ourvenue"
+        "source": "https://stakeout.squarespace.com/ourvenue",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/568da97c69a91a35061ad735/1560986846023-JU9L3DNT2X0PPE0D9OPK/Steakout-54+copy.jpg"
       }
     }
   },
@@ -2726,7 +2941,9 @@
       "alt": "A vintage silver trailer and its deck at Hotel Luna Mystica.",
       "storage": "neon",
       "credit": {
-        "source": "https://hotellunamystica.com/"
+        "source": "https://hotellunamystica.com/",
+        "status": "source",
+        "originalUrl": "https://hotellunamystica.com/wp-content/uploads/2018/09/IMG_0488.jpg"
       }
     },
     "visitContact": {
@@ -2749,7 +2966,9 @@
       "alt": "The adobe entry and courtyard of the Wheelwright Museum on Museum Hill.",
       "storage": "neon",
       "credit": {
-        "source": "https://wheelwright.org/"
+        "source": "https://wheelwright.org/",
+        "status": "source",
+        "originalUrl": "https://wheelwright.org/wp-content/uploads/2024/01/wheelwright-banner-home-slide-03.jpg"
       }
     },
     "detail": [
@@ -2776,7 +2995,10 @@
       "storage": "neon",
       "credit": {
         "source": "https://www.santacafe.com/about",
-        "notice": "Photo by Douglas Merriam"
+        "notice": "Photo by Douglas Merriam",
+        "status": "photographer",
+        "photographer": "Douglas Merriam",
+        "originalUrl": "https://static.wixstatic.com/media/18ddc1_82e2d1370a874c71a10fb376181fc74d~mv2.jpg"
       }
     },
     "detail": [
@@ -2812,7 +3034,10 @@
       "storage": "neon",
       "credit": {
         "source": "https://www.riochamasantafe.com/gallery",
-        "notice": "Photo by John Pietsch"
+        "notice": "Photo by John Pietsch",
+        "status": "photographer",
+        "photographer": "John Pietsch",
+        "originalUrl": "https://popmenucloud.com/amsftnhi/c0f65001-1c4f-4cd4-b84b-5bb13033f681.jpg"
       }
     }
   },
@@ -2838,7 +3063,9 @@
       "alt": "A long table set on the leafy patio at Santa Fe Teahouse & Bistro.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.santafeteahouse.com/"
+        "source": "https://www.santafeteahouse.com/",
+        "status": "source",
+        "originalUrl": "https://www.santafeteahouse.com/cdn/shop/files/teahouse-patio-long-table.jpg"
       }
     }
   },
@@ -2859,7 +3086,9 @@
       "alt": "Escargots from the Corner Office kitchen.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.cornerofficetaos.com/menus"
+        "source": "https://www.cornerofficetaos.com/menus",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/67e49949d969bf7a4c6a9c2b/7d36c043-1e9b-4d45-9d3d-c76642b618ac/Escargot.jpg"
       }
     },
     "visitContact": {
@@ -2886,7 +3115,9 @@
       "alt": "Two brunch plates at 192 at The Blake.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.skitaos.com/dining"
+        "source": "https://www.skitaos.com/dining",
+        "status": "source",
+        "originalUrl": "https://tacky-rare-back.media.strapiapp.com/07_04_24_192_Brunch1_b569b900d2.jpg"
       }
     },
     "visitContact": {
@@ -2912,7 +3143,9 @@
       "alt": "The adobe exterior of Tiwa Kitchen with mountains behind it.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.tiwakitchen.com/"
+        "source": "https://www.tiwakitchen.com/",
+        "status": "source",
+        "originalUrl": "https://static.wixstatic.com/media/838f77_332d7d99a19d4fd9accb68fc6244ab4b%7Emv2.jpg/v1/fit/w_2500,h_1330,al_c/838f77_332d7d99a19d4fd9accb68fc6244ab4b%7Emv2.jpg"
       }
     },
     "visitContact": {
@@ -2940,7 +3173,9 @@
       "position": "lower",
       "credit": {
         "source": "https://taosinn.com/",
-        "notice": "© 2026 REN Creativ"
+        "notice": "© 2026 REN Creativ",
+        "status": "rights_holder",
+        "originalUrl": "https://taosinn.com/wp-content/uploads/2026/07/HistoricTaosInn-RENCreativ-90-683x1024.jpg"
       }
     },
     "visitContact": {
@@ -2967,7 +3202,9 @@
       "storage": "neon",
       "credit": {
         "source": "https://www.newmexicomagazine.org/blog/post/la-luna-indigenous-cuisine-taos/",
-        "notice": "Photo courtesy of La Luna at La Fonda"
+        "notice": "Photo courtesy of La Luna at La Fonda",
+        "status": "courtesy",
+        "originalUrl": "https://assets.simpleviewinc.com/simpleview/image/upload/v1/clients/nmmagazine/LaLunaOwners_dda5882b-2df8-4873-83c9-cdb8114a6a78.png"
       }
     },
     "visitContact": {
@@ -2993,7 +3230,9 @@
       "alt": "The entrance to La Cueva Café in historic Casa Baca.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.lacuevacafe.com/"
+        "source": "https://www.lacuevacafe.com/",
+        "status": "source",
+        "originalUrl": "https://www.lacuevacafe.com/slider/cueva1.jpg"
       }
     },
     "visitContact": {
@@ -3019,7 +3258,9 @@
       "alt": "The Millicent Rogers Museum entrance and the landscape beyond.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.millicentrogers.org/pages/renting-the-museum"
+        "source": "https://www.millicentrogers.org/pages/renting-the-museum",
+        "status": "source",
+        "originalUrl": "https://cdn.shopify.com/s/files/1/0009/1376/8563/files/MRM2018Museumexteriorfallwinter1200x600-opt.jpg"
       }
     },
     "visitContact": {
@@ -3045,7 +3286,9 @@
       "alt": "A New Mexico River Adventures raft cutting through whitewater on the Racecourse.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.newmexicoriveradventures.com/"
+        "source": "https://www.newmexicoriveradventures.com/",
+        "status": "source",
+        "originalUrl": "https://www.newmexicoriveradventures.com/wp-content/uploads/2020/11/going-through-the-racecourse-on-the-rio-grande.jpg"
       }
     },
     "visitContact": {
@@ -3072,7 +3315,9 @@
       "alt": "A skier on a snowy slope at Taos Ski Valley.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.skitaos.com/"
+        "source": "https://www.skitaos.com/",
+        "status": "source",
+        "originalUrl": "https://tacky-rare-back.media.strapiapp.com/Liam_Doran_0853_4a0acd00c8.jpg"
       }
     },
     "visitContact": {
@@ -3100,7 +3345,9 @@
       "alt": "The front of the Fechin House seen from Paseo del Pueblo Norte.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.taosartmuseum.org/fechin-house.html"
+        "source": "https://www.taosartmuseum.org/fechin-house.html",
+        "status": "source",
+        "originalUrl": "https://www.taosartmuseum.org/uploads/1/8/0/8/18082573/tam_wedding__4_.pdf"
       }
     },
     "visitContact": {
@@ -3126,7 +3373,9 @@
       "alt": "A mineral pool at Ojo Caliente beside a stone terrace.",
       "storage": "neon",
       "credit": {
-        "source": "https://ojosparesorts.com/ojo-caliente/soak/"
+        "source": "https://ojosparesorts.com/ojo-caliente/soak/",
+        "status": "source",
+        "originalUrl": "https://ojosparesorts.com/wp-content/uploads/2024/05/Ojo-Caliente-Resort_0003_dos-ojos.jpg"
       }
     },
     "visitContact": {
@@ -3153,7 +3402,9 @@
       "alt": "The auditorium at Taos Center for the Arts from near the stage.",
       "storage": "neon",
       "credit": {
-        "source": "https://tcataos.org/about/"
+        "source": "https://tcataos.org/about/",
+        "status": "source",
+        "originalUrl": "https://tcataos.org/wp-content/uploads/2022/01/Auditorium_TCA-1024x683.jpg"
       }
     },
     "visitContact": {
@@ -3186,7 +3437,9 @@
       "alt": "Red double doors with metal rings and decorative panels in a photograph from David Anthony Fine Art.",
       "storage": "neon",
       "credit": {
-        "source": "https://davidanthonyfineart.com/"
+        "source": "https://davidanthonyfineart.com/",
+        "status": "source",
+        "originalUrl": "https://davidanthonyfineart.com/wp-content/uploads/2012/08/DAFA-SITE2.jpg"
       },
       "caption": "Detail from a photograph featured by David Anthony Fine Art."
     }
@@ -3213,7 +3466,9 @@
       "alt": "Framed paintings and textiles fill a room inside Chimayo Trading Del Norte.",
       "storage": "neon",
       "credit": {
-        "source": "https://chimayotrading.com/press/taos-news-success-stories/"
+        "source": "https://chimayotrading.com/press/taos-news-success-stories/",
+        "status": "source",
+        "originalUrl": "https://chimayotrading.com/wp-content/uploads/2024/08/66c666c246cb6.image_.jpeg"
       }
     }
   },
@@ -3240,7 +3495,9 @@
       "alt": "Covered walkway and entrance of the R.C. Gorman Navajo Gallery’s Taos location.",
       "storage": "neon",
       "credit": {
-        "source": "https://rcgormannavajogallery.com/locations/"
+        "source": "https://rcgormannavajogallery.com/locations/",
+        "status": "source",
+        "originalUrl": "https://rcgormannavajogallery.com/wp-content/uploads/2026/02/R.C.-Gorman-Navajo-Gallery-Taos-New-Mexico.jpg"
       }
     }
   },
@@ -3266,7 +3523,9 @@
       "alt": "Bent Street entrance to Lake Object, framed by adobe walls.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.lakeobject.com/"
+        "source": "https://www.lakeobject.com/",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/527d89bce4b04f95c71f0848/bad4e829-b520-46ad-aa6d-47bdf6b52387/lo+listing2.2.jpg"
       }
     }
   },
@@ -3293,7 +3552,9 @@
       "alt": "Turquoise posts and a blue door at Inger Jirby Casitas beside the gallery.",
       "storage": "neon",
       "credit": {
-        "source": "https://trip101.com/article/taos-long-term-rentals"
+        "source": "https://trip101.com/article/taos-long-term-rentals",
+        "status": "source",
+        "originalUrl": "https://a0.muscache.com/im/pictures/miso/Hosting-48121487/original/ec1c986d-6395-4016-9df8-78c54f979719.jpeg"
       },
       "caption": "The casitas next to Inger Jirby Gallery on Ledoux Street."
     }
@@ -3320,7 +3581,10 @@
       "alt": "A landscape painting above a sofa in a sunlit room styled by Divine West Gallery.",
       "storage": "neon",
       "credit": {
-        "source": "https://divinewestgallery.com/"
+        "source": "https://divinewestgallery.com/",
+        "status": "artwork",
+        "originalUrl": "https://cdn.shopify.com/s/files/1/0776/8725/9288/files/dw-hero-room-infrastructure-desktop.jpg",
+        "notice": "Infrastructure by Shannon Mello"
       },
       "caption": "A painting from Divine West Gallery in a styled room."
     }
@@ -3347,7 +3611,8 @@
       "alt": "The entrance at 129 West Palace Avenue in a historic preservation survey.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.neh.gov/sites/default/files/inline-files/Attachment%20D.pdf#page=5"
+        "source": "https://www.neh.gov/sites/default/files/inline-files/Attachment%20D.pdf#page=5",
+        "status": "source"
       },
       "caption": "The West Palace Avenue storefront with its earlier Hecho Gallery sign."
     }
@@ -3374,7 +3639,9 @@
       "alt": "Long gallery room at Zane Bennett Contemporary Art.",
       "storage": "neon",
       "credit": {
-        "source": "https://zanebennettgallery.com/contact/"
+        "source": "https://zanebennettgallery.com/contact/",
+        "status": "source",
+        "originalUrl": "https://static-assets.artlogic.net/w_2400,h_2400,c_limit,f_auto,fl_lossy,q_auto/ws-zanebennett/usr/library/images/main/feature_panels/200/3-image-of-zane-bennett-contemporary-art-in-santa-fe-new-mexico-paper-trails-installation-view-1.jpg"
       }
     }
   },
@@ -3400,7 +3667,9 @@
       "alt": "View of the Charlotte Jackson Fine Art gallery building.",
       "storage": "neon",
       "credit": {
-        "source": "https://www.charlottejackson.com/"
+        "source": "https://www.charlottejackson.com/",
+        "status": "source",
+        "originalUrl": "https://www.charlottejackson.com/images/siteGraphics/554gallery.jpg"
       }
     }
   },
@@ -3426,7 +3695,9 @@
       "alt": "TAI Modern’s signed entrance at 1601 Paseo de Peralta.",
       "storage": "neon",
       "credit": {
-        "source": "https://taimodern.com/about/"
+        "source": "https://taimodern.com/about/",
+        "status": "source",
+        "originalUrl": "https://taimodern.com/wordpress/wp-content/uploads/2022/03/tai1.jpg"
       }
     }
   },
@@ -3455,7 +3726,10 @@
         "title": "New Concept Gallery - Canyon Road - Santa Fe, New Mexico, USA",
         "source": "https://commons.wikimedia.org/wiki/File:New_Concept_Gallery_-_Canyon_Road_-_Santa_Fe,_New_Mexico,_USA_-_panoramio_(2).jpg",
         "license": "CC BY 3.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "status": "photographer",
+        "photographer": "MARELBU",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cf/New_Concept_Gallery_-_Canyon_Road_-_Santa_Fe%2C_New_Mexico%2C_USA_-_panoramio_%282%29.jpg"
       }
     }
   },
@@ -3473,7 +3747,10 @@
       "storage": "neon",
       "credit": {
         "source": "https://www.geronimorestaurant.com/",
-        "notice": "© Kate Russell"
+        "notice": "© Kate Russell",
+        "status": "photographer",
+        "photographer": "Kate Russell",
+        "originalUrl": "https://static.wixstatic.com/media/616dae_1cda9ccde72b4aa0bb8ff89fb3715c00~mv2_d_5184_3456_s_4_2.jpg"
       }
     },
     "detail": [
@@ -3509,7 +3786,10 @@
       "storage": "neon",
       "credit": {
         "source": "https://compoundrestaurant.com/",
-        "notice": "© Gabriella Marks"
+        "notice": "© Gabriella Marks",
+        "status": "photographer",
+        "photographer": "Gabriella Marks",
+        "originalUrl": "https://compoundrestaurant.com/wp-content/uploads/2026/04/sl3-2026-Lamb-the-Compound-Gabriella-Marks-Photo.jpg"
       }
     }
   },
@@ -3526,7 +3806,9 @@
       "alt": "Enchiladas, beans and garnishes on a table at The Shed.",
       "storage": "neon",
       "credit": {
-        "source": "https://sfshed.com/"
+        "source": "https://sfshed.com/",
+        "status": "source",
+        "originalUrl": "https://sfshed.com/cdn/shop/files/Enchiladas-homepage.jpg"
       }
     },
     "detail": [
@@ -3552,7 +3834,9 @@
       "alt": "A set table framed by colorful paintings in Sazón’s dining room.",
       "storage": "neon",
       "credit": {
-        "source": "https://sazonsantafe.com/"
+        "source": "https://sazonsantafe.com/",
+        "status": "source",
+        "originalUrl": "https://sazonsantafe.com/wp-content/uploads/2018/05/tablefortwo.png"
       }
     },
     "detail": [
@@ -3579,7 +3863,9 @@
       "alt": "Guests sit beneath painted murals and hanging decorations at Café Pasqual’s.",
       "storage": "neon",
       "credit": {
-        "source": "https://pasquals.com/"
+        "source": "https://pasquals.com/",
+        "status": "source",
+        "originalUrl": "https://pasquals.com/cdn/shop/files/Lunch_R.jpg"
       }
     },
     "detail": [
@@ -3606,7 +3892,9 @@
       "storage": "neon",
       "position": "bottom",
       "credit": {
-        "source": "https://www.paper-dosa.com/menu"
+        "source": "https://www.paper-dosa.com/menu",
+        "status": "source",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/63e4095c927a680160ff4cb0/3519cd09-bdc2-41a6-bfe5-f80edc12b755/5N5A8045.jpg"
       }
     },
     "detail": [
@@ -3633,7 +3921,10 @@
       "storage": "neon",
       "credit": {
         "source": "https://www.labocasantafe.com/",
-        "notice": "©Douglas Merriam"
+        "notice": "©Douglas Merriam",
+        "status": "photographer",
+        "photographer": "Douglas Merriam",
+        "originalUrl": "https://images.squarespace-cdn.com/content/v1/576bd15459cc68e22a2b51ab/45a9ad3b-4a8a-436b-876d-601fed87de19/Table_Grouping%C2%A9Merriam015.jpg"
       }
     },
     "detail": [

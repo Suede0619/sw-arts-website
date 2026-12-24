@@ -122,7 +122,9 @@ function artistCard(artist, style) {
 function placeVisual(place, className = 'place-image', { eager = false, showCaption = false } = {}) {
   const position = place.image.position ? ` data-photo-position="${esc(place.image.position)}"` : '';
   const photo = image('/' + place.image.src, place.image.alt, { eager });
-  const caption = showCaption && place.image.caption ? `<figcaption>${esc(place.image.caption)}</figcaption>` : '';
+  // Some legacy captions combine a work description and a photographer's byline.
+  const description = showCaption && place.image.caption?.replace(/(?:^|\s+)photo(?:graph)?(?: by | credit:).*$/i, '');
+  const caption = description ? `<figcaption>${esc(description)}</figcaption>` : '';
   return caption ? `<figure class="${className}"${position}>${photo}${caption}</figure>` :
     `<div class="${className}"${position}>${photo}</div>`;
 }
@@ -336,8 +338,7 @@ function detailArtist(artist) {
 }
 
 function artworkFigure(photo, title, large=false) {
-  return `<figure class="${large?'large-work':'artwork-view'}">${image(media(photo), photo.alt || title, large?{ width:700,height:850,eager:true }:{})}
-    ${photo.credit ? `<figcaption>${esc(photo.credit)}</figcaption>` : ''}</figure>`;
+  return `<figure class="${large?'large-work':'artwork-view'}">${image(media(photo), photo.alt || title, large?{ width:700,height:850,eager:true }:{})}</figure>`;
 }
 
 function purchaseInquiry(contact, gallery) {
@@ -460,8 +461,9 @@ function headLinks(city, editorial, current) {
     .join('');
 }
 
-function photoCredits(places) {
-  return renderPhotoCredits(places, { cities, esc, filter, link, placeHref });
+function photoCredits(places, published, editorial) {
+  return renderPhotoCredits(places, { cities, esc, filter, link, placeHref, workHref,
+    artists:buildArtists(published), events:editorial?.all || [] });
 }
 
 function shell({ city, view, artCategory, title, content, css, script, icon, hero, artistOrigin, editorial, mobileVisit }) {
@@ -494,7 +496,7 @@ function shell({ city, view, artCategory, title, content, css, script, icon, her
 export function createCatalog(places, assets) {
   const directories = createDirectories(places, Object.keys(cities), [...routes.values()]);
   const placeLookup = new Map(places.map(place => [placeHref(place), place]));
-  const usesPublications = path => /^\/(?:$|discover$|routes$|plan$|saved$|(?:taos|santa-fe)(?:\/?$|\/(?:art|artists)(?:\/|$)))/.test(path);
+  const usesPublications = path => path === '/photo-credits' || /^\/(?:$|discover$|routes$|plan$|saved$|(?:taos|santa-fe)(?:\/?$|\/(?:art|artists)(?:\/|$)))/.test(path);
   return {
     usesPublications,
     directoryRosters: directories.rosters,
@@ -557,7 +559,7 @@ export function createCatalog(places, assets) {
         title = 'Our Purpose';
         content = renderAbout({ wordmark, title, artistOrigin, link });
       } else if (rawCity === 'photo-credits' && !view) {
-        title = 'Photo Credits'; content = photoCredits(places);
+        title = 'Photo Credits'; content = photoCredits(places, published, editorial);
       }
       const status = content ? 200 : 404;
       if (!content) {
