@@ -24,11 +24,11 @@
 .city-home .studies .art-card:hover h3 { color: var(--clay); }
 .city-home .studies .art-meta h3 { font-size: clamp(1.25rem, 2vw, 1.75rem); }
 .city-home .home-artists:has(> p) .section-heading { margin-bottom: .875rem; }
-.city-home .artist-card .button { margin-top: auto; }
+.artist-card { overflow-wrap: anywhere; }
 .city-home .artist-card p { margin-bottom: 1.25rem; }
 .home-trio, .event-lineup { display: grid; gap: 2rem clamp(1rem,1.7vw,1.75rem); }
 .city-home .home-trio { grid-template-columns: repeat(3,minmax(0,1fr)); }
-.home-trio article, .city-home .artist-card, .event-lineup article { display: flex; flex-direction: column; min-width: 0; }
+.home-trio article, .artist-card, .event-lineup article { display: flex; flex-direction: column; min-width: 0; }
 .home-trio article { container-type: inline-size; }
 .home-trio > article > .button { margin-top: auto; }
 .event-lineup .card-bottom { gap: .5rem; }
