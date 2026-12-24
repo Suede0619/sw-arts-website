@@ -66,8 +66,8 @@ function lead(city, title, copy, parent, parentLabel) {
     <div class="page-lead-row"><div><h1>${esc(title)}</h1>${copy ? `<p>${esc(copy)}</p>` : ''}</div></div></div>`;
 }
 
-function save(href, title, label, inline = false) {
-  return `<button type="button" class="${inline ? 'inline-save' : 'save-button'}" data-save="${esc(href)}" data-title="${esc(title)}" data-label="${esc(label)}" aria-label="Save ${esc(title)} to your plan" aria-pressed="false">${bookmark}</button>`;
+function save(href, title, label) {
+  return `<button type="button" class="inline-save" data-save="${esc(href)}" data-title="${esc(title)}" data-label="${esc(label)}" aria-label="Save ${esc(title)} to your plan" aria-pressed="false">${bookmark}</button>`;
 }
 
 function placeHref(place) {
@@ -106,8 +106,10 @@ function artCard(work) {
   const search = [work.title, work.artist.name, work.medium, price(work), ...work.categories.map(key => artCategories.get(key)), ...work.tags];
   return `<article class="art-card" data-filter-item data-filter-text="${esc(search.join(' '))}">
     <a class="art-image" href="${href}">${image(media(photo), photo.alt || work.title, { width: 420, height: 470 })}</a>
-    ${save(href, work.title, work.artist.name)}<div class="art-meta"><span class="art-type">${esc(work.medium)}</span>
-    <h3><a href="${href}">${esc(work.title)}</a></h3><p>${esc(work.artist.name)}</p>${price(work) ? `<span class="art-price">${esc(price(work))}</span>` : ''}</div></article>`;
+    <div class="art-meta"><span class="art-type">${esc(work.medium)}</span>
+    <h3><a href="${href}">${esc(work.title)}</a></h3><p>${esc(work.artist.name)}</p></div>
+    <div class="card-bottom">${price(work) ? `<span class="art-price">${esc(price(work))}</span>` : ''}
+      ${save(href, work.title, work.artist.name)}</div></article>`;
 }
 
 function artistCard(artist, style) {
@@ -133,7 +135,7 @@ function experienceCard(place, home = false) {
   const href = placeHref(place);
   return `<article class="place-card" data-filter-item data-filter-text="${esc(place.name + ' ' + place.locality + ' ' + place.description)}">${placeVisual(place)}
     <span class="locality">${esc(place.locality)}</span><h3><a href="${href}">${esc(home ? shortTitles[place.id] || place.name : place.name)}</a></h3>
-    <p>${esc(place.description)}</p><div class="card-bottom">${link(href, 'Take a closer look', home ? outline : undefined)}${save(href, place.name, place.locality, true)}</div></article>`;
+    <p>${esc(place.description)}</p><div class="card-bottom">${link(href, 'Take a closer look', home ? outline : undefined)}${save(href, place.name, place.locality)}</div></article>`;
 }
 
 function hospitalityCard(place) {
@@ -141,13 +143,13 @@ function hospitalityCard(place) {
   return `<article class="hospitality-card" data-filter-item data-filter-text="${esc(place.name + ' ' + place.locality)}">
     ${placeVisual(place, 'hospitality-image')}
     <span class="locality">${esc(place.locality)}</span><h3><a href="${href}">${esc(place.name)}</a></h3><p>${esc(place.description)}</p>
-    <div class="card-bottom">${link(href, place.category === 'food' ? 'Explore the table' : 'Explore the stay')}${save(href, place.name, place.locality, true)}</div></article>`;
+    <div class="card-bottom">${link(href, place.category === 'food' ? 'Explore the table' : 'Explore the stay')}${save(href, place.name, place.locality)}</div></article>`;
 }
 
 function galleryRow(place) {
   const href = placeHref(place);
   return `<article class="gallery-row production-gallery-row" data-filter-item data-filter-text="${esc(place.name + ' ' + place.locality)}"><div class="gallery-row-title">${placeVisual(place, 'gallery-row-image')}<div><span class="locality">${esc(place.locality)}</span><h3><a href="${href}">${esc(place.name)}</a></h3></div></div>
-    <p>${esc(place.description)}</p><div class="row-actions">${link(href, 'Explore')}${save(href, place.name, place.locality, true)}</div></article>`;
+    <p>${esc(place.description)}</p><div class="row-actions">${link(href, 'Explore')}${save(href, place.name, place.locality)}</div></article>`;
 }
 
 function askBand(city, mobileVisit) {
@@ -311,7 +313,7 @@ function detailPlace(place) {
     <h1>${esc(place.name)}</h1>
     ${copy}${visitDetails}
     <div class="listing-actions">${place.publicPhone && !contact ? link('tel:' + place.publicPhone, 'Call ' + place.name, 'button') :
-      link(place.source, place.sourceLabel || 'Visit the official site', 'button', { newTab: place.category !== 'gallery' })}${save(href, place.name, place.locality, true)}</div></div></div></section>`;
+      link(place.source, place.sourceLabel || 'Visit the official site', 'button', { newTab: place.category !== 'gallery' })}${save(href, place.name, place.locality)}</div></div></div></section>`;
 }
 
 function artDetailLead(city, href, label) {
@@ -385,7 +387,7 @@ function purchaseOptions(work, places, artCheckout, purchasePreview) {
         ${label ? `<p class="object-price">${esc(label)}</p>` : ''}
         ${action}
       </div>
-      ${save(workHref(work), work.title, artist.name, true)}
+      ${save(workHref(work), work.title, artist.name)}
     </div>
     ${purchasePreview && !sold ? `<p class="purchase-note">${purchasePreview.published ? 'Opens the published listing in the test catalog.' : direct && amount ? 'Checkout opens after publication.' : 'Inquiries open after publication.'}</p>` : ''}
     ${checkout ? `<p class="purchase-note sandbox-note">Stripe sandbox. Test payments only. No shipping or tax.</p>

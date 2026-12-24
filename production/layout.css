@@ -284,10 +284,9 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 .work-detail .facts-table > div { padding-block: .875rem; }
 .work-detail .facts-table dd { font-size: .9375rem; }
 .art-checkout { margin-top: 1.375rem; scroll-margin-top: 7rem; }
-.work-buy-row { display: flex; align-items: center; gap: .625rem; }
+.work-buy-row { display: flex; align-items: flex-end; gap: .625rem; }
 .work-offer, .inquiry-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .85rem 1.375rem; }
 .work-buy-row .object-price { margin: 0; font-size: 1.125rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
-.work-buy-row .inline-save { margin-inline-start: auto; }
 .purchase-button {
   display: inline-flex; align-items: center; justify-content: center; gap: .875rem;
   padding: calc(.55rem - 1px) 1rem; border: 1px solid var(--forest); border-radius: 0;

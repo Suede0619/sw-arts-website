@@ -50,6 +50,42 @@ async function preview(page,{published=[],artCheckout=false,events=[exampleEvent
   });
 }
 
+test('bookmarks stay at the lower right of artwork and homepage event cards',async({page})=>{
+  const works=['Short title','A longer title that spans several lines in a narrow artwork grid'].map((title,i)=>({
+    id:'work-'+i,title,medium:'Oil on linen',images:[{id:'picture-'+i}],categories:['landscape'],
+    ...(i ? {} : {price:{amountMinor:125000,currency:'USD'}}),
+  }));
+  const artist={slug:'studio',city:'Taos',name:'Example Studio',bio:'Studio biography.',works};
+  const event={...exampleEvent,startDate:'2099-01-01',endDate:'2099-01-01',image:'/assets/abstract-study-card.webp'};
+  await preview(page,{published:[artist],events:[event]});
+  for(const path of ['/taos/art','/taos/art/landscape','/taos/artists/studio','/taos']){
+    await page.goto('https://visit.test'+path);
+    const home=path==='/taos';
+    const cards=page.locator(home?'.event-lineup article':'.art-grid .art-card');
+    await expect(cards).toHaveCount(home?1:2);
+    for(const width of [320,390,1024,1440]){
+      await page.setViewportSize({width,height:880});
+      for(const card of await cards.all()){
+        const button=card.locator('.card-bottom [data-save]');
+        await expect(button).toBeVisible();
+        const frame=await card.boundingBox(), icon=await button.boundingBox(), image=await card.locator('img').boundingBox();
+        expect(icon.y).toBeGreaterThanOrEqual(image.y+image.height);
+        expect(Math.abs(frame.x+frame.width-icon.x-icon.width)).toBeLessThan(1);
+        expect(Math.abs(frame.y+frame.height-icon.y-icon.height)).toBeLessThan(12);
+      }
+      expect(await page.locator('html').evaluate(el=>el.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+    if(path==='/taos/art'){
+      const save=cards.first().locator('[data-save]');
+      await save.click();
+      await page.reload();
+      await expect(save).toHaveAttribute('aria-pressed','true');
+      await save.click();
+      await expect(save).toHaveAttribute('aria-pressed','false');
+    }
+  }
+});
+
 test('phone homepage opens Discover and a touch drag previews and records both choices',async({page})=>{
   await preview(page);
   await page.goto('https://visit.test/');
@@ -194,8 +230,9 @@ test('artwork details put the title beside the art and offer a private purchase 
     else expect(title.y).toBeGreaterThan(image.y+image.height);
     expect(byline.y).toBeGreaterThan(title.y+title.height);
     expect(price.y).toBeGreaterThan(facts.y+facts.height);
-    const save=await box('.work-buy-row .inline-save'), action=await box('[data-inquiry-toggle]');
-    expect(save.y+save.height/2).toBeLessThanOrEqual(action.y+action.height);
+    const save=await box('.work-buy-row .inline-save'), offer=await box('.work-buy-row');
+    expect(Math.abs(save.x+save.width-offer.x-offer.width)).toBeLessThan(1);
+    expect(Math.abs(save.y+save.height-offer.y-offer.height)).toBeLessThan(1);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   }
   await page.getByRole('button',{name:'Inquire about this work'}).click();
