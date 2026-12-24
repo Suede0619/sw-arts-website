@@ -19,7 +19,7 @@
 .city-home .section-heading > .button { align-self: end; flex-shrink: 0; }
 .city-home .hero-actions { gap: .75rem; }
 .city-home .section { padding-block: clamp(2.5rem,4.5vw,4.5rem); }
-.city-home .section + .section { border-top: 1px solid var(--line); }
+.city-home .section:not(.home-events) + .section { border-top: 1px solid var(--line); }
 .home-guide .place-card { border-bottom: 0; }
 .city-home .studies .art-card:hover h3 { color: var(--clay); }
 .city-home .studies .art-meta h3 { font-size: clamp(1.25rem, 2vw, 1.75rem); }
@@ -36,6 +36,10 @@
 .city-home .home-trio h3 { font-size: clamp(1.125rem,6.2cqi,1.8rem); line-height: 1.18; letter-spacing: -.03em; }
 .city-home .home-trio p { max-width: 45ch; color: var(--muted); line-height: 1.65; margin: .6rem 0 1.35rem; }
 .event-lineup { grid-template-columns: repeat(5,minmax(0,1fr)); }
+.event-lineup article {
+  border: 1px solid var(--line);
+  padding: clamp(.75rem, 5%, 22.5px) clamp(1rem, 6.5%, 30px);
+}
 .program-image, .trip-photo { position: relative; background: var(--wash); aspect-ratio: 3 / 2; margin-bottom: 1.2rem; overflow: hidden; }
 .program-image img, .trip-photo img { height: 100%; width: 100%; object-fit: cover; }
 .program-image { aspect-ratio: 5 / 4; }
@@ -58,4 +62,7 @@
   .city-home .button { min-height: 44px; }
   .event-lineup { gap: 1.5rem .875rem; }
   .event-lineup h3 { font-size: 1.15rem; }
+}
+@media (max-width: 440px) {
+  .event-lineup { grid-template-columns: minmax(0,1fr); }
 }

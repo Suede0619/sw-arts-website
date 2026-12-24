@@ -63,15 +63,28 @@ test('bookmarks stay at the lower right of artwork and homepage event cards',asy
     const home=path==='/taos';
     const cards=page.locator(home?'.event-lineup article':'.art-grid .art-card');
     await expect(cards).toHaveCount(home?1:2);
-    for(const width of [320,390,1024,1440]){
+    if(home){
+      await expect(page.locator('.home-events')).toHaveCSS('border-top-width','1px');
+      await expect(page.locator('.home-events + .home-planning')).toHaveCSS('border-top-width','0px');
+    }
+    for(const width of [320,390,441,1024,1051,1440]){
       await page.setViewportSize({width,height:880});
       for(const card of await cards.all()){
         const button=card.locator('.card-bottom [data-save]');
         await expect(button).toBeVisible();
         const frame=await card.boundingBox(), icon=await button.boundingBox(), image=await card.locator('img').boundingBox();
         expect(icon.y).toBeGreaterThanOrEqual(image.y+image.height);
-        expect(Math.abs(frame.x+frame.width-icon.x-icon.width)).toBeLessThan(1);
-        expect(Math.abs(frame.y+frame.height-icon.y-icon.height)).toBeLessThan(12);
+        const inset=await card.evaluate(el=>{
+          const css=getComputedStyle(el);
+          return {right:parseFloat(css.paddingRight)+parseFloat(css.borderRightWidth),
+            bottom:parseFloat(css.paddingBottom)+parseFloat(css.borderBottomWidth),border:css.borderWidth};
+        });
+        if(home){
+          expect(inset.border).toBe('1px');
+          expect(image.x).toBeGreaterThan(frame.x+1);
+        }
+        expect(Math.abs(frame.x+frame.width-inset.right-icon.x-icon.width)).toBeLessThan(1);
+        expect(Math.abs(frame.y+frame.height-inset.bottom-icon.y-icon.height)).toBeLessThan(12);
       }
       expect(await page.locator('html').evaluate(el=>el.scrollWidth)).toBeLessThanOrEqual(width);
     }
