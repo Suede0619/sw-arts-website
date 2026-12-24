@@ -293,13 +293,15 @@ export function collections(ui, state) {
         return;
       }
       const refresh=button('Refresh',async event=>{event.currentTarget.disabled=true;try{await load(true);state.refresh();}catch(error){announce(error.message);}});
-      view.append(refresh);
       if(section==='Other collectors') {
+        const controls=el('div',null,'visit-actions');
         const follow=button('Following',()=>{onlyFollowing=!onlyFollowing;state.refresh();});
         follow.setAttribute('aria-pressed',String(onlyFollowing));
         const items=market.others.filter(item=>!onlyFollowing||state.following().includes(item.collector));
-        view.append(follow,cards(items.map(preview),other,onlyFollowing?'No shared works from collectors you follow yet.':'No other collectors have shared artwork.'));
+        controls.append(refresh,follow);
+        view.append(controls,cards(items.map(preview),other,onlyFollowing?'No shared works from collectors you follow yet.':'No other collectors have shared artwork.'));
       } else {
+        view.append(refresh);
         for(const row of market.offers) view.append(el('p',steps[row.state]+(row.turn?' · Your turn':'')),
           button('Open offer for '+row.title,()=>thread(row).catch(error=>announce(error.message))));
         if(!market.offers.length)view.append(el('p','No offers or messages yet.'));
