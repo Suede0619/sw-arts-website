@@ -1,6 +1,7 @@
-import { createDirectories, dailySelection } from './directory-rotation.mjs';
+import { createDirectories, dailySelection, shuffle } from './directory-rotation.mjs';
 import { renderPhotoCredits } from './photo-credits.mjs';
 import { artCategories, artworkTerms, categoryLinks, categoryResults } from './art-categories.mjs';
+import { categoryCards } from './art-studies.mjs';
 import { renderAbout } from './about.mjs';
 import { purposeMessages, purposeSlot } from './home-rotation.mjs';
 import { renderVisit } from './visit-page.mjs';
@@ -171,16 +172,15 @@ const taosScenes = [
   ['acequia-475ae5b5842c', 'Gold cottonwoods reflected in an acequia'],
 ].map(([id, alt]) => ({ id, alt, src: '/assets/home-' + id + '.webp' }));
 
-function categoryStudies(city) {
-  const studies = [
-    ['landscape', 'landscape-study-card', 'Golden grasses and red hills below a blue mountain ridge'],
-    ['abstraction', 'abstract-study-card', 'Fields of terracotta, cream and ultramarine'],
-    ['ceramics', 'ceramic-study-card', 'A rounded dark vessel with a narrow opening'],
-    ['portraits', 'home-portrait-5daae1bb5288', 'A chestnut horse in profile against blocks of teal and ochre'],
-  ];
-  return `<div class="art-grid home-art-grid studies">${studies.map(([slug, file, alt]) =>
-    `<a class="art-card" href="/${city}/art/${slug}"><div class="art-image">${image('/assets/' + file + '.webp', alt, { width: 420, height: 470 })}</div>
-      <div class="art-meta"><h3>${artCategories.get(slug)}</h3></div></a>`).join('')}</div>`;
+const categoryOrders = new Map(Object.keys(cities).map(city =>
+  [city, shuffle([...artCategories.keys()], city + '/art-categories')]));
+
+function categoryStudies(city, now) {
+  const order = categoryOrders.get(city);
+  const cards = categoryCards(city, order, now);
+  return `<div class="art-grid home-art-grid studies" data-city="${city}" data-order="${order.join(' ')}">${cards.map(({ href, file, alt, title }) =>
+    `<a class="art-card" href="${href}"><div class="art-image">${image('/assets/' + file, alt, { width: 420, height: 470 })}</div>
+      <div class="art-meta"><h3>${esc(title)}</h3></div></a>`).join('')}</div>`;
 }
 
 const editorialPages = createEditorialPages({ esc,image,link,lead,save,breadcrumb });
@@ -240,7 +240,7 @@ function editorialHome(city, places, artists, editorial, mobileVisit, now, artis
     <section class="section full-section inset home-collection">
     ${heading('Art Categories', 'The Southwest in color, clay, and light', '/' + city + '/galleries', 'Galleries in ' + label)}
     <p class="study-note">Follow a ridgeline, the curve of a pot or the gaze of a portrait into the collection.</p>
-    ${categoryStudies(city)}</section>
+    ${categoryStudies(city, now)}</section>
     <section class="section full-section inset home-artists">
     ${heading('Artist Profiles', 'Featured Artists', featured.length ? '/' + city + '/artists' : artistOrigin + '/?campaign=taos-artists', featured.length ? 'All Artists' : 'Artist Submissions')}
     ${featured.length ? `<div class="artist-grid">${featured.map(artist => artistCard(artist, outline)).join('')}</div>` :

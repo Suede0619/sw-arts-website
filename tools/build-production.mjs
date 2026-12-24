@@ -1,3 +1,4 @@
+import { illustrations } from '../production/art-studies.mjs';
 import { mark } from '../production/site.mjs';
 import { routeLandmarks } from '../production/photo-credits.mjs';
 import assert from 'node:assert/strict';
@@ -98,7 +99,8 @@ const assets = { visitScript, purposeScript, icon: await versionedAsset(mark, 's
 const prototypeImages = ['gallery-hero.webp','landscape-study-card.webp',
   'abstract-study-card.webp','ceramic-study-card.webp','sage-study-card.webp'];
 const generated = [...prototypeImages, 'home-acequia-475ae5b5842c.webp','home-clay-aa4f46263af1.webp',
-  'home-courtyard-19f7c96f9ea1.webp','home-mesa-87fccefa78c8.webp','home-portrait-5daae1bb5288.webp','home-studio-f001cc81365d.webp'];
+  'home-courtyard-19f7c96f9ea1.webp','home-mesa-87fccefa78c8.webp','home-studio-f001cc81365d.webp',
+  ...Array.from(illustrations.values(), item => item.file).filter(file => !prototypeImages.includes(file))];
 for (const file of generated) {
   photoCredits.push({ image:'/assets/'+file,kind:'illustration',status:'generated',credit:'ArtSouthwest · AI-generated illustration' });
 }
@@ -127,7 +129,7 @@ const events = inventory.filter(path=>path.startsWith('/assets/event-'));
 assert.deepEqual([...photoCredits.map(row=>row.image),...events].sort(),inventory.sort(), 'Every catalog image needs one credit');
 await writeFile(new URL('photo-credits.json',output),JSON.stringify({photoCredits,events}));
 await cp(new URL('art-categories.mjs', source), new URL('art-categories.mjs', output));
-for (const file of ['site.mjs','directory-rotation.mjs','home-rotation.mjs','about.mjs','photo-credits.mjs','editorial.mjs','visit-page.mjs','visit-routing.mjs','visit-events.mjs']) await cp(new URL(file, source), new URL(file, output));
+for (const file of ['site.mjs','art-studies.mjs','directory-rotation.mjs','home-rotation.mjs','about.mjs','photo-credits.mjs','editorial.mjs','visit-page.mjs','visit-routing.mjs','visit-events.mjs']) await cp(new URL(file, source), new URL(file, output));
 await writeFile(new URL('catalog-renderer.mjs', output),
   'import { createCatalog } from "./site.mjs";\n' +
   'export const catalog = createCatalog(' + JSON.stringify(places) + ', ' + JSON.stringify(assets) + ');\n');

@@ -1,14 +1,5 @@
-export const artCategories = new Map([
-  ['landscape', 'Landscape'],
-  ['abstraction', 'Abstraction'],
-  ['ceramics', 'Ceramics'],
-  ['portraits', 'Portraits'],
-  ['sculpture', 'Sculpture'],
-  ['still-life', 'Still Life'],
-  ['photography', 'Photography'],
-  ['textiles', 'Textiles'],
-  ['jewelry', 'Jewelry'],
-]);
+import { artCategories } from './art-studies.mjs';
+export { artCategories };
 
 const normalize = value => typeof value === 'string' ? value.normalize('NFC').trim().toLowerCase().replace(/\s+/gu, ' ') : '';
 const alphabetic = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
