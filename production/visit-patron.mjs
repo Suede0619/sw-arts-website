@@ -1,3 +1,4 @@
+import { timeRange } from './time-labels.mjs';
 import {visitCategories,categoryOf,visitMarkets,profileInterests as interests} from './visit-routing.mjs';
 import {shareRoute} from './visit-share.mjs';
 
@@ -336,7 +337,7 @@ export function patron(ui,state,collection) {
         const day=new Date(date.getTime()+index*86400000).toISOString().slice(0,10);
         const stops=plan.stops.map(stop=>{
           const item=ui.stopItem(stop,city);
-          return {item,title:stop.name,address:stop.street,time:hours(stop),duration:stop.duration,
+          return {item,title:stop.name,address:stop.street,time:timeRange(stop.time,stop.endTime),duration:stop.duration,
             info:metadata([stop.travelMinutes && stop.travelMinutes+' min travel',stop.wait && stop.wait+' min until open'])};
         });
         // GPS routes can retain the form's start selection. Check the saved origin too.

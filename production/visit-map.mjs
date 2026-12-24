@@ -1,3 +1,4 @@
+import { timeText, timeRange } from './time-labels.mjs';
 const clock = new Intl.DateTimeFormat('en-CA', { timeZone:'America/Denver',
   year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
 export function localNow(now = new Date()) {
@@ -162,13 +163,13 @@ export function routeView({plan,date,label,openStop,el,button,image,stopItem,map
     if(stop) {
       const text=el('div');
       const action=button(String(index+1)+'. '+stop.name,()=>openStop(index),'stop-title');
-      text.append(el('p',stop.time+'–'+stop.endTime,'eyebrow'),action,el('p',stop.street,'visit-muted'));
+      text.append(el('p',timeRange(stop.time,stop.endTime),'stop-time'),action,el('p',stop.street,'visit-muted'));
       const transit=[stop.travelMinutes && stop.travelMinutes+' min travel',stop.wait && stop.wait+' min until open'].filter(Boolean);
       if(transit.length)text.append(el('p',transit.join(' · '),'visit-muted'));
       const photo=image(stopItem(stop));
       if(photo)row.append(photo);
       row.append(text);
-    } else row.append(el('span',time+' · '+title));
+    } else row.append(el('span',timeText(time)+' · '+title));
     list.append(row);
   }
   block.append(list);

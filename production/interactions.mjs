@@ -189,6 +189,7 @@ if (filter && filterItems.length) {
 
 const itinerary = document.querySelector('#itinerary');
 if (itinerary) {
+  const { timeRange } = await import('./time-labels.mjs');
   const result = document.querySelector('#plan-result');
   const submit = itinerary.querySelector('[type="submit"]');
   const tz = new Intl.DateTimeFormat('en-CA', {
@@ -282,10 +283,9 @@ if (itinerary) {
     const list = node('ol', '', 'itinerary-stops');
     for (const stop of plan.stops) {
       const item = node('li');
-      const finish = stop.endTime ? ' to ' + stop.endTime : '';
       const aside = [stop.travelMinutes ? stop.travelMinutes + ' min travel' : '', stop.wait ? stop.wait + ' min before opening' : ''].filter(Boolean);
       if (aside.length) item.append(node('p', aside.join(' · '), 'muted'));
-      item.append(node('strong', stop.time + finish + ' · ' + stop.name), node('p', stop.reason));
+      item.append(node('strong', timeRange(stop.time, stop.endTime) + ' · ' + stop.name), node('p', stop.reason));
       if (stop.availability) item.append(node('p', stop.availability, 'muted'));
       const actions = node('div', '', 'itinerary-actions');
       if (typeof stop.source === 'string' && stop.source.startsWith('https://')) {

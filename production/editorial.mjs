@@ -1,3 +1,4 @@
+import { timeRange } from './time-labels.mjs';
 const cityNames={ taos:'Taos','santa-fe':'Santa Fe' };
 const kinds={ exhibition:'Exhibition',opening:'Opening',event:'Event' };
 const states={ canceled:'Canceled',postponed:'Postponed',rescheduled:'Rescheduled' };
@@ -8,11 +9,7 @@ const shift=(day,n)=>new Date(dayDate(day).getTime()+n*86400000).toISOString().s
 const valid=day=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(dayDate(day).getTime())&&shift(day,0)===day;
 const dateLabel=({startDate,endDate})=>formatDate.format(dayDate(startDate))+
   (endDate&&endDate!==startDate?' – '+formatDate.format(dayDate(endDate)):'');
-const timeText=time=>{
-  const [hour,minute]=time.split(':').map(Number);
-  return (hour%12||12)+':'+String(minute).padStart(2,'0')+(hour<12?' a.m.':' p.m.');
-};
-const hoursLabel=row=>row.hours || (row.startTime ? timeText(row.startTime)+(row.endTime?' – '+timeText(row.endTime):'') : 'Check hours with the venue');
+const hoursLabel=row=>row.hours || (row.startTime ? timeRange(row.startTime,row.endTime) : 'Check hours with the venue');
 const statusLabel=row=>row.ended?'Ended':states[row.scheduleStatus];
 const available=row=>!row.ended&&!['canceled','postponed'].includes(row.scheduleStatus);
 const href=row=>'/'+row.city+'/whats-on/'+row.id;

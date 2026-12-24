@@ -377,6 +377,7 @@ test('Discover separates categories and keeps controls compact across display wi
   await page.getByRole('link',{name:'Build with Spark'}).click();
   await expect(page.locator('.spark-interests label')).toHaveText(categories);
   const form=page.locator('.spark-form');
+  await expect(form).toBeVisible();
   for(const width of [1600,768,320]){
     await page.setViewportSize({width,height:900});
     const metrics=await form.evaluate(node=>({
@@ -387,6 +388,21 @@ test('Discover separates categories and keeps controls compact across display wi
     expect(metrics.widest).toBeLessThan(metrics.form);
     expect(await page.locator('html').evaluate(node=>node.scrollWidth)).toBeLessThanOrEqual(width);
   }
+});
+
+test('Spark keeps morning and afternoon times in chronological order across noon', async ({page})=>{
+  await page.clock.setFixedTime(new Date('2026-12-29T18:15:00Z'));
+  await preview(page);
+  await page.route('https://tile.openstreetmap.org/**',route=>route.abort());
+  await page.goto('https://visit.test/routes');
+  await page.getByLabel('Visit date').fill('2026-12-29');
+  await page.getByLabel('Start time').fill('11:15');
+  await page.getByRole('button',{name:'Build route',exact:true}).click();
+  const entries=page.locator('.visit-timeline > li');
+  await expect(entries.first()).toHaveText('11:15 a.m. · Current time');
+  await expect(entries.nth(1)).toContainText('12:00 p.m. – 12:30 p.m.');
+  await expect(entries.nth(2)).toContainText('1:00 p.m. – 1:30 p.m.');
+  await expect(entries.last()).toContainText('p.m. · Estimated sunset');
 });
 
 test('Spark keeps the map and actual dates linked and reopens a named route',async({page})=>{
@@ -405,7 +421,15 @@ test('Spark keeps the map and actual dates linked and reopens a named route',asy
   expect(requests[0].interests).toEqual(['art','galleries','food']);
   expect(requests[0].preference).toContain('lunch');
   await expect(page.locator('.visit-stop > img')).toHaveCount(2);
+  const times=page.locator('.visit-stop .stop-time');
+  await expect(times).toHaveText(['12:00 p.m. – 12:30 p.m.','1:00 p.m. – 1:30 p.m.']);
+  await expect(times.first()).toHaveCSS('text-transform','none');
+  const sunset=page.locator('.visit-time-line').filter({hasText:'Estimated sunset'});
+  await expect(sunset).toHaveText(/^\d{1,2}:\d{2} p\.m\. · Estimated sunset$/);
+  await expect(sunset).toHaveCSS('font-size','18px');
+  await expect(sunset).toHaveCSS('border-top-style','none');
   await page.getByRole('button',{name:'2. Wilder Nightingale Fine Art'}).click();
+  await expect(page.getByRole('dialog')).toContainText('1:00 p.m. – 1:30 p.m.');
   await page.getByRole('button',{name:'Move to next day'}).click();
   await expect(page.getByRole('button',{name:'Fri, Apr 2, 2027'})).toHaveAttribute('aria-pressed','true');
   await page.getByRole('button',{name:'1. Wilder Nightingale Fine Art'}).click();
@@ -419,6 +443,7 @@ test('Spark keeps the map and actual dates linked and reopens a named route',asy
   await expect(page).toHaveURL('https://visit.test/saved#routes');
   await page.reload();
   await expect(page.getByRole('heading',{name:'Taos with a friend'})).toBeVisible();
+  await expect(page.locator('.route-time').first()).toContainText('12:00 p.m. – 12:30 p.m.');
   await page.getByRole('button',{name:'Open in Spark'}).click();
   await expect(page.getByRole('link',{name:'Open the route in Google Maps'})).toHaveAttribute('href',/waypoints/);
   await expect(page.getByRole('checkbox',{name:'Galleries'})).toBeChecked();
