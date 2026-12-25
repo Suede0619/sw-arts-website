@@ -2,7 +2,7 @@
 .event-range { display:none; }
 .event-calendar, .event-detail, .event-submit { padding-top:clamp(1.25rem,3vw,2.5rem); }
 :is(.event-calendar,.event-detail,.event-submit) h1 {
-  font-size:clamp(2rem,3.2vw,2.75rem); letter-spacing:-.04em; text-wrap:balance;
+  font-size:clamp(2rem,3.2vw,2.5rem); letter-spacing:-.04em; text-wrap:balance;
 }
 .event-heading, .event-controls, .event-actions, .event-dates {
   display:flex; align-items:center; flex-wrap:wrap; gap:.625rem;

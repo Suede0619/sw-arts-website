@@ -57,7 +57,7 @@
 .site-frame .concierge-launch svg { width: 1.05rem; height: 1.05rem; }
 .site-frame:has(.purpose-essay, .photo-credits, .editorial-form) > .concierge-launch { display: none; }
 
-.site-frame .hero h1 { font-size: clamp(2.5rem, 5.15vw, 5rem); letter-spacing: -.04em; }
+.site-frame .hero h1 { letter-spacing: -.04em; }
 .site-frame .hero h1 em { display: inline-block; }
 .site-frame .hero p { font-size: 1rem; line-height: 1.7; letter-spacing: -.02em; text-wrap: balance; }
 .hero-actions { gap: 1.25rem; }
@@ -190,7 +190,6 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
   .header-actions { gap: .65rem; }
   .site-frame .region-button { padding-right: .65rem; }
   .plan-link { gap: .2rem; }
-  .site-frame .hero h1 { font-size: clamp(2.5rem, 12vw, 4rem); }
   .hero-actions { gap: .75rem 1.2rem; }
   .hero-actions .button { padding-inline: 1rem; }
   .home-collection h2 { text-wrap: balance; }
@@ -273,7 +272,7 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 .detail-lead .breadcrumb a:first-child { flex: none; }
 .detail-lead .breadcrumb a:is(:hover, :focus-visible) { color: var(--clay); text-decoration-color: currentColor; }
 .work-detail .object-copy { padding-top: clamp(.25rem, 1vw, 1rem); overflow-wrap: anywhere; }
-.work-detail h1, .artist-bio h1 { margin: 0 0 .75rem; font-size: clamp(2.125rem, 3.25vw, 3rem); line-height: 1.08; letter-spacing: -.033em; text-wrap: balance; }
+.work-detail h1, .artist-bio h1 { margin: 0 0 .75rem; font-size: clamp(2.125rem, 3.25vw, 2.5rem); line-height: 1.08; letter-spacing: -.033em; text-wrap: balance; }
 .work-artist { font-size: 1.125rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
 .work-artist:hover { color: var(--clay); }
 .work-detail .facts-table { margin: 1.75rem 0 0; border-bottom: 1px solid var(--line); }
@@ -325,7 +324,7 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
 .art-checkout [data-order-receipt] dl div:last-child { font-weight:600; }
 .art-checkout [data-order-receipt] p { margin:.65rem 0; }
 .art-checkout [data-checkout-status]:not(:empty) { margin-bottom:.6rem; }
-.site-frame .page-lead h1 { font-size: clamp(2rem, 3.25vw, 2.75rem); }
+.site-frame .page-lead h1 { font-size: clamp(2rem, 3.25vw, 2.5rem); }
 
 /* Match the artist and staff controls. Keep navigation and icon-only actions compact. */
 @media(max-width:440px) { :root { --control-inline:.625rem; } }
