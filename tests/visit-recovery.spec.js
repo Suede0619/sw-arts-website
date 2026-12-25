@@ -48,6 +48,31 @@ async function preview(page, { user = true, state = {}, intercept = () => {} } =
 
 const failure = { status:503, json:{ message:'Service unavailable.' } };
 
+test('My Collection aligns artwork controls and keeps Refresh in place across tabs', async ({ page }) => {
+  const mine = [{ id:'study', title:'Study', artist:'Example', visibility:'private' }];
+  await preview(page, { intercept: key => key === 'works' ? { json:{ mine, others:[] } } : null });
+  await page.goto(base + '/saved#collection');
+  const tabs = page.getByRole('navigation', { name:'Collection sections' });
+  const filter = page.getByLabel('Filter collection');
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height:900 });
+    await byName(page,'My art').click();
+    const add = await byName(page,'Add artwork').boundingBox();
+    const select = await filter.boundingBox();
+    expect(select.y).toBe(add.y);
+    expect(select.height).toBe(add.height);
+    expect(select.x).toBeGreaterThan(add.x + add.width);
+    const gaps = [];
+    for (const tab of ['Other collectors', 'Offers']) {
+      await byName(page,tab).click();
+      const nav = await tabs.boundingBox();
+      const refresh = await byName(page,'Refresh').boundingBox();
+      gaps.push(refresh.y - nav.y - nav.height);
+    }
+    expect(gaps).toEqual([12, 12]);
+  }
+});
+
 test('a collector can retry initial loading and refresh after an interruption', async ({ page }) => {
   let fail = true;
   await preview(page, { intercept: endpoint => endpoint === 'works' && fail ? failure : null });

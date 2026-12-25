@@ -316,15 +316,16 @@ export function collections(ui, state) {
         } catch(error){if(refresh.isConnected)announce(error.message);}
         finally {refresh.disabled=false;}
       });
+      const controls=el('div',null,'visit-actions');
+      controls.append(refresh);
+      view.append(controls);
       if(section==='Other collectors') {
-        const controls=el('div',null,'visit-actions');
         const follow=button('Following',()=>{onlyFollowing=!onlyFollowing;state.refresh();});
         follow.setAttribute('aria-pressed',String(onlyFollowing));
         const items=market.others.filter(item=>!onlyFollowing||state.following().includes(item.collector));
-        controls.append(refresh,follow);
-        view.append(controls,cards(items.map(preview),other,onlyFollowing?'No shared works from collectors you follow yet.':'No other collectors have shared artwork.'));
+        controls.append(follow);
+        view.append(cards(items.map(preview),other,onlyFollowing?'No shared works from collectors you follow yet.':'No other collectors have shared artwork.'));
       } else {
-        view.append(refresh);
         for(const row of market.offers) view.append(el('p',steps[row.state]+(row.turn?' · Your turn':'')),
           button('Open offer for '+row.title,event=>thread(row,event.currentTarget).catch(error=>announce(error.message))));
         if(!market.offers.length)view.append(el('p','No offers or messages yet.'));
@@ -332,7 +333,7 @@ export function collections(ui, state) {
       return;
     }
     const demoOwned=state.session().demo?demoPurchases.map(row=>indexed.get(row.id)).filter(Boolean):[];
-    const actions=el('div',null,'visit-actions');
+    const actions=el('div',null,'visit-actions collection-actions');
     if(state.session().user) actions.append(button('Add artwork',()=>editWork(),'button'));
     else if(state.session().signInAvailable)actions.append(button('Sign in to add artwork',state.signIn,'button'));
     else actions.append(el('p','Sign-in and private uploads are unavailable in this preview.'));
