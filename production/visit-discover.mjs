@@ -177,12 +177,15 @@ export function discovery(ui,state,planner,account,data) {
       try {await state.choose(card.id,choice,animation);}
       finally {actionPending=false;view.querySelector('.visit-card,.discover-empty')?.focus({preventScroll:true});}
     };
+    const onSave=()=>choose('saved');
     const pass=button('Pass',()=>choose('passed'));
+    const save=button('Save',onSave,'button');
     pass.prepend(el('span','← '));
-    pass.querySelector('span').setAttribute('aria-hidden','true');
-    actions.append(pass,listingIcons(ui,card,{
+    save.append(el('span',' →'));
+    for(const control of [pass,save])control.querySelector('span').setAttribute('aria-hidden','true');
+    actions.append(pass,save,listingIcons(ui,card,{
       onRoute:()=>planner.add(card,card.type==='event'?lineupDay:undefined),
-      onSave:()=>choose('saved'),
+      onSave,
     }));
     let down;
     function resetDrag() {

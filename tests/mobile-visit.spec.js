@@ -475,7 +475,7 @@ test('Discover keeps event details visible once and saves persist after keyboard
   await deck.getByRole('button',{name:'Passed 1'}).click();
   await page.getByRole('button',{name:'Put back on top'}).click();
   await expect(deck.getByRole('heading',{name:exampleEvent.title})).toBeVisible();
-  await deck.getByRole('button',{name:'Save',exact:true}).click();
+  await deck.locator('.visit-deck-actions > .button').press('Enter');
   await expect(deck.getByRole('button',{name:'Saved 1'})).toBeVisible();
   await page.reload();
   await expect(deck.getByRole('button',{name:'Saved 1'})).toBeVisible();
@@ -499,19 +499,30 @@ test('Discover separates categories and keeps controls compact across display wi
     if(key==='events')await expect(card.locator('img')).toHaveCount(0);
     else await expect(card.locator('img')).toBeVisible();
     await expect(card.locator('.eyebrow')).toHaveText(['Demo artwork','Gallery','Experience','Event','Dining','Lodging'][index]);
+    const choices=card.locator('.visit-deck-actions > button');
+    await expect(choices).toHaveCount(2);
+    await expect(choices.first()).toHaveAccessibleName('Pass');
+    await expect(choices.last()).toHaveAccessibleName('Save');
+    for(const control of [choices.first(),choices.last()])await expect(control).toHaveCSS('font-weight','400');
+    await expect(choices.last()).toHaveCSS('font-size',await choices.first().evaluate(b=>getComputedStyle(b).fontSize));
+    await expect(choices.last()).toHaveCSS('color','rgb(255, 255, 255)');
+    await expect(choices.last()).toHaveCSS('background-color','rgb(51, 75, 64)');
+    await expect(card.locator('.inline-save')).toBeVisible();
     if(index>0)expect(new URL(page.url()).searchParams.get('tab')).toBe(key);
   }
-  for(const width of [320,768,1600]){
+  for(const width of [320,390,768,1600]){
     await page.setViewportSize({width,height:900});
-    const sizes=await page.locator('.visit-deck-actions').evaluate(actions=>Array.from(actions.querySelectorAll('button'),button=>({
-      width:button.offsetWidth,height:button.offsetHeight,weight:getComputedStyle(button).fontWeight,
-      padding:getComputedStyle(button).paddingInlineStart,area:actions.clientWidth
-    })));
-    const [pass,route,save]=sizes;
-    expect(pass.weight).toBe('400');
+    const [pass,save,route,bookmark]=await page.locator('.visit-deck-actions button').evaluateAll(
+      buttons=>buttons.map(button=>button.getBoundingClientRect().toJSON()));
+    expect(save.left).toBeGreaterThan(pass.right);
+    expect(save.width).toBeCloseTo(pass.width,1);
+    expect(save.height).toBe(pass.height);
+    expect(route.left).toBeGreaterThan(save.right);
+    expect(bookmark.left).toBeGreaterThan(route.right);
     expect(route.height).toBe(route.width);
-    expect(route).toEqual(save);
-    expect(pass.width+route.width+save.width).toBeLessThan(pass.area);
+    expect(bookmark.width).toBe(route.width);
+    expect(bookmark.height).toBe(route.height);
+    for(const control of [save,route,bookmark])expect(control.top).toBe(pass.top);
     expect(await page.locator('html').evaluate(node=>node.scrollWidth)).toBeLessThanOrEqual(width);
   }
   await page.getByRole('link',{name:'Build with Spark'}).click();
@@ -520,10 +531,12 @@ test('Discover separates categories and keeps controls compact across display wi
   await expect(form).toBeVisible();
   for(const width of [1600,768,320]){
     await page.setViewportSize({width,height:900});
-    const metrics=await form.evaluate(node=>({
-      form:node.clientWidth,notes:node.elements.preference.offsetWidth,
-      widest:Math.max(...Array.from(node.querySelectorAll('button'),b=>b.offsetWidth)),
-    }));
+    // The session refresh can replace the form. Read the current node and its sizes together.
+    const metrics=await page.evaluate(()=>{
+      const node=document.querySelector('.spark-form');
+      return {form:node.clientWidth,notes:node.elements.preference.offsetWidth,
+        widest:Math.max(...Array.from(node.querySelectorAll('button'),b=>b.offsetWidth))};
+    });
     expect(metrics.notes).toBeLessThanOrEqual(420);
     expect(metrics.widest).toBeLessThan(metrics.form);
     expect(await page.locator('html').evaluate(node=>node.scrollWidth)).toBeLessThanOrEqual(width);
@@ -767,7 +780,7 @@ test('Discover categories appear over the deck within the full site navigation',
 test('Saved counts guest saves from the deck and catalog and opens the saved list', async ({page}) => {
   await preview(page);
   await page.goto('https://visit.test/discover');
-  await page.locator('.visit-deck').getByRole('button',{name:'Save',exact:true}).click();
+  await page.locator('.visit-deck-actions > .button').click();
   await expect(page.locator('#plan-count')).toHaveText('1');
   await page.getByRole('link',{name:'Catalog',exact:true}).click();
   await expect(page.locator('#plan-count')).toHaveText('1');
@@ -1113,7 +1126,7 @@ test('missing and failed event photos leave usable text in Discover, Saved, rout
   await deck.getByRole('button',{name:'Passed 1'}).click();
   await check('dialog .discover-row');
   await page.keyboard.press('Escape');
-  await deck.getByRole('button',{name:'Save',exact:true}).click();
+  await deck.locator('.inline-save').click();
   await deck.getByRole('button',{name:'Saved 1'}).click();
   await check('dialog .discover-row');
   await page.keyboard.press('Escape');
