@@ -191,6 +191,7 @@ export function discovery(ui,state,planner,account,data) {
     }
     const current=el('article',null,'visit-card');
     current.dataset.kind=card.type;
+    current.dataset.listing=card.id;
     current.tabIndex=0;
     current.setAttribute('aria-label',card.title);
     current.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight');

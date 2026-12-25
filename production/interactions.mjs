@@ -1,4 +1,6 @@
 const savedKey = 'asw-saved-v2';
+const stats = document.querySelector('[data-privacy]') && import('./analytics.mjs').catch(() => null);
+function measure(...args) { stats?.then(module => module?.measure(...args)); }
 const deviceKey = 'asw-visit-device-v1';
 const legacy = location.hash.match(/^#\/(taos|santa-fe)(?:\/(artists|galleries|experiences|food|lodging|whats-on)(?:\/([a-z\d-]+)(?:\/([a-z\d-]+))?)?)?\/?$/i);
 if (legacy) location.replace('/' + legacy.slice(1).filter(Boolean).join('/'));
@@ -122,6 +124,7 @@ async function saveChange(item, session) {
         const state={...account.state,decisions};
         const {version}=await visitRequest('state',{version:account.version,state,viewer:account.user});
         if (session !== saveSession) return;
+        if (savedPaths().has(item.href) === remove) measure(remove ? 'unsave' : 'save', item.href);
         account={...account,state,version};
         updateButtons();
         announce(remove?'Removed from Saved.':'Saved to your account.');
@@ -149,6 +152,7 @@ async function saveChange(item, session) {
   } catch { announce('This browser could not store the change.');return; }
   updateButtons();
   savedView();
+  measure(exists ? 'unsave' : 'save', item.href);
   announce(exists ? 'Removed from your plan.' : 'Saved to your plan.');
 }
 
@@ -352,6 +356,7 @@ if (itinerary) {
         const title = name.value.trim() || 'Taos visit · ' + input.date;
         const savedPlan = { id: crypto.randomUUID(), name: title, input, plan };
         if (!savePlans([savedPlan, ...records])) return;
+        measure('route_save', undefined, 'spark');
         button.textContent = 'Route saved';
         button.disabled = true;
         name.readOnly = true;
@@ -381,6 +386,7 @@ if (itinerary) {
       if (swap && !plan.stops.length) {
         renderPlan(currentPlan, plan.note);
       } else {
+        if (plan.stops.length) measure('route_build', undefined, 'spark');
         currentPlan = plan;
         brief = JSON.stringify(input);
         renderPlan(plan);
@@ -643,6 +649,7 @@ if (inquiryForm) {
         if (result.fields?.phone) inquiryForm.elements.namedItem('phone').focus();
         return;
       }
+      measure('inquiry', location.pathname);
       inquiryForm.reset();
       inquiryForm.hidden = toggle.hidden = true;
       confirmation.textContent = 'Thank you. We received your request and will call you about this work.';
@@ -745,6 +752,7 @@ if (artCheckout) {
       if(url.protocol!=='https:' || url.host!=='checkout.stripe.com' || url.username || url.password) {
         throw new Error('Stripe did not return a valid sandbox link.');
       }
+      measure('checkout', location.pathname);
       location.assign(url.href);
     } catch (error) {
       status.textContent=error.message;

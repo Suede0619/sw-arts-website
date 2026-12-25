@@ -1,5 +1,7 @@
 # ArtSouthwest website
 
+Keep visitor analytics optional. Only send allowed actions with public listing paths after consent. A failed action, redraw or sync must never generate a second save. Keep Google Tag Manager behind the separate Google Analytics choice on eligible live public pages. Honor withdrawal and browser privacy signals. Test with intercepted traffic and fictional preferences. Keep personal planning totals local to the visitor’s Overview.
+
 Cap every H1 at 2.5rem (40px at the default root size). Keep smaller responsive sizes and respect browser text settings. Check the homepage, directories, detail pages, calendar and planner at phone and desktop widths.
 
 Place every listing bookmark at the bottom right of its card, detail actions or individual showtime row. Keep the icon off the photo. Use the Save tooltip and place the same-size Add to route icon on its left for eligible listings. Artists and works need approved public visit addresses. Check the work’s own viewing selections. Never use private notes, an appointment contact, a seller or a city as a destination. Check wrapped titles, narrow screens and the saved state after reload.

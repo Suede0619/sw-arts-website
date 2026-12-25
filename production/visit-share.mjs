@@ -34,7 +34,7 @@ async function coverFile(item,signal){
   }catch{ /* Native sharing also works with text alone. */ }
 }
 
-export function shareRoute(ui,title,days){
+export function shareRoute(ui,title,days,onShare=()=>{}){
   const {el,open,field,listingPhoto,button}=ui;
   const content=el('div',null,'route-share'),controls=el('div',null,'visit-actions');
   const text=shareText(title,days);
@@ -52,6 +52,7 @@ export function shareRoute(ui,title,days){
           if(cover.credit)payload.text+='\n\nPhoto Credits · '+new URL('/photo-credits',listingURL(cover)).href;
         }
         await navigator.share(payload);
+        onShare();
       }catch(error){
         if(error.name!=='AbortError')report.textContent='Sharing failed. Choose email, text message or copy.';
       }
@@ -62,8 +63,9 @@ export function shareRoute(ui,title,days){
   const sms=el('a','Text message','button secondary');
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform==='MacIntel' && navigator.maxTouchPoints>1;
   sms.href='sms:'+(ios?'&':'?')+'body='+encodeURIComponent(text);
+  for(const control of [email,sms])control.addEventListener('click',onShare);
   controls.append(email,sms,button('Copy',async()=>{
-    try{await navigator.clipboard.writeText(text);report.textContent='Route copied.';}
+    try{await navigator.clipboard.writeText(text);onShare();report.textContent='Route copied.';}
     catch {
       const area=field('textarea','route',text,{readonly:'',rows:6,'aria-label':'Route to copy'});
       report.replaceChildren('Copy the selected text.',area);area.focus();area.select();

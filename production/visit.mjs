@@ -1,3 +1,4 @@
+import { measure, measureChanges } from './analytics.mjs';
 import { canRoute, listingIcons } from './listing-icons.mjs';
 import { timeRange } from './time-labels.mjs';
 import { discovery } from './visit-discover.mjs';
@@ -283,6 +284,7 @@ async function apply(change) {
       if (Array.isArray(saved)) store('asw-saved-v2', saved.filter(item => item?.href !== change.choice[0]));
     }
     if (!persisted && !change.choice) return Promise.reject(new Error('This browser couldn’t save the change.'));
+    if (persisted) measureChanges(currentState(),next,change,stopItem);
     restore(next); return Promise.resolve(persisted);
   }
   const viewer=session.user.id, load=sessionLoad;
@@ -294,6 +296,7 @@ async function apply(change) {
       try {
         const saved=await request('/visit-app/state',{method:'PUT',payload:{state:next,version,viewer}});
         if (!currentViewer()) return;
+        measureChanges(currentState(),next,change,stopItem);
         version=saved.version; restore(next);
         return;
       } catch(error) {
@@ -585,6 +588,7 @@ async function build({first,swap,move,bring}={}) {
     plannedInput={...input,city:routeCity};plannedDate=date;
     activeDay=move?'Tomorrow':'Today';
     if (!next.stops.length && !following?.stops.length) return next.note;
+    measure('route_build',undefined,'spark');
     return '';
   } catch(error) {
     if(generation===revision) {today=previousToday; tomorrow=previousTomorrow;}
