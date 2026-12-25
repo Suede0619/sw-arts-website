@@ -1,16 +1,43 @@
 import { listingIcons } from './listing-icons.mjs';
 import { visitCategories, categoryOf, visitMarkets } from './visit-routing.mjs';
 import { when } from './visit-patron.mjs';
+import { visitDates } from './visit-events.mjs';
+
+// Shuffle a copy once per deck. A swipe or a session refresh must not reorder the rest.
+function shuffle(cards) {
+  const deck=cards.slice();
+  for(let i=deck.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [deck[i],deck[j]]=[deck[j],deck[i]];
+  }
+  return deck;
+}
+
+function byStart(a,b) {
+  return (a.start||'').localeCompare(b.start||'') || (a.time||'').localeCompare(b.time||'');
+}
 
 export function discovery(ui,state,planner,account,data) {
   const {el,button,field,choices,labeled,link,open,dialog,view,heading,listingPhoto,money}=ui;
   const cities=Object.entries(visitMarkets).map(([id,market])=>[id,market.name]);
-  let actionPending=false, pinned, lineupDay='', offlineTab;
+  const decks=new Map();
+  let actionPending=false, pinned, offlineTab;
+  let lineupDay='', lineupEnd='';
+
+  function setDay(day) {
+    lineupDay=lineupEnd=day;
+    if(!data.standalone)history.replaceState(null,'',href('events'));
+    state.refresh();
+  }
 
   function href(category) {
     if(data.standalone)return '#now';
     const url=new URL(state.href('now'),location.origin);
     url.searchParams.set('tab',category);
+    if(category==='events' && lineupDay) {
+      url.searchParams.set('day',lineupDay);
+      if(lineupEnd!==lineupDay)url.searchParams.set('until',lineupEnd);
+    }
     return url.pathname+url.search;
   }
   function select(category,replace=false) {
@@ -80,16 +107,19 @@ export function discovery(ui,state,planner,account,data) {
       const day=field('input','lineup',lineupDay,{type:'date',min:state.now()});
       day.onchange=()=>{
         if(!day.reportValidity())return;
-        lineupDay=day.value;
-        state.refresh();
+        setDay(day.value);
         view.querySelector('[name=lineup]')?.focus({preventScroll:true});
       };
       bar.append(labeled('Filter by date',day));
-      if(lineupDay)bar.append(button('All dates',()=>{lineupDay='';state.refresh();}));
+      if(lineupEnd!==lineupDay) {
+        const end=new Date(lineupEnd+'T12:00Z');
+        bar.append(el('span','Through '+end.toLocaleDateString('en-US',{dateStyle:'medium',timeZone:'UTC'})));
+      }
+      if(lineupDay)bar.append(button('All dates',()=>setDay('')));
     }
     const summary=el('div',null,'discover-remaining');
     summary.append(el('span',count+(count===1?' card left':' cards left'),'visit-deck-count'),
-      link('View Calendar','/'+state.city()+'/whats-on'+(active==='events'&&lineupDay?'?day='+lineupDay+'&until='+lineupDay:''),'button secondary'));
+      link('View Calendar','/'+state.city()+'/whats-on'+(active==='events'&&lineupDay?'?day='+lineupDay+'&until='+lineupEnd:''),'button secondary'));
     bar.append(summary);
     return bar;
   }
@@ -130,11 +160,23 @@ export function discovery(ui,state,planner,account,data) {
       :data.standalone?offlineTab:new URLSearchParams(location.search).get('tab');
     const active=visitCategories.find(([id])=>id===(requested==='lineup'?'events':requested))?.[0]
       ||visitCategories.find(([id])=>items.some(item=>categoryOf(item)===id))?.[0]||'art';
-    const cards=items.filter(item=>categoryOf(item)===active &&
-      (active!=='events'||!lineupDay||item.start<=lineupDay&&(item.end||item.start)>=lineupDay));
-    const unseen=cards.filter(item=>!state.decisions()[item.id]);
-    // Keep the calendar's order. In other decks, show photographed listings before samples.
-    if(active!=='events')unseen.sort((a,b)=>Number(!!a.demo)-Number(!!b.demo)||Number(!!b.image)-Number(!!a.image));
+    let cards=items.filter(item=>categoryOf(item)===active);
+    let ordered;
+    if(active==='events') {
+      // The feed can prioritize featured events. Always use the latest dates here.
+      if(!data.standalone) {
+        const dates=visitDates(new URLSearchParams(location.search),state.now());
+        lineupDay=dates.day;
+        lineupEnd=dates.until;
+      }
+      if(lineupDay)cards=cards.filter(item=>item.start<=lineupEnd && (item.end||item.start)>=lineupDay);
+      ordered=cards.sort(byStart);
+    } else {
+      const key=city+'/'+active;
+      if(!decks.has(key))decks.set(key,shuffle(cards));
+      ordered=decks.get(key);
+    }
+    const unseen=ordered.filter(item=>!state.decisions()[item.id]);
     const card=unseen.find(item=>item.id===pinned)||unseen[0];
     heading('Discover '+visitMarkets[city].name,'Swipe right to save, left to pass.');
     const deck=el('div',null,'visit-deck');

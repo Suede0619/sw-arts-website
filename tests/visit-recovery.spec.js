@@ -95,12 +95,15 @@ test('a collector can retry initial loading and refresh after an interruption', 
 test('returning from the catalog updates the guest deck along with its count', async ({ page }) => {
   await preview(page, { user:false });
   await page.goto(base + '/discover?tab=galleries');
-  await expect(page.locator('.visit-card h2')).toHaveText('First');
-  await page.evaluate(href => {
-    localStorage.setItem('asw-saved-v2',JSON.stringify([{ href, title:'First' }]));
+  const heading=page.locator('.visit-card h2');
+  const title=await heading.innerText();
+  const index=places.findIndex(place=>place.name===title);
+  expect(index).toBeGreaterThanOrEqual(0);
+  await page.evaluate(saved => {
+    localStorage.setItem('asw-saved-v2',JSON.stringify([saved]));
     window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted:true }));
-  }, hrefs[0]);
-  await expect(page.locator('.visit-card h2')).toHaveText('Second');
+  }, {href:hrefs[index],title});
+  await expect(heading).toHaveText(places[1-index].name);
   await expect(byName(page, 'Saved 1')).toBeVisible();
 });
 
