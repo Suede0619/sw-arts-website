@@ -6,7 +6,7 @@ main:has(> .visit-shell) { min-height: 0; }
 .visit-top [data-visit-catalog] { display:inline-flex; align-items:center; gap:.5rem; min-height:31px; color:var(--forest); }
 .visit-top [data-visit-catalog]::before { content:""; width:.45rem; height:.45rem; border:solid currentColor; border-width:0 0 1px 1px; transform:rotate(45deg); }
 .visit-top [data-visit-catalog]:hover { text-decoration:underline; text-underline-offset:.2em; }
-.visit-view h1 { font-size: clamp(2.4rem,8vw,4rem); line-height: 1.1; margin: 1.4rem 0 .6rem; }
+.visit-view h1 { line-height: 1.1; margin: 1.4rem 0 .6rem; }
 .visit-view h2 { font-size: 1.45rem; margin: 1.25rem 0 .55rem; }
 .visit-view p, .visit-dialog p { line-height: 1.5; margin-block: .55rem; }
 .visit-top button,.visit-view button,.visit-dialog button { min-height: 31px; }
@@ -104,7 +104,7 @@ main:has(> .visit-shell) { min-height: 0; }
 .visit-shell { width:100%; max-width:var(--max); min-width:0; padding-bottom:1.25rem; overflow-wrap:anywhere; }
 .visit-shell :is(.visit-top,.visit-status,.visit-view) { margin-inline:0; min-width:0; }
 .visit-top [data-visit-catalog] { margin-inline-end:auto; }
-.visit-view h1 { margin-block:clamp(1rem,2vw,1.7rem) 1rem; font-size:clamp(2rem,3.3vw,2.75rem); letter-spacing:-.035em; }
+.visit-view h1 { margin-block:clamp(1rem,2vw,1.7rem) 1rem; font-size:clamp(2rem,3.3vw,2.5rem); letter-spacing:-.035em; }
 .visit-view h2 { font-size:clamp(1.55rem,2.2vw,2rem); line-height:1.17; letter-spacing:-.025em; }
 .visit-view h3,.collection-editor h3 { font:400 1.38rem/1.2 var(--serif); margin:.65rem 0; }
 .visit-view :is(button,a), .visit-dialog button { font-weight:400; }

@@ -54,7 +54,7 @@ test('venue names sit under red area labels beside the image and above a short r
     for (const width of [1440, 320]) {
       await page.setViewportSize({ width, height: 920 });
       const title = page.locator('.place-detail-copy h1');
-      await expect(title).toHaveCSS('font-size', '48px');
+      await expect(title).toHaveCSS('font-size', '40px');
       const heading = await title.boundingBox();
       const photo = await page.locator('.place-detail-art').boundingBox();
       if (width === 1440) expect(heading.x).toBeGreaterThanOrEqual(photo.x + photo.width);
@@ -65,6 +65,25 @@ test('venue names sit under red area labels beside the image and above a short r
         return { label: label.color, width: rule.width, color: rule.backgroundColor, overflow: document.documentElement.scrollWidth > innerWidth };
       });
       expect(styles).toEqual({ label: 'rgb(138, 68, 50)', width: '48px', color: 'rgb(138, 68, 50)', overflow: false });
+    }
+  }
+});
+
+test('page titles respect the 2.5rem ceiling and directory headings still scale', async ({ page }) => {
+  await page.route('**/*', route => route.abort());
+  for (const path of ['/santa-fe', '/taos/galleries', '/about']) {
+    await page.setContent(catalog.render(path).html);
+    for (const sheet of ['dist/styles.css', 'production/layout.css', 'production/about.css']) {
+      await page.addStyleTag({ path: sheet });
+    }
+    const title = page.locator('main h1');
+    await page.setViewportSize({ width: 1680, height: 900 });
+    await expect(title).toHaveCSS('font-size', '40px');
+    if (path === '/taos/galleries') {
+      for (const [width, size] of [[1100, '35.75px'], [390, '32px']]) {
+        await page.setViewportSize({ width, height: 900 });
+        await expect(title).toHaveCSS('font-size', size);
+      }
     }
   }
 });
