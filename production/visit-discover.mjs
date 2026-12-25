@@ -48,7 +48,7 @@ export function discovery(ui,state,planner,account,data) {
       const row=el('article',null,'discover-row');
       const body=el('div');
       const actions=el('div',null,'visit-actions');
-      actions.append(button('Put back on top',async()=>{
+      actions.append(button('Return to deck',async()=>{
         pinned=card.id;
         await state.choose(card.id,null);
         dialog.close();
