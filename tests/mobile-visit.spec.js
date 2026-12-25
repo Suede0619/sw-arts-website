@@ -293,7 +293,7 @@ test('phone homepage opens Discover and a touch drag previews and records both c
   await swipe(-1);
   await expect(deck.getByRole('button',{name:'Passed 1'})).toBeVisible();
   await deck.getByRole('button',{name:'Saved 1'}).click();
-  await page.getByRole('button',{name:'Put back on top'}).click();
+  await page.getByRole('button',{name:'Return to deck'}).click();
 
   await expect(deck.locator('h2')).toHaveText(first);
   await expect(deck.getByRole('link',{name:'View listing'})).toBeVisible();
@@ -515,7 +515,7 @@ test('Discover keeps event details visible once and saves persist after keyboard
   await deck.getByRole('button',{name:'All dates'}).click();
   await deck.locator('.visit-card').press('ArrowLeft');
   await deck.getByRole('button',{name:'Passed 1'}).click();
-  await page.getByRole('button',{name:'Put back on top'}).click();
+  await page.getByRole('button',{name:'Return to deck'}).click();
   await expect(deck.getByRole('heading',{name:exampleEvent.title})).toBeVisible();
   await deck.locator('.visit-deck-actions > .button').press('Enter');
   await expect(deck.getByRole('button',{name:'Saved 1'})).toBeVisible();
