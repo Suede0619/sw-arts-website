@@ -195,7 +195,8 @@ for (const [city, label] of Object.entries(markets)) {
     await expect(page.locator('main')).not.toContainText('Secrets of the Southwest');
     await expect(page.locator('h1')).toHaveText('Explore ' + label);
     const suffix = city === 'taos' ? '' : '?city=santa-fe';
-    expect(await links(page.locator('.hero-actions .button'))).toEqual(['/routes' + suffix, '/discover' + suffix]);
+    const plan = '/' + city + '/plan-route';
+    expect(await links(page.locator('.hero-actions .button'))).toEqual([plan, '/discover' + suffix]);
     await expect(page.locator('.hero-actions .secondary')).toHaveText('Discover');
     const cards = page.locator('.home-collection .art-card');
     const paths = await links(cards);
@@ -217,7 +218,6 @@ for (const [city, label] of Object.entries(markets)) {
     expect(await links(page.locator('.home-planning article .button'))).toEqual([
       '/saved' + suffix + '#saved', '/routes' + suffix, '/discover' + suffix,
     ]);
-    const plan = '/' + city + '/plan-route';
     await expect(page.locator('.header-actions > .plan-link')).toHaveAttribute('href', plan);
     await expect(page.locator('.header-actions > .plan-link + .account-link')).toHaveText('My ArtSouthwest');
     await expect(page.locator('.home-planning .eyebrow')).toHaveText('PLAN YOUR ROUTE');

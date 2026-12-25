@@ -314,7 +314,7 @@ test('Santa Fe discovery stays in the selected city through navigation and plann
   await page.goto('https://visit.test/santa-fe/galleries');
   await expect(page.locator('.ask-band').getByRole('link',{name:'Create a route'})).toHaveAttribute('href','/routes?city=santa-fe');
   await page.goto('https://visit.test/santa-fe');
-  await expect(page.locator('.hero-actions').getByRole('link',{name:'Create a route'})).toHaveAttribute('href','/routes?city=santa-fe');
+  await expect(page.locator('.hero-actions').getByRole('link',{name:'Create a route'})).toHaveAttribute('href','/santa-fe/plan-route');
   await page.locator('.hero-actions').getByRole('link',{name:'Discover'}).click();
   await expect(page).toHaveURL('https://visit.test/discover?city=santa-fe');
   await page.locator('.discover-tabs').getByRole('link',{name:'What’s On'}).click();
@@ -690,6 +690,11 @@ test('catalog navigation, city headings and tab titles stay aligned', async ({ p
     const header = page.locator('.site-header');
     expect(await header.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await page.locator('.hero-actions').getByRole('link',{name:'Create a route'}).click();
+    await expect(page).toHaveURL('https://visit.test/' + city + '/plan-route');
+    await expect(page.locator('.home-planning h1')).toHaveText('A Day in ' + name);
+    const actions = page.locator('.home-planning').getByRole('link');
+    await expect(actions).toHaveText(['Open Saved', 'Try Spark', 'Start swiping']);
+    await page.getByRole('link',{name:'Try Spark'}).click();
     await expect(page.locator('#visit-view h1')).toHaveText('Build a route with Spark');
     await expect(page.locator('.spark-form button.button')).toHaveCSS('font-weight', '400');
     await expect(page.getByRole('combobox',{name:'Explore a city'})).toHaveValue(city);
