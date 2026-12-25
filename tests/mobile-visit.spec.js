@@ -1021,6 +1021,8 @@ test('Saved builds editable manual routes alongside Spark routes in visit date o
   await expect(routes.locator('li:visible')).toHaveCount(3);
   for(const width of [320,390,768,1200,1600]){
     await page.setViewportSize({width,height:820});
+    await expect(manual).toHaveCSS('font-size','24px');
+    await expect(spark).toHaveCSS('font-size','24px');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
   await page.locator('.patron-nav').getByRole('link',{name:'Saved'}).click();
