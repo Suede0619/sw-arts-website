@@ -59,7 +59,7 @@ function savedView() {
 
 // Guest visitors can save from either the catalog or the discovery cards.
 const buttons = [...document.querySelectorAll('[data-save]')];
-const usesCollection = document.querySelector('.plan-link')?.hash === '#saved';
+const usesCollection = Boolean(document.querySelector('[data-visit-enabled]'));
 let account, queue;
 // A cached page can resume with a different visitor while earlier requests finish.
 let saveSession = 0;
@@ -101,10 +101,8 @@ function savedPaths() {
   return paths;
 }
 function updateButtons() {
-  // The visit app has its own live count, including signed-in saves.
   if (document.querySelector('[data-visit-app]')) return;
   const paths = savedPaths();
-  document.querySelector('#plan-count').textContent = paths.size > 99 ? '99+' : paths.size;
   for (const button of buttons) {
     const active = paths.has(button.dataset.save);
     button.setAttribute('aria-pressed', String(active));

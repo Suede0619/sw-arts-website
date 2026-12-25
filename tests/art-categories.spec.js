@@ -88,7 +88,7 @@ test('visitors can narrow a category, save, clear the filter, follow the artwork
   await page.goForward();
   await expect(dropdown).toHaveValue('oil');
   await page.getByRole('button', { name: /Save Rain/ }).click();
-  await expect(page.locator('#plan-count')).toHaveText('1');
+  await expect(page.getByRole('button', { name: /Remove Rain/ })).toHaveAttribute('aria-pressed', 'true');
   await dropdown.selectOption('');
   await expect(page).toHaveURL(/\/taos\/art\/landscape$/);
   await expect(page.getByRole('button', { name: /Remove Rain/ })).toHaveAttribute('aria-pressed', 'true');
@@ -130,7 +130,7 @@ test('directory search works without accents and recovers from no matches by key
   await search.fill(' CANON ');
   await expect(cards.locator('h3')).toHaveText(['Cliffs']);
   await cards.getByRole('button', { name: /Save Cliffs/ }).click();
-  await expect(page.locator('.plan-link')).toHaveAccessibleName('Saved 1');
+  await expect(cards.getByRole('button', { name: /Remove Cliffs/ })).toHaveAttribute('aria-pressed', 'true');
   await search.fill('no such work');
   await expect(cards).toHaveCount(0);
   const clear = page.getByRole('button', { name: 'Clear search' });
