@@ -1,4 +1,5 @@
 import { timeRange } from './time-labels.mjs';
+import { validDay, visitDates } from './visit-events.mjs';
 const cityNames={ taos:'Taos','santa-fe':'Santa Fe' };
 const kinds={ exhibition:'Exhibition',opening:'Opening',event:'Event' };
 const states={ canceled:'Canceled',postponed:'Postponed',rescheduled:'Rescheduled' };
@@ -6,7 +7,6 @@ const dateText=date=>new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{mon
 const formatDate=new Intl.DateTimeFormat('en-US',{ weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC' });
 const dayDate=day=>new Date(day+'T12:00:00Z');
 const shift=(day,n)=>new Date(dayDate(day).getTime()+n*86400000).toISOString().slice(0,10);
-const valid=day=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(dayDate(day).getTime())&&shift(day,0)===day;
 const dateLabel=({startDate,endDate})=>formatDate.format(dayDate(startDate))+
   (endDate&&endDate!==startDate?' – '+formatDate.format(dayDate(endDate)):'');
 const hoursLabel=row=>row.hours || (row.startTime ? timeRange(row.startTime,row.endTime) : 'Check hours with the venue');
@@ -24,10 +24,7 @@ export function calendarSuffix(start,end) {
 export function calendarRange(editorial,query) {
   const today=editorial.day||todayInNM();
   const last=editorial.through||shift(today,366);
-  const from=query.get('day');
-  const to=query.get('until');
-  const day=valid(from)&&from>=today&&from<=last ? from : '';
-  const until=day&&valid(to)&&to>=day&&to<=last ? to : day;
+  const {day,until}=visitDates(query,today,last);
   const dow=dayDate(today).getUTCDay();
   const weekend=shift(today,dow<5?5-dow:0);
   const presets=[['Upcoming','',''],['Today',today,today],[dow===0?'Next weekend':'This weekend',weekend,shift(today,7-dow)],['Next 7 days',today,shift(today,6)]];
@@ -112,13 +109,16 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
   }
   function calendar(city,editorial,{today,last,day,until,presets}) {
     const home='/'+city+'/whats-on';
+    const swipe=new URLSearchParams({city,tab:'events'});
+    if(day)swipe.set('day',day);
+    if(until!==day)swipe.set('until',until);
     const rows=(editorial.upcoming||editorial.week||[]).filter(row=>row.city===city&&available(row)&&
       row.startDate<=(until||last)&&(row.endDate||row.startDate)>=(day||today))
       .sort((a,b)=>Number(a.kind==='exhibition')-Number(b.kind==='exhibition')||
         (a.startDate+(a.startTime||'')).localeCompare(b.startDate+(b.startTime||''))||a.title.localeCompare(b.title));
     return wrap(`<div class="event-calendar">
       <div class="event-heading"><h1>What’s On in ${cityNames[city]}</h1>
-        <div class="event-actions">${link('/discover?city='+city+'&tab=events','Swipe events','button secondary')}
+        <div class="event-actions">${link('/discover?'+swipe,'Swipe events','button secondary')}
         ${link('/submit-event?city='+city,'Submit an event','button secondary')}
         ${editorial.issueList?.length?link('/weekly','Weekly roundup'):''}</div></div>
       <nav class="tabs" aria-label="Calendar city">${Object.entries(cityNames).map(([key,label])=>
@@ -142,7 +142,7 @@ export function createEditorialPages({esc,image,link,lead,save,breadcrumb}) {
     const openings=(editorial.upcoming||editorial.week||[]).filter(item=>item.relatedId===row.id);
     const today=editorial.day||todayInNM();
     const day=query.get('day');
-    const when=valid(day)&&day>=today&&day<=row.endDate?day:today;
+    const when=validDay(day)&&day>=today&&day<=row.endDate?day:today;
     return wrap(`<div class="event-detail">${breadcrumb(city,'/'+city+'/whats-on','What’s On')}
       <div class="place-detail-hero">${editorialImage(row,{detail:true})}
       <div class="event-copy"><span class="eyebrow">${kinds[row.kind]||'Event'}</span>

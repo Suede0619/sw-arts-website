@@ -16,7 +16,7 @@ test.beforeAll(async()=>{
   renderer=(await import(new URL('catalog-renderer.mjs',root))).catalog;
 });
 
-async function preview(page,{published=[],artCheckout=false,events=[exampleEvent],onPlan=()=>{}}={}) {
+async function preview(page,{published=[],artCheckout=false,mobileDemo=true,events=[exampleEvent],onPlan=()=>{}}={}) {
   await page.setViewportSize({width:375,height:815});
   await page.route('https://visit.test/**',async handler=>{
     const url=new URL(handler.request().url());
@@ -45,7 +45,7 @@ async function preview(page,{published=[],artCheckout=false,events=[exampleEvent
         stops:chosen.map((stop,index)=>({...stop,time:index?'13:00':'12:00',endTime:index?'13:30':'12:30',duration:30,
           travelMinutes:10,wait:0,reason:'Fixture visit',availability:'Fixture hours'})),map:'https://www.google.com/maps/dir/?api=1'}});
     }
-    const result=renderer.render(path,published,{mobileVisit:true,mobileDemo:true,artCheckout,editorial:{week:events},query:url.searchParams});
+    const result=renderer.render(path,published,{mobileVisit:true,mobileDemo,artCheckout,editorial:{week:events},query:url.searchParams});
     return handler.fulfill({status:result.status,body:result.html,contentType:'text/html'});
   });
 }
@@ -527,6 +527,64 @@ test('Discover keeps event details visible once and saves persist after keyboard
   expect(await page.locator('html').evaluate(node=>node.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
+test('Discover shuffles each deck once and only offers visits for art with a public address',async({page})=>{
+  const artist={slug:'studio',city:'Taos',name:'Printmaker',visit:{studio:{address:'1 Test Lane',hours:'Friday'}},
+    works:[['river',['studio']],['sun',[]]].map(([id,viewAt])=>({id,title:id,images:[{id}],viewAt}))};
+  const contact={slug:'contact',city:'Taos',name:'By appointment',visit:{studio:{email:'art@example.test'}}};
+  await preview(page,{published:[artist,contact],mobileDemo:false});
+  // Swap each successive card with the first, then change the draw for other decks.
+  await page.addInitScript(()=>{ Math.random=()=>0; });
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('https://visit.test/discover?tab=art');
+  const card=page.locator('.visit-card');
+  await expect(card.locator('h2')).toHaveText('sun');
+  await page.evaluate(()=>{ Math.random=()=>0.999; });
+  const select=name=>page.locator('.discover-tabs').getByRole('link',{name}).click();
+  await select('Lodging');
+  await expect(card.locator('.eyebrow')).toHaveText('Lodging');
+  await select('Art & Artists');
+  for(const [title,route] of [['sun',false],['Printmaker',true],['By appointment',false],['river',true]]) {
+    await expect(card.locator('h2')).toHaveText(title);
+    await expect(card.locator('.inline-save')).toBeVisible();
+    await expect(card.locator('.inline-route')).toHaveCount(route?1:0);
+    await card.press('ArrowRight');
+  }
+  await expect(page.locator('.visit-deck-count')).toHaveText('0 cards left');
+  await expect(page.getByRole('button',{name:'Saved 4'})).toBeVisible();
+});
+
+test('Discover orders events by date and time across calendar ranges, single dates and all dates',async({page})=>{
+  const event=(id,date,time,end=date)=>({...exampleEvent,id,title:id,startDate:date,endDate:end,startTime:time});
+  const from='2027-04-03',through='2027-04-04';
+  await preview(page,{events:[
+    event('late','2027-04-05','13:00'),event('afternoon',from,'14:00'),event('tomorrow',through,'09:00'),
+    event('morning',from,'10:00'),event('ongoing','2027-04-02','09:00',from),event('early','2027-04-01','13:00'),
+  ]});
+  await page.goto('https://visit.test/taos/whats-on?day='+from+'&until='+through);
+  await page.getByRole('link',{name:'Swipe events'}).click();
+  const deck=page.locator('.visit-deck'), count=deck.locator('.visit-deck-count');
+  await expect(count).toHaveText('4 cards left');
+  await expect(deck.getByRole('link',{name:'View Calendar'})).toHaveAttribute('href',page.url().split('/discover')[0]+'/taos/whats-on?day='+from+'&until='+through);
+  await expect(deck.locator('h2')).toHaveText('ongoing');
+  await deck.getByLabel('Filter by date').fill(through);
+  await expect(count).toHaveText('1 card left');
+  await expect(deck.locator('h2')).toHaveText('tomorrow');
+  await deck.getByLabel('Filter by date').fill(from);
+  await page.reload();
+  await expect(count).toHaveText('3 cards left');
+  for(const title of ['ongoing','morning','afternoon']) {
+    await expect(deck.locator('h2')).toHaveText(title);
+    await deck.locator('.visit-card').press('ArrowLeft');
+  }
+  await expect(count).toHaveText('0 cards left');
+  await deck.getByRole('button',{name:'All dates'}).click();
+  for(const title of ['early','tomorrow','late']) {
+    await expect(deck.locator('h2')).toHaveText(title);
+    await deck.locator('.visit-card').press('ArrowLeft');
+  }
+  await expect(count).toHaveText('0 cards left');
+});
+
 test('Discover separates categories and keeps controls compact across display widths',async({page})=>{
   await preview(page);
   await page.goto('https://visit.test/discover');
@@ -540,7 +598,7 @@ test('Discover separates categories and keeps controls compact across display wi
     const card=page.locator('.visit-deck .visit-card');
     if(key==='events')await expect(card.locator('img')).toHaveCount(0);
     else await expect(card.locator('img')).toBeVisible();
-    await expect(card.locator('.eyebrow')).toHaveText(['Demo artwork','Gallery','Experience','Event','Dining','Lodging'][index]);
+    await expect(card.locator('.eyebrow')).toHaveText([/^Demo (artwork|artist)$/,'Gallery','Experience','Event','Dining','Lodging'][index]);
     const choices=card.locator('.visit-deck-actions > button');
     await expect(choices).toHaveCount(2);
     await expect(choices.first()).toHaveAccessibleName('Pass');
@@ -705,12 +763,20 @@ test('Discover art deck offers demo checkout without the old voice dialog',async
   await preview(page);
   await page.goto('https://visit.test/discover?tab=art');
   await expect(page.getByRole('button',{name:/Open Spark|Ask Spark|Record/})).toHaveCount(0);
+  const card=page.locator('.visit-card');
+  await card.waitFor();
+  while(await card.getAttribute('data-kind')==='artist') {
+    const previous=await card.locator('h2').innerText();
+    await card.press('ArrowLeft');
+    await expect(card.locator('h2')).not.toHaveText(previous);
+  }
+  const title=await card.locator('h2').innerText();
   await page.getByRole('button',{name:'Demo checkout'}).click();
   await page.getByRole('button',{name:'Add demo purchase'}).click();
   await openSaved(page);
   await page.getByRole('link',{name:'My Collection'}).click();
   await page.getByRole('button',{name:'Purchases',exact:true}).click();
-  await expect(page.getByText(/High Desert Study.*Demo purchase/)).toBeVisible();
+  await expect(page.locator('.visit-panel').filter({hasText:title})).toContainText('Demo purchase');
 });
 
 test('catalog navigation, city headings and tab titles stay aligned', async ({ page }) => {
