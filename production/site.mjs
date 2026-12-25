@@ -19,6 +19,7 @@ const routes = new Map([['galleries', 'gallery'], ['experiences', 'experience'],
 const placeSections = Object.fromEntries([...routes].map(([view, category]) => [category, view]));
 const cityTitle = (view, city) => (view === 'artists' ? 'Artists' : sections[view]) + ' in ' + cities[city];
 const routeLabel = 'Create a route';
+const planRouteHref = city => '/' + city + '/plan-route';
 const cityPattern = /^(taos|santa-fe)$/;
 export const mark = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" color="#8a4432" stroke="currentColor" class="sun-mark" viewBox="0 0 48 40" aria-hidden="true" stroke-linecap="round" stroke-width="2.8">
   <path d="M3 29h42M12 35h24M10 29a14 14 0 0 1 28 0"/>
@@ -254,13 +255,12 @@ function editorialHome(city, places, artists, editorial, mobileVisit, now, artis
   const [scene] = pick('hero', taos ? taosScenes : experiences, 1);
   const choices = pick('guide', experiences, 3);
   const featured = pick('artists', artists, 3);
-  const plan = mobileVisit ? visitHref('plan', city) : '/routes';
   const heading = (label, title, href, cta) => sectionHeading(label, title, href, cta, outline);
   return `<section class="hero full-section inset">
     ${scene ? `<div class="hero-image">${image(taos ? scene.src : '/' + scene.image.src, taos ? scene.alt : scene.image.alt, { width: 1280, height: 854, eager: true })}</div>` : ''}
     <div class="hero-copy"><span class="eyebrow">Northern New Mexico</span><h1>Explore <em>${label}</em></h1>
     <p>${intro}</p>
-    <div class="hero-actions">${link(plan, routeLabel, 'button')}
+    <div class="hero-actions">${link(planRouteHref(city), routeLabel, 'button')}
       ${mobileVisit ? link(visitHref('now', city), 'Discover', outline) : link('/' + city + '/galleries', 'Browse Galleries', outline)}</div>
     </div></section>
     <section class="section full-section inset home-collection">
@@ -506,7 +506,7 @@ function shell({ city, view, artCategory, calendarDates, title, content, css, sc
   const planningPage = view === 'plan-route';
   const suffix = artCategory ? '/art/' + artCategory : planningPage || view === 'artists' || Object.hasOwn(sections, view) ? '/' + view : '';
   const plan = mobileVisit ? visitHref('plan', city) : '/routes';
-  const planRoute = `<a class="plan-link" href="/${city}/plan-route"${planningPage ? ' aria-current="page"' : ''}>Plan Route</a>`;
+  const planRoute = `<a class="plan-link" href="${planRouteHref(city)}"${planningPage ? ' aria-current="page"' : ''}>Plan Route</a>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="A curated guide to the art, galleries and places worth a visit in Taos and Santa Fe."><meta name="theme-color" content="#f6f2eb">
     <title>${esc(title)} | ArtSouthwest</title><link rel="icon" href="${icon}" type="image/svg+xml"><link rel="stylesheet" href="${css}">
