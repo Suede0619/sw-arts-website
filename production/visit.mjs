@@ -31,7 +31,6 @@ let { decisions, plans, trips, profile, following=[] } = deviceState();
 window.addEventListener('storage',event=>{
   if(!session.user && (event.key===deviceKey || event.key===null)){
     restore(deviceState());
-    updatePlanCount();
     if(tab==='collection' && !dialog.open && !view.contains(document.activeElement))draw();
   }
 });
@@ -45,11 +44,6 @@ const tomorrowIds = new Set();
 const skipped = new Set();
 const headerAccount=root.querySelector('[data-visit-account]');
 const header=document.querySelector('.site-header');
-const planLink=header.querySelector('.plan-link');
-function updatePlanCount() {
-  const count=Object.values(decisions).filter(value=>value==='saved').length;
-  header.querySelector('#plan-count').textContent=count>99?'99+':count;
-}
 
 // The visit tabs change city without reloading the catalog header.
 function updateHeaderCity() {
@@ -62,7 +56,7 @@ function updateHeaderCity() {
     if(a.pathname==='/'+city) a.setAttribute('aria-current','true');
     else a.removeAttribute('aria-current');
   }
-  for(const a of header.querySelectorAll('.desktop-nav a, .mobile-menu a')) {
+  for(const a of header.querySelectorAll('.desktop-nav a, .mobile-menu a, .header-actions > .plan-link')) {
     a.pathname=a.pathname.replace(/^\/(taos|santa-fe)\//,'/'+city+'/');
   }
   const discover=header.querySelector('.discover-link');
@@ -70,7 +64,6 @@ function updateHeaderCity() {
   discover.href=new URL(visitHref('now',city),discover.href);
   const planner=header.querySelector('.planner-link');
   planner.href=new URL(visitHref('plan',city),planner.href);
-  planLink.href=new URL(visitHref('collection',city)+'#saved',planLink.href);
 }
 
 function read(key,fallback) {
@@ -363,7 +356,6 @@ async function readSession(importSaves,restored) {
       restore(deviceState());
     }
     if(load!==sessionLoad)return;
-    updatePlanCount();
     headerAccount.textContent=session.user?'Sign out':'Sign in';
     headerAccount.hidden=!session.user && !session.signInAvailable;
     if(!new URLSearchParams(location.search).has('city') && tab==='collection' && profile?.city)setCity(visitCity(profile.city));
@@ -709,7 +701,6 @@ function saveForm() {
 }
 function draw() {
   root.dataset.mode=tab;
-  updatePlanCount();
   root.querySelector('[data-visit-catalog]').href=(data.standalone?'https://artsouthwest.com':'')+'/'+city;
   const other=root.querySelector('[data-visit-other]');
   other.hidden=tab==='collection';
@@ -720,11 +711,9 @@ function draw() {
   else discover.draw();
   refreshCalendar();
 }
-function activate(section, { replace=false, showSaved=false }={}) {
+function activate(section) {
   tab=section;
-
-  const route=showSaved && data.standalone?'#saved':visitHref(section,city,data.standalone)+(showSaved?'#saved':'');
-  history[replace?'replaceState':'pushState'](null,'',route);
+  history.pushState(null,'',visitHref(section,city,data.standalone));
   draw();view.focus({preventScroll:true});window.scrollTo(0,0);
 }
 function fromRoute() {
@@ -733,11 +722,6 @@ function fromRoute() {
   const path=data.standalone?'/discover':location.pathname.replace(/\/$/,'');
   return visitTab(path,new URLSearchParams(location.search),location.hash);
 }
-if(!data.standalone) planLink.addEventListener('click',event=>{
-  if(event.altKey||event.metaKey||event.ctrlKey||event.shiftKey) return;
-  event.preventDefault();
-  activate('collection',{showSaved:true});
-});
 addEventListener('popstate',()=>{
   const next=visitCity(new URLSearchParams(location.search).get('city'));
   if(!data.standalone) setCity(next);

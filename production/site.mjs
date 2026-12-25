@@ -3,7 +3,7 @@ import { renderPhotoCredits } from './photo-credits.mjs';
 import { artCategories, artworkTerms, categoryLinks, categoryResults } from './art-categories.mjs';
 import { categoryCards } from './art-studies.mjs';
 import { renderAbout } from './about.mjs';
-import { purposeMessages, purposeSlot } from './home-rotation.mjs';
+import { planningPhotos, purposeMessages, purposeSlot } from './home-rotation.mjs';
 import { renderVisit } from './visit-page.mjs';
 import { visitHref, visitTitle, visitTab, visitCity } from './visit-routing.mjs';
 import { calendarRange, calendarSuffix, createEditorialPages } from './editorial.mjs';
@@ -208,19 +208,36 @@ const shortTitles = {
   'museum-indian-arts': 'Indian Arts & Culture',
 };
 
-function visitChoices(city, places, mobileVisit) {
-  const photos = city === 'taos'
-    ? ['couse-sharp-historic-site', 'rio-grande-gorge-overlook-and-west-rim-walk', 'harwood-museum-of-art']
-    : ['nm-museum-art', 'santa-fe-botanical', 'site-santa-fe'];
+function visitChoices(city, places, artists, mobileVisit, now, standalone = false) {
+  // Keep public image URLs and descriptions in the same order on both pages.
+  function pool(group, photos) {
+    const bySrc = new Map(photos.map(photo => [photo.src, photo]));
+    return shuffle([...bySrc.keys()], city + '/planning/' + group).map(src => bySrc.get(src));
+  }
+  const placePhotos = category => pool(category, places
+    .filter(place => place.category === category && place.image?.src)
+    .map(place => ({ src: '/' + place.image.src, alt: place.image.alt || place.name })));
+  const pools = {
+    art: pool('art', artists.flatMap(artist => artist.availableWorks.map(work => ({
+      src: media(work.images[0]), alt: work.images[0].alt || work.title,
+    })))),
+    galleries: placePhotos('gallery'),
+    experiences: placePhotos('experience'),
+  };
+  const photos = planningPhotos(pools, now);
+  const heading = standalone ? 'h1' : 'h2';
+  const subheading = standalone ? 'h2' : 'h3';
   const choices = [
     ['Start with your favorites', 'Save the galleries, cafés and events that catch your eye. Choose a day and put your stops in order.', 'Open Saved', visitHref('collection', city) + '#saved'],
     ['Plan with Spark', 'Tell Spark where you’ll start, how much time you have and what interests you. Review the route and make it yours.', 'Try Spark', visitHref('plan', city)],
     ['Discover by swiping', 'Explore one place at a time. Swipe right to save a find or left to pass, then build a route from your picks.', 'Start swiping', visitHref('now', city)],
   ];
-  return `<section class="section full-section inset home-planning">${sectionHeading('Visit Planning', 'A Day in ' + cities[city])}
+  return `<section class="section full-section inset home-planning" data-photo-pools="${esc(JSON.stringify(pools))}">
+    <div class="section-heading"><div><span class="eyebrow">PLAN YOUR ROUTE</span><${heading}>A Day in ${cities[city]}</${heading}></div></div>
     <div class="home-trio">${choices.map(([title, copy, cta, href], i) => {
-      const place = places.find(p => p.id === photos[i] && p.image);
-      return `<article>${place ? placeVisual(place, 'trip-photo') : ''}<h3>${title}</h3><p>${copy}</p>
+      const photo = photos[i];
+      const visual = photo ? `<div class="trip-photo">${image(photo.src, photo.alt, { eager: standalone })}</div>` : '';
+      return `<article>${visual}<${subheading}>${title}</${subheading}><p>${copy}</p>
         ${link(mobileVisit ? href : ['/saved', '/routes', '/' + city + '/experiences'][i], !mobileVisit && i === 2 ? 'Browse experiences' : cta, outline)}</article>`;
     }).join('')}</div></section>`;
 }
@@ -259,7 +276,7 @@ function editorialHome(city, places, artists, editorial, mobileVisit, now, artis
     <section class="section full-section inset home-guide">${heading('Local Guide', 'Experiences in ' + label, '/' + city + '/experiences', 'All Experiences')}
     <div class="experience-grid home-trio">${choices.map(place => experienceCard(place, true)).join('')}</div></section>
     ${editorialPages.cityFeature(city,editorial)}
-    ${visitChoices(city, places, mobileVisit)}`;
+    ${visitChoices(city, places, artists, mobileVisit, now)}`;
 }
 
 function filter(label) {
@@ -472,36 +489,37 @@ function photoCredits(places, artists, editorial) {
 function shell({ city, view, artCategory, calendarDates, title, content, css, script, purposeScript, icon, hero, artistOrigin, editorial, mobileVisit }) {
   const current = view === 'artists' ? 'art' : view;
   const nav = headLinks(city, editorial, current);
-  const suffix = artCategory ? '/art/' + artCategory : view === 'artists' || Object.hasOwn(sections, view) ? '/' + view : '';
+  const planningPage = view === 'plan-route';
+  const suffix = artCategory ? '/art/' + artCategory : planningPage || view === 'artists' || Object.hasOwn(sections, view) ? '/' + view : '';
   const plan = mobileVisit ? visitHref('plan', city) : '/routes';
-  const saved = mobileVisit ? visitHref('collection', city) + '#saved' : '/saved';
+  const planRoute = `<a class="plan-link" href="/${city}/plan-route"${planningPage ? ' aria-current="page"' : ''}>Plan Route</a>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="A curated guide to the art, galleries and places worth a visit in Taos and Santa Fe."><meta name="theme-color" content="#f6f2eb">
     <title>${esc(title)} | ArtSouthwest</title><link rel="icon" href="${icon}" type="image/svg+xml"><link rel="stylesheet" href="${css}">
     </head><body><div class="site-frame">
-    <a class="skip-link" href="#main">Skip to content</a><header class="site-header full-section">
+    <a class="skip-link" href="#main">Skip to content</a><header class="site-header full-section"${mobileVisit ? ' data-visit-enabled' : ''}>
     <a class="wordmark" href="/" aria-label="ArtSouthwest home">${wordmark}</a>
     <nav class="desktop-nav" aria-label="Main navigation">${nav}</nav><div class="header-actions">
     <details class="region-menu" name="navigation"><summary class="region-button"><span>Explore</span> ${cities[city]}</summary>
       <nav aria-label="Choose a city">${Object.entries(cities).map(([key, label]) => `<a href="/${key}${suffix}${calendarDates}"${city === key ? ' aria-current="true"' : ''}>${label}</a>`).join('')}</nav></details>
-    <a class="plan-link" href="${saved}" title="Save" aria-labelledby="plan-label plan-count">${bookmark}<span class="plan-label" id="plan-label">Saved</span> <span id="plan-count">0</span></a>
+    ${planRoute}
     ${mobileVisit ? link(visitHref('collection',city),'My ArtSouthwest','account-link') : ''}
     <details class="mobile-menu" name="navigation"><summary class="menu-button" aria-label="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-      <nav aria-label="Mobile navigation">${nav}${mobileVisit ? link(visitHref('now',city),'Discover', 'discover-link') + link(visitHref('collection',city),'My ArtSouthwest','account-link') : ''}${link(plan, routeLabel, 'planner-link')}</nav></details></div></header>
-    <main id="main" tabindex="-1"${hero ? ' class="city-home"' : ''}>${content}</main>
+      <nav aria-label="Mobile navigation">${nav}${planRoute}${mobileVisit ? link(visitHref('now',city),'Discover', 'discover-link') + link(visitHref('collection',city),'My ArtSouthwest','account-link') : ''}${link(plan, routeLabel, 'planner-link')}</nav></details></div></header>
+    <main id="main" tabindex="-1"${hero || planningPage ? ' class="city-home"' : ''}>${content}</main>
     <footer class="site-footer full-section"><div class="footer-top"><a href="/" class="footer-brand sun-brand">${wordmark}</a>
       <p>A local guide to art, artists and the places they call home.</p>
       <nav aria-label="Footer"><a href="/about">Our Purpose</a>${link(artistOrigin + '/?campaign=taos-artists', 'Artist Submissions', 'artist-submissions', { newTab: true })}<a href="/photo-credits">Photo Credits</a>${editorial ? link('/submit-event?city='+city,'Submit an event','event-submission') : ''}</nav></div></footer>
-    <a class="concierge-launch" href="${plan}"${hero ? ' hidden' : ''}>${routeIcon}${routeLabel}</a><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
+    ${planningPage ? '' : `<a class="concierge-launch" href="${plan}"${hero ? ' hidden' : ''}>${routeIcon}${routeLabel}</a>`}<div class="toast" id="toast" role="status" aria-live="polite"></div></div>
     <script type="module" src="${script}"></script>
-    ${hero && purposeScript ? `<script type="module" src="${purposeScript}"></script>` : ''}</body></html>`;
+    ${(hero || planningPage) && purposeScript ? `<script type="module" src="${purposeScript}"></script>` : ''}</body></html>`;
 }
 
 export function createCatalog(places, assets) {
   const visitGalleries = galleryDirectory(places, placeHref);
   const directories = createDirectories(places, Object.keys(cities), [...routes.values()]);
   const placeLookup = new Map(places.map(place => [placeHref(place), place]));
-  const usesPublications = path => path === '/photo-credits' || /^\/(?:$|discover$|routes$|plan$|saved$|(?:taos|santa-fe)(?:\/?$|\/(?:art|artists)(?:\/|$)))/.test(path);
+  const usesPublications = path => path === '/photo-credits' || /^\/(?:$|discover$|routes$|plan$|saved$|(?:taos|santa-fe)(?:\/?$|\/(?:art|artists|plan-route)(?:\/|$)))/.test(path);
   return {
     visitGalleries,
     usesPublications,
@@ -520,6 +538,9 @@ export function createCatalog(places, assets) {
         hero = true;
         title = cityTitle('art', city);
         content = editorialHome(city, cityPlaces, artists, editorial, mobileVisit, now, artistOrigin);
+      } else if (cityPattern.test(rawCity) && view === 'plan-route' && parts.length === 2) {
+        title = 'Plan Route in ' + cities[city];
+        content = visitChoices(city, cityPlaces, artists, mobileVisit, now, true);
       } else if (editorial && cityPattern.test(rawCity) && view === 'whats-on' && parts.length <= 3) {
         const row=editorial.all?.find(item=>item.city===city && item.id===slug);
         if (!slug) {

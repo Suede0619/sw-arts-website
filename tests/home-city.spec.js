@@ -110,7 +110,10 @@ async function openHome(page, time) {
   await page.clock.pauseAt(time);
   await page.route('https://home.test/**', route => {
     const path = new URL(route.request().url()).pathname;
-    if (path === '/taos') return route.fulfill({ contentType: 'text/html', body: home('taos') });
+    if (path === '/taos' || path === '/taos/plan-route') {
+      const result = catalog.render(path, artists, { editorial, mobileVisit: true, now: new Date(midnight) });
+      return route.fulfill({ contentType: 'text/html', body: result.html });
+    }
     if (['/purpose.mjs', '/home-rotation.mjs', '/art-studies.mjs'].includes(path)) {
       return route.fulfill({ contentType: 'text/javascript', path: 'production' + path });
     }
@@ -118,6 +121,23 @@ async function openHome(page, time) {
   });
   await page.goto('https://home.test/taos');
 }
+
+test('Plan Route and an open homepage follow the same 4 a.m. Mountain change', async ({ page }) => {
+  const change = Date.parse('2026-12-27T04:00:00-07:00');
+  await openHome(page, change - 1);
+  const photos = () => page.locator('.trip-photo img').evaluateAll(images => images.map(img => [img.src, img.alt]));
+  const before = await photos();
+  await page.clock.runFor(1);
+  const after = await photos();
+  expect(after).toHaveLength(3);
+  for (const photo of before) expect(after).not.toContainEqual(photo);
+  await page.locator('.header-actions > .plan-link').click();
+  await expect.poll(photos).toEqual(after);
+  await page.clock.fastForward(48 * 3_600_000 - 1);
+  expect(await photos()).toEqual(after);
+  await page.clock.runFor(1);
+  expect(await photos()).not.toEqual(after);
+});
 
 test('an open homepage switches all four illustrations and links together, including after sleep', async ({ page }) => {
   const change = midnight + 15 * 3_600_000;
@@ -197,6 +217,21 @@ for (const [city, label] of Object.entries(markets)) {
     expect(await links(page.locator('.home-planning article .button'))).toEqual([
       '/saved' + suffix + '#saved', '/routes' + suffix, '/discover' + suffix,
     ]);
+    const plan = '/' + city + '/plan-route';
+    await expect(page.locator('.header-actions > .plan-link')).toHaveAttribute('href', plan);
+    await expect(page.locator('.header-actions > .plan-link + .account-link')).toHaveText('My ArtSouthwest');
+    await expect(page.locator('.home-planning .eyebrow')).toHaveText('PLAN YOUR ROUTE');
+    const choices = () => page.locator('.home-planning article').evaluateAll(cards => cards.map(card => [
+      card.textContent, card.querySelector('img').getAttribute('src'), card.querySelector('a').getAttribute('href'),
+    ]));
+    const expected = await choices();
+    expect(catalog.usesPublications(plan)).toBe(true);
+    const result = catalog.render(plan, artists, { editorial, mobileVisit: true, now: new Date(midnight) });
+    expect(result.status).toBe(200);
+    await page.setContent(result.html);
+    await expect(page.locator('h1')).toHaveText('A Day in ' + label);
+    expect(await choices()).toEqual(expected);
+    expect(await links(page.locator('.region-menu a'))).toEqual(['/taos/plan-route', '/santa-fe/plan-route']);
   });
 }
 

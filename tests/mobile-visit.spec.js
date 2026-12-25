@@ -50,6 +50,13 @@ async function preview(page,{published=[],artCheckout=false,events=[exampleEvent
   });
 }
 
+async function openSaved(page) {
+  const menu=page.locator('.mobile-menu summary');
+  if(await menu.isVisible()) await menu.click();
+  await page.getByRole('link',{name:'Plan Route',exact:true}).click();
+  await page.locator('.home-planning').getByRole('link',{name:'Open Saved'}).click();
+}
+
 async function checkCardBookmark(card){
   const button=card.locator('.card-bottom [data-save]');
   await expect(button).toBeVisible();
@@ -132,9 +139,8 @@ test('artist bookmarks stay at the lower right and share a profile across the di
       await page.reload();
     }
     await expect(bookmark).toHaveAttribute('aria-pressed','true');
-    await expect(page.locator('#plan-count')).toHaveText('1');
   }
-  await page.locator('.plan-link').click();
+  await openSaved(page);
   const saved=page.locator('[data-saved-object="'+href+'"]');
   await expect(saved.getByRole('link',{name:'Example Studio'})).toHaveJSProperty('href','https://visit.test'+href);
   await saved.getByRole('button',{name:'Remove',exact:true}).click();
@@ -479,7 +485,7 @@ test('Discover keeps event details visible once and saves persist after keyboard
   await expect(deck.getByRole('button',{name:'Saved 1'})).toBeVisible();
   await page.reload();
   await expect(deck.getByRole('button',{name:'Saved 1'})).toBeVisible();
-  await page.locator('.plan-link').click();
+  await openSaved(page);
   await expect(page.locator('[data-saved-object]').getByRole('link',{name:exampleEvent.title,exact:true})).toBeVisible();
   await expect(page.getByText(credit,{exact:true})).toHaveCount(0);
   expect(await page.locator('html').evaluate(node=>node.scrollWidth)).toBeLessThanOrEqual(375);
@@ -665,7 +671,7 @@ test('Discover art deck offers demo checkout without the old voice dialog',async
   await expect(page.getByRole('button',{name:/Open Spark|Ask Spark|Record/})).toHaveCount(0);
   await page.getByRole('button',{name:'Demo checkout'}).click();
   await page.getByRole('button',{name:'Add demo purchase'}).click();
-  await page.locator('.plan-link').click();
+  await openSaved(page);
   await page.getByRole('link',{name:'My Collection'}).click();
   await page.getByRole('button',{name:'Purchases',exact:true}).click();
   await expect(page.getByText(/High Desert Study.*Demo purchase/)).toBeVisible();
@@ -751,7 +757,7 @@ test('Discover categories appear over the deck within the full site navigation',
     await expect(page.locator('.site-footer')).toBeVisible();
     expect(await chrome()).toEqual(homepage);
     await expect(page.getByRole('link',{name:'ArtSouthwest home'})).toHaveCount(1);
-    await page.locator('.plan-link').click();
+    await openSaved(page);
     await expect(page.getByRole('heading',{name:'Saved',exact:true})).toBeVisible();
     await expect(page.locator('.visit-tabs')).toBeHidden();
     await page.locator('.spark-link').click();
@@ -772,29 +778,30 @@ test('Discover categories appear over the deck within the full site navigation',
     for (const nav of ['.desktop-nav','.mobile-menu']) {
       await expect(page.locator(nav+' a').first()).toHaveJSProperty('pathname','/taos/art');
     }
-    await page.locator('.plan-link').click();
+    await openSaved(page);
     await expect(page).toHaveURL('https://visit.test/saved#saved');
   }
 });
 
-test('Saved counts guest saves from the deck and catalog and opens the saved list', async ({page}) => {
+test('Plan Route opens guest bookmarks from both the deck and catalog', async ({page}) => {
   await preview(page);
   await page.goto('https://visit.test/discover');
   await page.locator('.visit-deck-actions > .button').click();
-  await expect(page.locator('#plan-count')).toHaveText('1');
+  await expect(page.locator('.visit-stacks')).toContainText('Saved 1');
   await page.getByRole('link',{name:'Catalog',exact:true}).click();
-  await expect(page.locator('#plan-count')).toHaveText('1');
-  await page.locator('.place-card [data-save]').first().click();
-  await expect(page.locator('#plan-count')).toHaveText('2');
-  await page.locator('.plan-link').click();
-  await expect(page.getByRole('button',{name:'Remove',exact:true})).toHaveCount(2);
-  await page.getByRole('button',{name:'Remove',exact:true}).first().click();
-  await expect(page.locator('#plan-count')).toHaveText('1');
-  await page.getByRole('link',{name:'Catalog',exact:true}).click();
-  await expect(page.locator('#plan-count')).toHaveText('1');
+  const place=page.locator('.place-card [data-save]').first();
+  await place.click();
+  await expect(place).toHaveAttribute('aria-pressed','true');
+  await openSaved(page);
+  const items=page.locator('[data-saved-object]');
+  await expect(items).toHaveCount(2);
+  await items.first().getByRole('button',{name:'Remove',exact:true}).click();
+  await expect(items).toHaveCount(1);
+  await page.reload();
+  await expect(items).toHaveCount(1);
 });
 
-test('the visit header and collection refresh together when returning from the catalog',async({page})=>{
+test('the collection refreshes when returning from the catalog',async({page})=>{
   await preview(page);
   await page.goto('https://visit.test/saved#saved');
   await expect(page.getByRole('heading',{name:'Saved',exact:true})).toBeVisible();
@@ -803,10 +810,10 @@ test('the visit header and collection refresh together when returning from the c
     localStorage.setItem('asw-saved-v2',JSON.stringify([{href:'/taos/galleries/house-of-fire',title:'HOUSE of FIRE'}]));
     window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
   });
-  await expect(page.locator('#plan-count')).toHaveText('1');
+  await expect(page.locator('[data-saved-object]')).toHaveCount(1);
   await expect(page.locator('#visit-view').getByRole('link',{name:'HOUSE of FIRE',exact:true})).toBeVisible();
   await page.locator('#visit-view').getByRole('button',{name:'Remove',exact:true}).click();
-  await expect(page.locator('#plan-count')).toHaveText('0');
+  await expect(page.locator('[data-saved-object]')).toHaveCount(0);
 });
 
 test('calendar bookmarks, dated stops, sharing and Discover use the same listing',async({page})=>{
@@ -850,7 +857,7 @@ test('calendar bookmarks, dated stops, sharing and Discover use the same listing
   await modal.getByRole('button',{name:'Copy'}).click();
   expect(await page.evaluate(()=>window.copied)).toContain('https://visit.test/taos/whats-on/fictional-opening');
   await page.keyboard.press('Escape');
-  await page.locator('.plan-link').click();
+  await openSaved(page);
   await expect(page.locator('.patron-card')).toHaveCount(1);
   await page.locator('.spark-link').click();
   await page.locator('.discover-tabs').getByRole('link',{name:'What’s On'}).click();
@@ -1073,7 +1080,7 @@ test('account bookmarks and preferences survive a catalog write and keep private
   await expect(bookmark).toHaveAttribute('aria-pressed','true');
   expect(state.profile.name).toBe('Visitor');
   expect(state.decisions['/taos/galleries/house-of-fire']).toBe('saved');
-  await page.locator('.plan-link').click();
+  await openSaved(page);
   await expect(page.locator('.patron-card')).toContainText('HOUSE of FIRE');
   expect(await page.evaluate(()=>localStorage.getItem('asw-visit-device-v1'))).toBeNull();
   await page.locator('.patron-nav').getByText('My Collection').click();
@@ -1130,7 +1137,7 @@ test('missing and failed event photos leave usable text in Discover, Saved, rout
   await deck.getByRole('button',{name:'Saved 1'}).click();
   await check('dialog .discover-row');
   await page.keyboard.press('Escape');
-  await page.locator('.plan-link').click();
+  await openSaved(page);
   await check('[data-saved-object]');
   await page.goto('https://visit.test/routes?city=taos&event=broken-photo&day='+day);
   const modal=page.getByRole('dialog');

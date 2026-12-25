@@ -100,7 +100,6 @@ test('returning from the catalog updates the guest deck along with its count', a
     localStorage.setItem('asw-saved-v2',JSON.stringify([{ href, title:'First' }]));
     window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted:true }));
   }, hrefs[0]);
-  await expect(page.locator('#plan-count')).toHaveText('1');
   await expect(page.locator('.visit-card h2')).toHaveText('Second');
   await expect(byName(page, 'Saved 1')).toBeVisible();
 });
@@ -173,8 +172,9 @@ test('a delayed account refresh cannot restore private preferences and saves aft
   release();
   await (await response).finished();
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  await expect(page.locator('#plan-count')).toHaveText('0');
   await expect(page.getByLabel('Preferred name')).toHaveValue('');
+  await page.locator('.patron-nav').getByText('Saved', { exact:true }).click();
+  await expect(page.locator('[data-saved-object]')).toHaveCount(0);
 });
 
 for (const method of ['GET', 'PUT']) {
@@ -192,7 +192,8 @@ for (const method of ['GET', 'PUT']) {
     const initial = page.waitForResponse('**/visit-app/state');
     await page.goto(base + '/taos/galleries');
     await (await initial).finished();
-    await expect(page.locator('#plan-count')).toHaveText(method === 'PUT' ? '0' : '1');
+    const saved = page.locator('[data-save][aria-pressed="true"]');
+    await expect(saved).toHaveCount(method === 'PUT' ? 0 : 1);
     delay = true;
     const waiting = page.waitForRequest(req => req.url().endsWith('/visit-app/state') && req.method() === method);
     if (method === 'GET') await restore();
@@ -202,12 +203,12 @@ for (const method of ['GET', 'PUT']) {
     const session = page.waitForResponse('**/visit-app/session');
     await restore();
     await (await session).finished();
-    await expect(page.locator('#plan-count')).toHaveText('0');
+    await expect(saved).toHaveCount(0);
     const response = page.waitForResponse('**/visit-app/state');
     release();
     await (await response).finished();
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    await expect(page.locator('#plan-count')).toHaveText('0');
+    await expect(saved).toHaveCount(0);
     await expect(page.locator('#toast')).not.toHaveText('Saved to your account.');
   });
 }

@@ -13,11 +13,8 @@
 .wordmark .sun-mark { width: 40px; height: auto; stroke-width: 2.8; }
 .desktop-nav { gap: clamp(1rem, 1.8vw, 2rem); }
 .header-actions { gap: 1rem; }
-.plan-link { min-height: 31px; gap: .4rem; }
-#plan-count {
-  width: 1.375rem; height: 1.375rem; font: 400 .75rem/1 var(--sans);
-  font-variant-numeric: tabular-nums; background: var(--wash); border: 0;
-}
+.header-actions > .plan-link { position: relative; min-height: 31px; padding-right: 1rem; color: var(--forest); }
+.header-actions > .plan-link:is(:hover,[aria-current]) { color: var(--clay); }
 .site-header .menu-button svg { display: block; width: 21px; height: 21px; stroke-width: 1.8; }
 .site-header summary:focus-visible { outline: 3px solid #166c91; outline-offset: 3px; }
 .site-frame .site-footer { margin-top: 0; }
@@ -38,7 +35,7 @@
   transform: translateY(-2px) rotate(45deg); margin-left: .25rem;
 }
 .region-menu[open] summary::after { transform: translateY(2px) rotate(225deg); }
-.region-menu::after {
+.region-menu::after, .header-actions > .plan-link::after {
   content: ''; position: absolute; right: 0; top: 50%; transform: translateY(-50%);
   height: 1.4rem; border-right: 1px solid var(--line);
 }
@@ -166,7 +163,7 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
   .mobile-menu { display: block; }
   /* The mobile menu has a route link. Keep the bottom of cards and the footer clear. */
   .site-frame > .concierge-launch { display: none; }
-  .desktop-nav { display: none; }
+  .desktop-nav, .header-actions > .plan-link { display: none; }
   .mobile-menu .menu-button { display: grid; align-items: center; min-height: 31px; min-width: 30px; justify-content: end; }
 }
 @media (max-width: 1000px) {
@@ -189,7 +186,6 @@ figure.place-detail-art img { position: static; display: block; height: auto; as
   .wordmark .sun-mark { width: clamp(27px, 8vw, 36px); }
   .header-actions { gap: .65rem; }
   .site-frame .region-button { padding-right: .65rem; }
-  .plan-link { gap: .2rem; }
   .hero-actions { gap: .75rem 1.2rem; }
   .hero-actions .button { padding-inline: 1rem; }
   .home-collection h2 { text-wrap: balance; }

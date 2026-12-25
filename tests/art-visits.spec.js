@@ -96,7 +96,6 @@ test('route and save icons fit side by side on narrow and wide detail pages', as
   for (const path of [artistPath, artistPath + '/both', galleryHref]) {
     await page.setContent(pageFor(path));
     await page.addStyleTag({ content: css });
-    await expect(page.locator('.plan-link')).toHaveAttribute('title', 'Save');
     const icons = page.locator(`.object-icons:has([data-save="${path}"])`);
     await expect(icons.getByRole('link', { name: 'Add to route' })).toHaveAttribute('title', 'Add to route');
     await expect(icons.locator('.inline-route + .inline-save')).toHaveAttribute('title', 'Save');
