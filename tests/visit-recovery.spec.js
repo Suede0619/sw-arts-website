@@ -196,7 +196,10 @@ for (const method of ['GET', 'PUT']) {
     await page.goto(base + '/taos/galleries');
     await (await initial).finished();
     const saved = page.locator('[data-save][aria-pressed="true"]');
-    await expect(saved).toHaveCount(method === 'PUT' ? 0 : 1);
+    // One saved gallery can appear in both the spotlight and the directory.
+    if (method === 'PUT') await expect(saved).toHaveCount(0);
+    else await expect.poll(() => saved.evaluateAll(buttons =>
+      [...new Set(buttons.map(button => button.dataset.save))])).toEqual([hrefs[0]]);
     delay = true;
     const waiting = page.waitForRequest(req => req.url().endsWith('/visit-app/state') && req.method() === method);
     if (method === 'GET') await restore();

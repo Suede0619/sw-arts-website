@@ -56,7 +56,8 @@ test('optional aggregate statistics omit private fields and revocation clears al
   await context.addCookies([{name:'session',value:'private-account',url:base}]);
   await page.setViewportSize({width:360,height:800});
   await page.goto(base+'/taos/galleries?token=private-token');
-  const save=page.locator('[data-save="'+first+'"]');
+  // The rotating spotlight can also show this gallery.
+  const save=page.locator('.gallery-row [data-save="'+first+'"]');
   await save.click();
   await expect(save).toHaveAttribute('aria-pressed','true');
   await button(page,'Privacy choices').click();
