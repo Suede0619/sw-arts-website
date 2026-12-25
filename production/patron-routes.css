@@ -30,7 +30,7 @@
 }
 .route-heading :is(h2,h3,p,.visit-actions) { margin:0; }
 .route-heading > div { min-width:0; }
-.my-routes .route-heading > h2 { flex:1 1 14rem; min-width:0; }
+.my-routes .route-heading > h2 { flex:1 1 14rem; min-width:0; font-size:1.5rem; }
 .visit-shell .visit-view .my-routes button.route-toggle {
   display:flex; align-items:center; justify-content:flex-start; gap:.85rem;
   width:100%; min-height:44px; padding:0; margin:0; border:0;
