@@ -15,14 +15,18 @@ const studies = ['landscape','abstract','ceramic','sage'];
 const demoNames = ['Lark Vale','Rowan Finch','Sage Neri','Mara Quill','Tess Alder','River Sol','Inez Reed','Remy Pike'];
 const practices = ['Landscape painting','Textiles','Ceramics','Painting','Printmaking','Sculpture','Photography','Drawing'];
 
-export function renderVisit({ city, selected, places, artists, editorial, demo, standalone, script, urls, media, esc }) {
-  const venues = places.map(place => ({
-    id:urls.place(place), kind:labels[place.category], type:'place', title:place.name,
+export function visitVenues(places, placeHref, standalone = false) {
+  return places.map(place => ({
+    id:placeHref(place), kind:labels[place.category], type:'place', title:place.name,
     city:place.city, area:place.locality, description:place.description, address:place.visitContact?.exhibitionsOnly ? undefined : place.visitContact?.address,
     exhibitionsOnly:place.visitContact?.exhibitionsOnly,
-    image:place.image && (!standalone || place.image.storage!=='neon') ? '/'+place.image.src : null, alt:place.image?.alt, link:urls.place(place),
+    image:place.image && (!standalone || place.image.storage!=='neon') ? '/'+place.image.src : null, alt:place.image?.alt, link:placeHref(place),
     planId: plannerStops[place.id] || place.id,
   }));
+}
+
+export function renderVisit({ city, selected, places, artists, editorial, demo, standalone, script, urls, media, esc }) {
+  const venues = visitVenues(places, urls.place, standalone);
   const events = visitEvents(editorial?.upcoming || editorial?.week || [],venues);
   const works = artists.flatMap(artist => artist.availableWorks.map(work=>({
     id:urls.work(work), type:'work', kind:'Artwork', title:work.title, area:artist.name, city:artist.market,

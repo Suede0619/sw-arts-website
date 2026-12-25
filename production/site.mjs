@@ -4,7 +4,7 @@ import { artCategories, artworkTerms, categoryLinks, categoryResults } from './a
 import { categoryCards } from './art-studies.mjs';
 import { renderAbout } from './about.mjs';
 import { planningPhotos, purposeMessages, purposeSlot } from './home-rotation.mjs';
-import { renderVisit } from './visit-page.mjs';
+import { renderVisit, visitVenues } from './visit-page.mjs';
 import { visitHref, visitTitle, visitTab, visitCity } from './visit-routing.mjs';
 import { calendarRange, calendarSuffix, createEditorialPages } from './editorial.mjs';
 import { artistVisits, destinations, galleryDirectory, visitDetails, workVisits } from './art-visits.mjs';
@@ -486,7 +486,7 @@ function photoCredits(places, artists, editorial) {
     artists, events:editorial?.all || [] });
 }
 
-function shell({ city, view, artCategory, calendarDates, title, content, css, script, purposeScript, icon, hero, artistOrigin, editorial, mobileVisit }) {
+function shell({ city, view, artCategory, calendarDates, title, content, css, script, purposeScript, icon, hero, artistOrigin, editorial, mobileVisit, measure }) {
   const current = view === 'artists' ? 'art' : view;
   const nav = headLinks(city, editorial, current);
   const planningPage = view === 'plan-route';
@@ -509,7 +509,7 @@ function shell({ city, view, artCategory, calendarDates, title, content, css, sc
     <main id="main" tabindex="-1"${hero || planningPage ? ' class="city-home"' : ''}>${content}</main>
     <footer class="site-footer full-section"><div class="footer-top"><a href="/" class="footer-brand sun-brand">${wordmark}</a>
       <p>A local guide to art, artists and the places they call home.</p>
-      <nav aria-label="Footer"><a href="/about">Our Purpose</a>${link(artistOrigin + '/?campaign=taos-artists', 'Artist Submissions', 'artist-submissions', { newTab: true })}<a href="/photo-credits">Photo Credits</a>${editorial ? link('/submit-event?city='+city,'Submit an event','event-submission') : ''}</nav></div></footer>
+      <nav aria-label="Footer"><a href="/about">Our Purpose</a>${link(artistOrigin + '/?campaign=taos-artists', 'Artist Submissions', 'artist-submissions', { newTab: true })}<a href="/photo-credits">Photo Credits</a>${editorial ? link('/submit-event?city='+city,'Submit an event','event-submission') : ''}${measure ? '<button type="button" data-privacy hidden>Privacy choices</button>' : ''}</nav></div></footer>
     ${planningPage ? '' : `<a class="concierge-launch" href="${plan}"${hero ? ' hidden' : ''}>${routeIcon}${routeLabel}</a>`}<div class="toast" id="toast" role="status" aria-live="polite"></div></div>
     <script type="module" src="${script}"></script>
     ${(hero || planningPage) && purposeScript ? `<script type="module" src="${purposeScript}"></script>` : ''}</body></html>`;
@@ -522,6 +522,7 @@ export function createCatalog(places, assets) {
   const usesPublications = path => path === '/photo-credits' || /^\/(?:$|discover$|routes$|plan$|saved$|(?:taos|santa-fe)(?:\/?$|\/(?:art|artists|plan-route)(?:\/|$)))/.test(path);
   return {
     visitGalleries,
+    analyticsVenues: visitVenues(places, placeHref).map(({ id, title, kind, city, planId }) => ({ id, title, kind, city, planId })),
     usesPublications,
     directoryRosters: directories.rosters,
     restoreDirectoryHistory: directories.restore,
@@ -598,7 +599,8 @@ export function createCatalog(places, assets) {
       if (!content) {
         title = 'Page unavailable'; content = `<section class="full-section inset bottom-space">${lead(city, title, 'This listing may have been removed or moved.')}${link('/' + city, 'Browse ' + cities[city], 'button')}</section>`;
       }
-      return { status, html: shell({ city:headerCity, view: cityPattern.test(rawCity) ? view : undefined, artCategory, calendarDates, title, content, ...assets, hero, artistOrigin, editorial,mobileVisit }) };
+      return { status, html: shell({ city:headerCity, view: cityPattern.test(rawCity) ? view : undefined, artCategory, calendarDates, title, content, ...assets, hero, artistOrigin, editorial,mobileVisit,
+        measure: status === 200 && !standaloneVisit && !purchasePreview && !mobileDemo }) };
     },
   };
 }

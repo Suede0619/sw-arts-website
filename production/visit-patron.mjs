@@ -2,6 +2,8 @@ import { canRoute, listingIcons } from './listing-icons.mjs';
 import { dayAfter } from './visit-map.mjs';
 import { timeRange } from './time-labels.mjs';
 import {visitCategories,categoryOf,visitMarkets,profileInterests as interests} from './visit-routing.mjs';
+import {measure} from './analytics.mjs';
+import {personalOverview} from './personal-overview.mjs';
 import {shareRoute} from './visit-share.mjs';
 
 const shortDate=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
@@ -79,6 +81,7 @@ export function patron(ui,state,collection) {
     }else if(photo)block.append(photo);
     const copy=el('div');
     block.dataset.type=item.type;
+    block.dataset.listing=item.id;
     copy.append(el('p',metadata([item.kind,markets[item.city]]),'eyebrow'),titleOf(item));
     const info=metadata([item.area,item.medium]);
     if(info)copy.append(el('p',info,'visit-muted'));
@@ -121,17 +124,16 @@ export function patron(ui,state,collection) {
     if(events.length)target.append(grid(events,false,day));
     else target.append(el('p','No listings for these dates yet. Browse the full calendar for more ideas.','visit-muted'));
   }
-  function prompt() {
+  function prompt(picks,summary) {
     const area=el('div',null,'patron-start');
     const copy=el('div');
-    const picks=saved();
     const sample=picks.find(item=>item.image && item.type==='place')||
       [...indexed.values()].find(item=>item.image && item.type==='place' && item.city===state.city());
     const controls=actions();
     const count=state.trips().length+state.plans().length;
-    copy.append(el('p',markets[state.city()],'eyebrow'),el('h2',picks.length||count?'Pick up where you left off':'Where would you like to go?'),
-      el('p',picks.length||count?picks.length+' saved · '+count+' '+(count===1?'route':'routes'):
-        'Save a gallery, an opening or a favorite work. Build a route from your picks or let Spark suggest one.'));
+    copy.append(el('p',summary?'All cities':markets[state.city()],'eyebrow'),
+      el('h2',summary?'Pick up where you left off':'Where would you like to go?'),
+      summary?.totals || el('p','Save a gallery, an opening or a favorite work. Build a route from your picks or let Spark suggest one.'));
     if(picks.length)controls.append(link('View saved',href('saved'),'button'));
     else controls.append(link('Browse galleries','/'+state.city()+'/galleries','button'));
     controls.append(count?link('My Routes',href('routes'),'button secondary'):link('Try Spark',state.href('plan'),'button secondary'));
@@ -635,7 +637,10 @@ export function patron(ui,state,collection) {
       const toggle=button(record.name,()=>{
         const opening=body.hidden;
         closeRoute();
-        if(opening)expand();
+        if(opening){
+          measure('route_reopen',undefined,record.plan?'spark':'manual');
+          expand();
+        }
         // Closing a long route above this one can move the new heading off screen.
         if(toggle.getBoundingClientRect().top<0)toggle.scrollIntoView({block:'nearest'});
       },'route-toggle');
@@ -651,7 +656,7 @@ export function patron(ui,state,collection) {
       body.hidden=true;
       toggle.setAttribute('aria-expanded','false');
       if(expandedId && record.id===expandedId)expand();
-      if(days.length)tools.append(button('Share',()=>shareRoute(ui,record.name,days),'button'));
+      if(days.length)tools.append(button('Share',()=>shareRoute(ui,record.name,days,()=>measure('route_share',undefined,record.plan?'spark':'manual')),'button'));
       if(record.plan)tools.append(secondary('Open in Spark',()=>state.openPlan(record)));
       else {
         const edit=link('Add stops',href('saved'),'button secondary');
@@ -679,8 +684,13 @@ export function patron(ui,state,collection) {
       if(key==='routes')routes(expandedId);
       if(key==='account')account();
       if(key==='overview'){
-        view.append(prompt());lineup(view);
-        if(saved().length)view.append(el('h2','Recently saved'),grid(saved().slice(0,4)));
+        const picks=saved();
+        const records=routesList().map(record=>({name:record.name,dates:daysFor(record)}));
+        const summary=personalOverview(ui,state,{picks,routes:records,href,formatDuration:duration});
+        view.append(prompt(picks,summary));
+        if(summary)view.append(summary.panels);
+        lineup(view);
+        if(picks.length)view.append(el('h2','Recently saved'),grid(picks.slice(0,4)));
       }
     }
     nav();view.querySelector('h1').after(view.querySelector('.patron-nav'));

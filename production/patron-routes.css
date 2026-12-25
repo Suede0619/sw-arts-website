@@ -116,3 +116,63 @@
   .patron-object .eyebrow { font-size:.74rem; }
   .visit-shell .route-object .visit-actions { gap:.45rem; }
 }
+
+/* My ArtSouthwest · private overview */
+.personal-totals {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem 0; margin:1.4rem 0;
+  color:var(--forest); font-variant-numeric:tabular-nums;
+}
+.personal-totals > div { display:flex; flex-direction:column-reverse; justify-content:flex-end; }
+.personal-totals > div + div { border-inline-start:1px solid var(--line); padding-inline-start:clamp(.5rem,1.35vw,1.5rem); }
+.personal-totals dt { font-size:.875rem; }
+.personal-totals dd { margin:0 0 .25rem; font:2rem/1 var(--serif); }
+.personal-panels {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1rem,1.6vw,1.65rem);
+  margin-block:1.5rem 2.25rem;
+}
+.personal-panels .patron-panel { display:flex; flex-direction:column; margin:0; overflow-wrap:anywhere; }
+.personal-panels .patron-panel h2 { font-size:1.65rem; margin:0; }
+.personal-panels .patron-panel > h2 { margin-bottom:.75rem; }
+.personal-panels .patron-panel .visit-muted { font-size:.92rem; line-height:1.45; }
+.personal-panels .patron-panel > p { margin:0 0 .65rem; }
+.personal-panels .patron-panel > .text-link { align-self:flex-start; margin-top:auto; padding-top:.8rem; }
+.personal-head { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:.7rem; margin-bottom:1rem; }
+.visit-view .personal-head select { width:auto; margin:0; }
+.personal-interests table { width:100%; border-collapse:collapse; text-align:right; font-variant-numeric:tabular-nums; }
+.personal-interests th { font-size:.925rem; font-weight:400; }
+.personal-interests th:first-child { text-align:left; width:60%; }
+.personal-interests thead th { color:var(--muted); font-size:.85rem; padding-bottom:.35rem; }
+.personal-interests :is(th,td):not(:first-child) { padding-inline-start:.5rem; }
+.personal-interests thead th:nth-child(2) { color:var(--forest); }
+.personal-interests thead th:last-child { color:var(--clay); }
+.personal-interests tbody th { padding-block:.4rem; }
+.personal-bar { display:flex; background:var(--wash); height:.375rem; margin-top:.2rem; }
+.personal-bar > span:first-child { background:var(--forest); }
+.personal-bar > span:last-child { background:var(--clay); }
+.personal-entry { display:flex; align-items:center; gap:1rem; padding-block:.85rem; }
+.personal-entry + .personal-entry { border-top:1px solid var(--line); }
+.personal-entry > span > * { display:block; }
+.personal-entry > span > strong { font:1.2rem/1.2 var(--serif); margin-bottom:.25rem; }
+.personal-entry:is(:hover,:focus-visible) > span > strong { text-decoration:underline; }
+.personal-entry :is(time,img) { flex:none; width:3.25rem; }
+.personal-entry time {
+  display:grid; justify-items:center; background:var(--paper); padding-block:.3rem;
+  color:var(--clay); font-size:.75rem; line-height:1.15;
+}
+.personal-entry time strong { font:1.5rem/1.1 var(--serif); }
+.personal-entry time > span:first-child { text-transform:uppercase; letter-spacing:.08em; }
+.personal-entry img { height:3.25rem; object-fit:cover; }
+.personal-art .personal-entry + p { padding-top:.7rem; }
+@media (min-width:1150px) {
+  .personal-panels:has(.personal-art) { grid-template-columns:1.25fr 1.15fr 1fr; }
+}
+@media (min-width:801px) and (max-width:1149px) {
+  .personal-art { grid-column:1/-1; }
+}
+@media (max-width:800px) {
+  .personal-panels { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:399px), (min-width:761px) and (max-width:930px) {
+  .personal-totals { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .personal-totals > div:nth-child(3) { padding:0; border:0; }
+}
